@@ -87,14 +87,14 @@ export function getRelativeDateLabel(expiryDate) {
   return `${wd} · 已过期 ${Math.abs(diffDays)} 天`;
 }
 
-export function calculateItem(item, targetCurrency, rates, fxMode = "ref", customRate = null) {
+export function calculateItem(item, targetCurrency, rates, fxMode = "ref", customRate = null, refDateOverride = null) {
   const price = parseFloat(item.price);
   if (!Number.isFinite(price) || price <= 0) {
     return { valid: false, missing: "购买价格", item };
   }
 
   const cycle = getCycleById(item.cycle);
-  const now = new Date();
+  const now = refDateOverride instanceof Date && !Number.isNaN(refDateOverride.getTime()) ? refDateOverride : new Date();
   let totalDays = cycle.days;
   let remainingDays = 0;
   let expiryDate = null;
@@ -160,9 +160,9 @@ export function calculateItem(item, targetCurrency, rates, fxMode = "ref", custo
   };
 }
 
-export function calculateBundle(state, rates) {
+export function calculateBundle(state, rates, refDateOverride = null) {
   const results = state.items.map((it) =>
-    calculateItem(it, state.targetCurrency, rates, state.fxMode, state.useCustomRate ? state.customRate : null)
+    calculateItem(it, state.targetCurrency, rates, state.fxMode, state.useCustomRate ? state.customRate : null, refDateOverride)
   );
   const validItems = results.filter((r) => r.valid);
   const missingItems = results.filter((r) => !r.valid);

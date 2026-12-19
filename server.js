@@ -120,10 +120,47 @@ function appendHistory(entry) {
   }
 }
 
+
+// --- Live Daily Dynamic /card.svg Renderer (reuses frontend ES modules directly) ---
+let cardModulesPromise = null;
+let serverFxCache = { rates: null, fetchedAt: 0 };
+const SERVER_FX_TTL_MS = 6 * 60 * 60 * 1000;
+
+async function getCardModules() {
+  if (!cardModulesPromise) {
+    const pathToFileURL = require("url").pathToFileURL;
+    cardModulesPromise = Promise.all([
+      import(pathToFileURL(path.join(ROOT_DIR, "js/rates.js")).href),
+      import(pathToFileURL(path.join(ROOT_DIR, "js/calc.js")).href),
+      import(pathToFileURL(path.join(ROOT_DIR, "js/card-generator.js")).href),
+    ]).then(([ratesMod, calcMod, cardMod]) => ({ ratesMod, calcMod, cardMod }));
+  }
+  return cardModulesPromise;
+}
+
+async function getServerRates(ratesMod) {
+  if (serverFxCache.rates && Date.now() - serverFxCache.fetchedAt < SERVER_FX_TTL_MS) {
+    return serverFxCache.rates;
+  }
+  try {
+    const res = await ratesMod.fetchLiveRates("auto");
+    serverFxCache = { rates: res.rates, fetchedAt: Date.now() };
+    return res.rates;
+  } catch {
+    return serverFxCache.rates || ratesMod.DEFAULT_RATES;
+  }
+}
+
+function parseSnapshotDate(str) {
+  if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+  const [y, m, d] = str.split("-").map(Number);
+  return new Date(y, m - 1, d, 12, 0, 0);
+}
+
 // --- Privacy-Friendly Analytics Store (no raw IPs stored) ---
 const ALLOWED_ANALYTICS_EVENTS = new Set(["calc", "card", "split"]);
 const ALLOWED_CARD_THEMES = new Set([
-  "tangerine", "obsidian", "sunset", "aurora", "terminal", "matcha", "glacier", "sakura", "minimal", "poster",
+  "squad", "tangerine", "obsidian", "sunset", "aurora", "terminal", "matcha", "glacier", "sakura", "minimal", "poster",
 ]);
 const ANALYTICS_SALT = crypto.randomBytes(16).toString("hex");
 let analyticsDirty = false;
@@ -773,6 +810,109 @@ function serveStaticFile(req, res, pathname) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const pathname = url.pathname;
+
+  // Live daily-updating SVG trade card endpoint (embeddable in Markdown / BBCode)
+  if (pathname === "/card.svg" && (req.method === "GET" || req.method === "HEAD")) {
+    try {
+      const { ratesMod, calcMod, cardMod } = await getCardModules();
+      const rates = await getServerRates(ratesMod);
+      const q = url.searchParams;
+      const price = q.get("p") || "0";
+      const currency = (q.get("c") || "USD").toUpperCase();
+      const cycle = q.get("cy") || "annual";
+      const expiryDate = q.get("e") || calcMod.formatDateISO(calcMod.addDays(new Date(), 30));
+      const targetCurrency = (q.get("t") || "CNY").toUpperCase();
+      const name = (q.get("n") || "").slice(0, 48);
+      const themeId = q.get("theme") || "squad";
+      const note = (q.get("note") || "").slice(0, 60);
+      const snapshotStr = q.get("d") || "";
+      const snapshotDate = parseSnapshotDate(snapshotStr);
+      const liveMode = !snapshotDate;
+      const staticExport = q.get("static") === "1";
+
+      const specParts = (q.get("specs") || "").split("|").filter(Boolean);
+      const traits = (q.get("traits") || "").split("|").filter(Boolean).slice(0, 6);
+      const specs = {
+        cpu: (specParts[0] || "").replace(/C$/i, ""),
+        ram: specParts[1] || "",
+        disk: specParts[2] || "",
+        bw: specParts[3] || "",
+        traffic: "",
+      };
+
+      const fxCustom = q.get("fx") || "";
+      const pmRaw = q.get("pm") || "";
+      const resaleRaw = q.get("r") || "";
+
+      const mockState = {
+        targetCurrency: ratesMod.CURRENCIES[targetCurrency] ? targetCurrency : "CNY",
+        fxMode: "ref",
+        useCustomRate: Boolean(fxCustom && Number(fxCustom) > 0),
+        customRate: fxCustom,
+        saleMode: "bundle",
+        priceInputMode: pmRaw ? "premium" : "total",
+        resaleTotal: resaleRaw,
+        premiumInput: pmRaw ? pmRaw.split(":")[0] : "",
+        premiumUnit: pmRaw && pmRaw.split(":")[1] === "pct" ? "pct" : "amt",
+        items: [{
+          id: "card-item",
+          name,
+          cycle,
+          price,
+          currency: ratesMod.CURRENCIES[currency] ? currency : "USD",
+          inputMode: "date",
+          expiryDate,
+          expiryTime: "23:59",
+          useTime: false,
+          remainingDays: "",
+          specs,
+          traits,
+        }],
+      };
+
+      const calc = calcMod.calculateBundle(mockState, rates, snapshotDate);
+      if (calc.empty) {
+        res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Missing valid price (p) or expiry date (e)");
+        return;
+      }
+
+      const refDateISO = snapshotDate ? calcMod.formatDateISO(snapshotDate) : calcMod.formatDateISO(new Date());
+      const svg = cardMod.generateCardSVG(calc, mockState, {
+        themeId,
+        note,
+        showSpecs: true,
+        liveMode,
+        staticExport,
+        refDateISO,
+      });
+
+      res.writeHead(200, {
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": liveMode ? "public, max-age=300, must-revalidate" : "public, max-age=86400",
+        "X-Content-Type-Options": "nosniff",
+        "Access-Control-Allow-Origin": "*",
+      });
+      res.end(req.method === "HEAD" ? undefined : svg);
+      return;
+    } catch (err) {
+      console.error("Failed to render /card.svg:", err);
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Card render failed");
+      return;
+    }
+  }
+
+  // Favicon alias for standalone SVG tabs
+  if (pathname === "/favicon.ico" && (req.method === "GET" || req.method === "HEAD")) {
+    const fav = path.join(ROOT_DIR, "assets/favicon.png");
+    if (fs.existsSync(fav)) {
+      res.writeHead(200, { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" });
+      if (req.method === "HEAD") res.end();
+      else fs.createReadStream(fav).pipe(res);
+      return;
+    }
+  }
 
   // Health check
   if (pathname === "/api/health" && req.method === "GET") {

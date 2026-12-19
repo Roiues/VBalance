@@ -27,7 +27,7 @@ import {
   renderStampSVG,
   renderSparkDots,
 } from "./svg-art.js";
-import { CARD_THEMES, generateCardSVG, buildListingPost, svgToPngBlob } from "./card-generator.js";
+import { CARD_THEMES, generateCardSVG, buildCardQuery, buildListingPost, svgToPngBlob } from "./card-generator.js";
 import { enhanceGlassSelect, openGlassCalendar, closeGlassSelect, closeGlassCalendar } from "./glass-overlays.js";
 
 const TIPS_EMPTY = [
@@ -83,7 +83,7 @@ const state = {
   rateUpdatedAt: "参考值",
   activeTab: "calculator",
   tipIndex: 0,
-  cardTheme: "tangerine",
+  cardTheme: "squad",
   cardNote: "",
   cardLive: true,
   cardSpecs: true,
@@ -1165,18 +1165,42 @@ function bindReceiptActions(card, calc) {
 }
 
 // --- Trade Card Studio Modal ---
-function renderCardPreview() {
-  const calc = calculateBundle(state, state.rates);
-  if (calc.empty) return;
-  const svg = generateCardSVG(calc, state, {
+function getLiveCardUrl() {
+  const qs = buildCardQuery(state, {
     themeId: state.cardTheme,
     note: state.cardNote,
     liveMode: state.cardLive,
     showSpecs: state.cardSpecs,
   });
-  const tilt = $("#cardTilt");
-  tilt.innerHTML = svg;
-  $("#postTextarea").value = buildListingPost(calc, state, state.postFormat, state.cardNote);
+  if (!qs) return "";
+  const origin = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
+    ? window.location.origin
+    : "";
+  return `${origin}/card.svg?${qs}`;
+}
+
+function renderCardPreview(opts = {}) {
+  const calc = calculateBundle(state, state.rates);
+  if (calc.empty) return "";
+  const svg = generateCardSVG(calc, state, {
+    themeId: state.cardTheme,
+    note: state.cardNote,
+    liveMode: state.cardLive,
+    showSpecs: state.cardSpecs,
+    staticExport: opts.staticExport === true,
+  });
+  if (!opts.staticExport) {
+    const tilt = $("#cardTilt");
+    tilt.innerHTML = svg;
+    const hint = $("#cardLiveHint");
+    if (hint) {
+      hint.innerHTML = state.cardLive
+        ? `使用 <code>/card.svg</code> 动态直链发帖，每天自动重算剩余天数与金额`
+        : `已锁定今日日期（${formatDateISO(new Date())}）生成快照，数值不会随时间变动`;
+    }
+    const embedUrl = getLiveCardUrl();
+    $("#postTextarea").value = buildListingPost(calc, state, state.postFormat, state.cardNote, embedUrl);
+  }
   return svg;
 }
 
@@ -1562,7 +1586,7 @@ function init() {
   $$("[data-mTab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       $$("[data-mTab]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      const isCard = btn.dataset.mTab === "card";
+      const isCard = btn.dataset.mtab === "card";
       $("#modalCardPane").style.display = isCard ? "grid" : "none";
       $("#modalPostPane").style.display = isCard ? "none" : "block";
       if (!isCard) renderCardPreview();
@@ -1601,7 +1625,7 @@ function init() {
 
   $("#downloadPngBtn").addEventListener("click", async () => {
     try {
-      const svg = renderCardPreview();
+      const svg = renderCardPreview({ staticExport: true });
       const png = await svgToPngBlob(svg, 2);
       const a = document.createElement("a");
       a.href = URL.createObjectURL(png);
@@ -1615,13 +1639,39 @@ function init() {
 
   $("#copyPngBtn").addEventListener("click", async () => {
     try {
-      const svg = renderCardPreview();
+      const svg = renderCardPreview({ staticExport: true });
       const png = await svgToPngBlob(svg, 2);
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
       showToast("已复制图片到剪贴板");
     } catch {
       showToast("当前浏览器限制复制图片，请点击下载 PNG", "!");
     }
+  });
+
+  async function copyEmbedText(text, okMsg) {
+    if (!text) return showToast("请先填写有效价格与到期日期", "!");
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+    } catch {
+      window.prompt("请复制以下动态卡片链接：", text);
+    }
+  }
+
+  $("#copyMdEmbedBtn")?.addEventListener("click", () => {
+    const url = getLiveCardUrl();
+    const label = state.cardLive ? "Vbalance 动态估值卡片" : "Vbalance 估值快照卡片";
+    copyEmbedText(url ? `![${label}](${url})` : "", state.cardLive ? "已复制每日自动更新 Markdown 图片" : "已复制快照 Markdown 图片");
+  });
+
+  $("#copyBbEmbedBtn")?.addEventListener("click", () => {
+    const url = getLiveCardUrl();
+    copyEmbedText(url ? `[img]${url}[/img]` : "", state.cardLive ? "已复制每日自动更新 BBCode 图片" : "已复制快照 BBCode 图片");
+  });
+
+  $("#copyCardUrlBtn")?.addEventListener("click", () => {
+    const url = getLiveCardUrl();
+    copyEmbedText(url, state.cardLive ? "已复制 /card.svg 动态直链" : "已复制 /card.svg 快照直链");
   });
 
   $("#copyShareUrlBtn").addEventListener("click", async () => {
