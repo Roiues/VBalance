@@ -349,11 +349,26 @@ function calculateBundle(state, rates, refDateOverride = null) {
   };
 }
 
+// RFC 3986 single-pass query encoder using encodeURIComponent so spaces always encode as %20 (never '+')
+// and Markdown-sensitive delimiters like '(' / ')' stay safely escaped without double-encoding.
+function encodeQueryComponent(value) {
+  return encodeURIComponent(String(value)).replace(/[!'()*]/g, (ch) =>
+    `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+}
+function serializeQueryParams(entries) {
+  return entries
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => `${encodeQueryComponent(key)}=${encodeQueryComponent(value)}`)
+    .join("&");
+}
+
 // URL Query Serialization (zero-backend shareable links)
 function encodeStateToQuery(state) {
-  const params = new URLSearchParams();
-  params.set("v", "1");
-  params.set("t", state.targetCurrency);
+  const entries = [
+    ["v", "1"],
+    ["t", state.targetCurrency],
+  ];
   state.items.forEach((it) => {
     const encoded = [
       it.price || "",
@@ -369,17 +384,17 @@ function encodeStateToQuery(state) {
       it.specs?.traffic || "",
       (it.traits || []).join("|"),
     ].join(",");
-    params.append("i", encoded);
+    entries.push(["i", encoded]);
   });
   if (state.priceInputMode === "total" && state.resaleTotal !== "") {
-    params.set("r", state.resaleTotal);
+    entries.push(["r", state.resaleTotal]);
   } else if (state.priceInputMode === "premium" && state.premiumInput !== "") {
-    params.set("p", `${state.premiumInput}:${state.premiumUnit}`);
+    entries.push(["p", `${state.premiumInput}:${state.premiumUnit}`]);
   }
   if (state.useCustomRate && state.customRate) {
-    params.set("fx", state.customRate);
+    entries.push(["fx", state.customRate]);
   }
-  return params.toString();
+  return serializeQueryParams(entries);
 }
 function decodeStateFromQuery(search) {
   if (!search || !search.includes("v=1")) return null;
@@ -1323,27 +1338,29 @@ function approxWidth(str, fontSize = 11.5) {
 }
 
 // Build compact /card.svg query string (omits `d` when liveMode is true for daily auto-updates)
+// Uses single-pass RFC 3986 encodeURIComponent so spaces encode as %20 (never '+') for Markdown proxy compatibility.
 function buildCardQuery(state, options = {}) {
   const first = state.items[0];
   if (!first) return "";
-  const params = new URLSearchParams();
-  params.set("v", "1");
-  params.set("p", first.price || "0");
-  params.set("c", first.currency || "USD");
-  params.set("cy", first.cycle || "annual");
   const expiryISO = first.inputMode === "days"
     ? formatDateISO(addDays(new Date(), Number(first.remainingDays) || 0))
     : (first.expiryDate || formatDateISO(new Date()));
-  params.set("e", expiryISO);
-  params.set("t", state.targetCurrency || "CNY");
-  if (first.name) params.set("n", first.name);
+  const entries = [
+    ["v", "1"],
+    ["p", first.price || "0"],
+    ["c", first.currency || "USD"],
+    ["cy", first.cycle || "annual"],
+    ["e", expiryISO],
+    ["t", state.targetCurrency || "CNY"],
+  ];
+  if (first.name) entries.push(["n", first.name]);
   if (state.priceInputMode === "total" && state.resaleTotal !== "") {
-    params.set("r", state.resaleTotal);
+    entries.push(["r", state.resaleTotal]);
   } else if (state.priceInputMode === "premium" && state.premiumInput !== "") {
-    params.set("pm", `${state.premiumInput}:${state.premiumUnit}`);
+    entries.push(["pm", `${state.premiumInput}:${state.premiumUnit}`]);
   }
-  if (state.useCustomRate && state.customRate) params.set("fx", state.customRate);
-  params.set("theme", options.themeId || "squad");
+  if (state.useCustomRate && state.customRate) entries.push(["fx", state.customRate]);
+  entries.push(["theme", options.themeId || "squad"]);
   if (options.showSpecs !== false) {
     const sp = [
       first.specs?.cpu ? `${first.specs.cpu}C` : "",
@@ -1351,15 +1368,36 @@ function buildCardQuery(state, options = {}) {
       first.specs?.disk || "",
       first.specs?.bw || "",
     ].filter(Boolean);
-    if (sp.length) params.set("specs", sp.join("|"));
-    if (first.traits?.length) params.set("traits", first.traits.slice(0, 4).join("|"));
+    if (sp.length) entries.push(["specs", sp.join("|")]);
+    if (first.traits?.length) entries.push(["traits", first.traits.slice(0, 4).join("|")]);
   }
-  if (options.note) params.set("note", options.note.trim());
+  if (options.note) entries.push(["note", options.note.trim()]);
   // If NOT liveMode (locked snapshot), freeze date `d`
   if (options.liveMode === false) {
-    params.set("d", formatDateISO(new Date()));
+    entries.push(["d", formatDateISO(new Date())]);
   }
-  return params.toString();
+  return serializeQueryParams(entries);
+}
+
+// Build full /card.svg URL once without re-encoding query parameters
+function buildCardUrl(baseOrigin, state, options = {}) {
+  const qs = buildCardQuery(state, options);
+  if (!qs) return "";
+  const origin = String(baseOrigin || "").replace(/\/+$/, "");
+  return `${origin}/card.svg?${qs}`;
+}
+
+// Build Markdown, BBCode, HTML, and direct embed snippets from an already-encoded card URL
+function buildCardEmbeds(url, liveMode = true) {
+  if (!url) return { url: "", markdown: "", bbcode: "", html: "" };
+  const label = liveMode ? "Vbalance 动态估值卡片" : "Vbalance 估值快照卡片";
+  const htmlSrc = String(url).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return {
+    url,
+    markdown: `![${label}](${url})`,
+    bbcode: `[img]${url}[/img]`,
+    html: `<img src="${htmlSrc}" alt="${label}" width="680" height="390" />`,
+  };
 }
 
 // Render the signature animated 橘子小队 ("Orange Squad") ticket card
@@ -1731,7 +1769,7 @@ function generateCardSVG(calc, state, options = {}) {
   ${hasStamp ? `<g class="card-stamp"><circle cx="570" cy="294" r="44" fill="none" stroke="${stampColor}" stroke-width="3"/><circle cx="570" cy="294" r="38" fill="none" stroke="${stampColor}" stroke-width="1.2" opacity="0.7"/><text x="570" y="294" text-anchor="middle" font-family="'Kaiti SC','STKaiti',serif" font-size="23" font-weight="700" fill="${stampColor}">${stampLabel}</text><rect x="541" y="302" width="58" height="16" rx="3" fill="${stampColor}"/><text x="570" y="314" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">${esc(deltaStr)}</text></g>` : ""}
 </svg>`;
 }
-function buildListingPost(calc, state, format = "markdown", note = "", embedUrl = "") {
+function buildListingPost(calc, state, format = "markdown", note = "", embedUrl = "", liveMode = true) {
   const first = calc.validItems[0];
   const title =
     calc.validItems.length > 1
@@ -1749,9 +1787,11 @@ function buildListingPost(calc, state, format = "markdown", note = "", embedUrl 
     first.item.specs?.bw,
     first.item.specs?.traffic,
   ].filter(Boolean).join(" · ") || "详见账单";
+  const embeds = buildCardEmbeds(embedUrl, liveMode);
+  const cardLabel = liveMode ? "动态卡片" : "快照卡片";
 
   if (format === "bbcode") {
-    const imgLine = embedUrl ? `[img]${embedUrl}[/img]\n\n` : "";
+    const imgLine = embeds.bbcode ? `${embeds.bbcode}\n\n` : "";
     return `${imgLine}[b]${title}[/b]
 
 [list]
@@ -1765,6 +1805,20 @@ function buildListingPost(calc, state, format = "markdown", note = "", embedUrl 
 由 Vbalance 剩余价值计算器生成`;
   }
 
+  if (format === "html") {
+    const imgLine = embeds.html ? `<p>${embeds.html}</p>\n` : "";
+    return `${imgLine}<h3>${esc(title)}</h3>
+<ul>
+  <li><strong>配置规格</strong>：${esc(specs)}</li>
+  <li><strong>线路标签</strong>：${esc(traits)}</li>
+  <li><strong>购买原价</strong>：${esc(orig)}（${esc(first.cycle.label)}）</li>
+  <li><strong>到期时间</strong>：${esc(formatDateISO(calc.primaryExpiry))}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）</li>
+  <li><strong>剩余价值</strong>：<strong>${esc(rem)}</strong>（占总价 ${calc.avgPercent.toFixed(2)}%）</li>
+  <li><strong>转让报价</strong>：<strong>${esc(resale)}</strong>（溢折价：${esc(delta)}）</li>
+</ul>${note ? `\n<blockquote>${esc(note)}</blockquote>` : ""}
+<p><em>由 Vbalance 剩余价值计算器生成</em></p>`;
+  }
+
   if (format === "text") {
     return `${title}
 ——————————————
@@ -1773,12 +1827,12 @@ function buildListingPost(calc, state, format = "markdown", note = "", embedUrl 
 购买原价：${orig}（${first.cycle.label}）
 到期时间：${formatDateISO(calc.primaryExpiry)}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）
 剩余价值：${rem}（${calc.avgPercent.toFixed(2)}%）
-转让报价：${resale}（溢折价：${delta}）${note ? `\n备注：${note}` : ""}${embedUrl ? `\n动态卡片：${embedUrl}` : ""}
+转让报价：${resale}（溢折价：${delta}）${note ? `\n备注：${note}` : ""}${embeds.url ? `\n${cardLabel}：${embeds.url}` : ""}
 ——————————————
 由 Vbalance 剩余价值计算器生成`;
   }
 
-  const mdImg = embedUrl ? `![Vbalance 动态估值卡片](${embedUrl})\n\n` : "";
+  const mdImg = embeds.markdown ? `${embeds.markdown}\n\n` : "";
   return `${mdImg}### ${title}
 
 - **配置规格**：${specs}
@@ -3296,17 +3350,15 @@ function bindReceiptActions(card, calc) {
 
 // --- Trade Card Studio Modal ---
 function getLiveCardUrl() {
-  const qs = buildCardQuery(state, {
+  const origin = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
+    ? window.location.origin
+    : "";
+  return buildCardUrl(origin, state, {
     themeId: state.cardTheme,
     note: state.cardNote,
     liveMode: state.cardLive,
     showSpecs: state.cardSpecs,
   });
-  if (!qs) return "";
-  const origin = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
-    ? window.location.origin
-    : "";
-  return `${origin}/card.svg?${qs}`;
 }
 
 function renderCardPreview(opts = {}) {
@@ -3329,7 +3381,7 @@ function renderCardPreview(opts = {}) {
         : `已锁定今日日期（${formatDateISO(new Date())}）生成快照，数值不会随时间变动`;
     }
     const embedUrl = getLiveCardUrl();
-    $("#postTextarea").value = buildListingPost(calc, state, state.postFormat, state.cardNote, embedUrl);
+    $("#postTextarea").value = buildListingPost(calc, state, state.postFormat, state.cardNote, embedUrl, state.cardLive);
   }
   return svg;
 }
@@ -3789,25 +3841,34 @@ function init() {
   }
 
   $("#copyMdEmbedBtn")?.addEventListener("click", () => {
-    const url = getLiveCardUrl();
-    const label = state.cardLive ? "Vbalance 动态估值卡片" : "Vbalance 估值快照卡片";
-    copyEmbedText(url ? `![${label}](${url})` : "", state.cardLive ? "已复制每日自动更新 Markdown 图片" : "已复制快照 Markdown 图片");
+    const { markdown } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
+    copyEmbedText(markdown, state.cardLive ? "已复制每日自动更新 Markdown 图片" : "已复制快照 Markdown 图片");
   });
 
   $("#copyBbEmbedBtn")?.addEventListener("click", () => {
-    const url = getLiveCardUrl();
-    copyEmbedText(url ? `[img]${url}[/img]` : "", state.cardLive ? "已复制每日自动更新 BBCode 图片" : "已复制快照 BBCode 图片");
+    const { bbcode } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
+    copyEmbedText(bbcode, state.cardLive ? "已复制每日自动更新 BBCode 图片" : "已复制快照 BBCode 图片");
+  });
+
+  $("#copyHtmlEmbedBtn")?.addEventListener("click", () => {
+    const { html } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
+    copyEmbedText(html, state.cardLive ? "已复制每日自动更新 HTML 图片" : "已复制快照 HTML 图片");
   });
 
   $("#copyCardUrlBtn")?.addEventListener("click", () => {
-    const url = getLiveCardUrl();
+    const { url } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
     copyEmbedText(url, state.cardLive ? "已复制 /card.svg 动态直链" : "已复制 /card.svg 快照直链");
   });
 
   $("#copyShareUrlBtn").addEventListener("click", async () => {
     syncURL();
+    const hasData = state.items.some((i) => i.price);
+    const base = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
+      ? `${window.location.origin}${window.location.pathname}`
+      : "";
+    const shareUrl = hasData ? `${base}?${encodeStateToQuery(state)}` : (base || window.location.href);
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareUrl);
       showToast("已复制分享链接");
     } catch {
       showToast("链接已同步到地址栏");

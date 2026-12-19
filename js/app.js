@@ -27,7 +27,7 @@ import {
   renderStampSVG,
   renderSparkDots,
 } from "./svg-art.js";
-import { CARD_THEMES, generateCardSVG, buildCardQuery, buildListingPost, svgToPngBlob } from "./card-generator.js";
+import { CARD_THEMES, generateCardSVG, buildCardUrl, buildCardEmbeds, buildListingPost, svgToPngBlob } from "./card-generator.js";
 import { enhanceGlassSelect, openGlassCalendar, closeGlassSelect, closeGlassCalendar } from "./glass-overlays.js";
 
 const TIPS_EMPTY = [
@@ -1166,17 +1166,15 @@ function bindReceiptActions(card, calc) {
 
 // --- Trade Card Studio Modal ---
 function getLiveCardUrl() {
-  const qs = buildCardQuery(state, {
+  const origin = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
+    ? window.location.origin
+    : "";
+  return buildCardUrl(origin, state, {
     themeId: state.cardTheme,
     note: state.cardNote,
     liveMode: state.cardLive,
     showSpecs: state.cardSpecs,
   });
-  if (!qs) return "";
-  const origin = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
-    ? window.location.origin
-    : "";
-  return `${origin}/card.svg?${qs}`;
 }
 
 function renderCardPreview(opts = {}) {
@@ -1199,7 +1197,7 @@ function renderCardPreview(opts = {}) {
         : `已锁定今日日期（${formatDateISO(new Date())}）生成快照，数值不会随时间变动`;
     }
     const embedUrl = getLiveCardUrl();
-    $("#postTextarea").value = buildListingPost(calc, state, state.postFormat, state.cardNote, embedUrl);
+    $("#postTextarea").value = buildListingPost(calc, state, state.postFormat, state.cardNote, embedUrl, state.cardLive);
   }
   return svg;
 }
@@ -1659,25 +1657,34 @@ function init() {
   }
 
   $("#copyMdEmbedBtn")?.addEventListener("click", () => {
-    const url = getLiveCardUrl();
-    const label = state.cardLive ? "Vbalance 动态估值卡片" : "Vbalance 估值快照卡片";
-    copyEmbedText(url ? `![${label}](${url})` : "", state.cardLive ? "已复制每日自动更新 Markdown 图片" : "已复制快照 Markdown 图片");
+    const { markdown } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
+    copyEmbedText(markdown, state.cardLive ? "已复制每日自动更新 Markdown 图片" : "已复制快照 Markdown 图片");
   });
 
   $("#copyBbEmbedBtn")?.addEventListener("click", () => {
-    const url = getLiveCardUrl();
-    copyEmbedText(url ? `[img]${url}[/img]` : "", state.cardLive ? "已复制每日自动更新 BBCode 图片" : "已复制快照 BBCode 图片");
+    const { bbcode } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
+    copyEmbedText(bbcode, state.cardLive ? "已复制每日自动更新 BBCode 图片" : "已复制快照 BBCode 图片");
+  });
+
+  $("#copyHtmlEmbedBtn")?.addEventListener("click", () => {
+    const { html } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
+    copyEmbedText(html, state.cardLive ? "已复制每日自动更新 HTML 图片" : "已复制快照 HTML 图片");
   });
 
   $("#copyCardUrlBtn")?.addEventListener("click", () => {
-    const url = getLiveCardUrl();
+    const { url } = buildCardEmbeds(getLiveCardUrl(), state.cardLive);
     copyEmbedText(url, state.cardLive ? "已复制 /card.svg 动态直链" : "已复制 /card.svg 快照直链");
   });
 
   $("#copyShareUrlBtn").addEventListener("click", async () => {
     syncURL();
+    const hasData = state.items.some((i) => i.price);
+    const base = /^https?:$/i.test(window.location.protocol) && window.location.origin && window.location.origin !== "null"
+      ? `${window.location.origin}${window.location.pathname}`
+      : "";
+    const shareUrl = hasData ? `${base}?${encodeStateToQuery(state)}` : (base || window.location.href);
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareUrl);
       showToast("已复制分享链接");
     } catch {
       showToast("链接已同步到地址栏");

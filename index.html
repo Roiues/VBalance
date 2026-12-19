@@ -311,8 +311,9 @@
             <button class="btn-ghost" id="copyPngBtn">复制图片</button>
             <button class="btn-ghost" id="copyMdEmbedBtn">复制 Markdown 图</button>
             <button class="btn-ghost" id="copyBbEmbedBtn">复制 BBCode 图</button>
+            <button class="btn-ghost" id="copyHtmlEmbedBtn">复制 HTML 图</button>
             <button class="btn-ghost" id="copyCardUrlBtn">复制动态直链</button>
-            <button class="btn-ghost" id="copyShareUrlBtn">复制分享链接</button>
+            <button class="btn-ghost" id="copyShareUrlBtn" style="grid-column:1 / -1;">复制分享链接</button>
           </div>
         </div>
       </div>
@@ -322,6 +323,7 @@
           <div class="seg-group">
             <button class="seg-btn is-active" data-postfmt="markdown" style="padding:5px 14px;">Markdown</button>
             <button class="seg-btn" data-postfmt="bbcode" style="padding:5px 14px;">BBCode</button>
+            <button class="seg-btn" data-postfmt="html" style="padding:5px 14px;">HTML</button>
             <button class="seg-btn" data-postfmt="text" style="padding:5px 14px;">纯文本</button>
           </div>
           <button class="btn-primary" id="copyPostBtn" style="flex:0 0 auto;height:36px;padding:0 18px;">一键复制内容</button>
@@ -344,6 +346,6 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="js/app.bundle.js?v=11"></script>
+  <script src="js/app.bundle.js?v=12"></script>
 </body>
 </html>

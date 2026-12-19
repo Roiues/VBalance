@@ -1,6 +1,6 @@
 // 9-Theme Dynamic SVG Trade Card Generator, Live Daily /card.svg URL Builder, PNG Exporter & Forum Post Builder
 import { formatMoney, CURRENCIES } from "./rates.js";
-import { formatDateISO, addDays } from "./calc.js";
+import { formatDateISO, addDays, serializeQueryParams } from "./calc.js";
 
 export const CARD_THEMES = [
   {
@@ -80,27 +80,29 @@ function approxWidth(str, fontSize = 11.5) {
 }
 
 // Build compact /card.svg query string (omits `d` when liveMode is true for daily auto-updates)
+// Uses single-pass RFC 3986 encodeURIComponent so spaces encode as %20 (never '+') for Markdown proxy compatibility.
 export function buildCardQuery(state, options = {}) {
   const first = state.items[0];
   if (!first) return "";
-  const params = new URLSearchParams();
-  params.set("v", "1");
-  params.set("p", first.price || "0");
-  params.set("c", first.currency || "USD");
-  params.set("cy", first.cycle || "annual");
   const expiryISO = first.inputMode === "days"
     ? formatDateISO(addDays(new Date(), Number(first.remainingDays) || 0))
     : (first.expiryDate || formatDateISO(new Date()));
-  params.set("e", expiryISO);
-  params.set("t", state.targetCurrency || "CNY");
-  if (first.name) params.set("n", first.name);
+  const entries = [
+    ["v", "1"],
+    ["p", first.price || "0"],
+    ["c", first.currency || "USD"],
+    ["cy", first.cycle || "annual"],
+    ["e", expiryISO],
+    ["t", state.targetCurrency || "CNY"],
+  ];
+  if (first.name) entries.push(["n", first.name]);
   if (state.priceInputMode === "total" && state.resaleTotal !== "") {
-    params.set("r", state.resaleTotal);
+    entries.push(["r", state.resaleTotal]);
   } else if (state.priceInputMode === "premium" && state.premiumInput !== "") {
-    params.set("pm", `${state.premiumInput}:${state.premiumUnit}`);
+    entries.push(["pm", `${state.premiumInput}:${state.premiumUnit}`]);
   }
-  if (state.useCustomRate && state.customRate) params.set("fx", state.customRate);
-  params.set("theme", options.themeId || "squad");
+  if (state.useCustomRate && state.customRate) entries.push(["fx", state.customRate]);
+  entries.push(["theme", options.themeId || "squad"]);
   if (options.showSpecs !== false) {
     const sp = [
       first.specs?.cpu ? `${first.specs.cpu}C` : "",
@@ -108,15 +110,36 @@ export function buildCardQuery(state, options = {}) {
       first.specs?.disk || "",
       first.specs?.bw || "",
     ].filter(Boolean);
-    if (sp.length) params.set("specs", sp.join("|"));
-    if (first.traits?.length) params.set("traits", first.traits.slice(0, 4).join("|"));
+    if (sp.length) entries.push(["specs", sp.join("|")]);
+    if (first.traits?.length) entries.push(["traits", first.traits.slice(0, 4).join("|")]);
   }
-  if (options.note) params.set("note", options.note.trim());
+  if (options.note) entries.push(["note", options.note.trim()]);
   // If NOT liveMode (locked snapshot), freeze date `d`
   if (options.liveMode === false) {
-    params.set("d", formatDateISO(new Date()));
+    entries.push(["d", formatDateISO(new Date())]);
   }
-  return params.toString();
+  return serializeQueryParams(entries);
+}
+
+// Build full /card.svg URL once without re-encoding query parameters
+export function buildCardUrl(baseOrigin, state, options = {}) {
+  const qs = buildCardQuery(state, options);
+  if (!qs) return "";
+  const origin = String(baseOrigin || "").replace(/\/+$/, "");
+  return `${origin}/card.svg?${qs}`;
+}
+
+// Build Markdown, BBCode, HTML, and direct embed snippets from an already-encoded card URL
+export function buildCardEmbeds(url, liveMode = true) {
+  if (!url) return { url: "", markdown: "", bbcode: "", html: "" };
+  const label = liveMode ? "Vbalance 动态估值卡片" : "Vbalance 估值快照卡片";
+  const htmlSrc = String(url).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  return {
+    url,
+    markdown: `![${label}](${url})`,
+    bbcode: `[img]${url}[/img]`,
+    html: `<img src="${htmlSrc}" alt="${label}" width="680" height="390" />`,
+  };
 }
 
 // Render the signature animated 橘子小队 ("Orange Squad") ticket card
@@ -490,7 +513,7 @@ export function generateCardSVG(calc, state, options = {}) {
 </svg>`;
 }
 
-export function buildListingPost(calc, state, format = "markdown", note = "", embedUrl = "") {
+export function buildListingPost(calc, state, format = "markdown", note = "", embedUrl = "", liveMode = true) {
   const first = calc.validItems[0];
   const title =
     calc.validItems.length > 1
@@ -508,9 +531,11 @@ export function buildListingPost(calc, state, format = "markdown", note = "", em
     first.item.specs?.bw,
     first.item.specs?.traffic,
   ].filter(Boolean).join(" · ") || "详见账单";
+  const embeds = buildCardEmbeds(embedUrl, liveMode);
+  const cardLabel = liveMode ? "动态卡片" : "快照卡片";
 
   if (format === "bbcode") {
-    const imgLine = embedUrl ? `[img]${embedUrl}[/img]\n\n` : "";
+    const imgLine = embeds.bbcode ? `${embeds.bbcode}\n\n` : "";
     return `${imgLine}[b]${title}[/b]
 
 [list]
@@ -524,6 +549,20 @@ export function buildListingPost(calc, state, format = "markdown", note = "", em
 由 Vbalance 剩余价值计算器生成`;
   }
 
+  if (format === "html") {
+    const imgLine = embeds.html ? `<p>${embeds.html}</p>\n` : "";
+    return `${imgLine}<h3>${esc(title)}</h3>
+<ul>
+  <li><strong>配置规格</strong>：${esc(specs)}</li>
+  <li><strong>线路标签</strong>：${esc(traits)}</li>
+  <li><strong>购买原价</strong>：${esc(orig)}（${esc(first.cycle.label)}）</li>
+  <li><strong>到期时间</strong>：${esc(formatDateISO(calc.primaryExpiry))}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）</li>
+  <li><strong>剩余价值</strong>：<strong>${esc(rem)}</strong>（占总价 ${calc.avgPercent.toFixed(2)}%）</li>
+  <li><strong>转让报价</strong>：<strong>${esc(resale)}</strong>（溢折价：${esc(delta)}）</li>
+</ul>${note ? `\n<blockquote>${esc(note)}</blockquote>` : ""}
+<p><em>由 Vbalance 剩余价值计算器生成</em></p>`;
+  }
+
   if (format === "text") {
     return `${title}
 ——————————————
@@ -532,12 +571,12 @@ export function buildListingPost(calc, state, format = "markdown", note = "", em
 购买原价：${orig}（${first.cycle.label}）
 到期时间：${formatDateISO(calc.primaryExpiry)}（剩 ${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天）
 剩余价值：${rem}（${calc.avgPercent.toFixed(2)}%）
-转让报价：${resale}（溢折价：${delta}）${note ? `\n备注：${note}` : ""}${embedUrl ? `\n动态卡片：${embedUrl}` : ""}
+转让报价：${resale}（溢折价：${delta}）${note ? `\n备注：${note}` : ""}${embeds.url ? `\n${cardLabel}：${embeds.url}` : ""}
 ——————————————
 由 Vbalance 剩余价值计算器生成`;
   }
 
-  const mdImg = embedUrl ? `![Vbalance 动态估值卡片](${embedUrl})\n\n` : "";
+  const mdImg = embeds.markdown ? `${embeds.markdown}\n\n` : "";
   return `${mdImg}### ${title}
 
 - **配置规格**：${specs}

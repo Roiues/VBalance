@@ -246,11 +246,27 @@ export function calculateBundle(state, rates, refDateOverride = null) {
   };
 }
 
+// RFC 3986 single-pass query encoder using encodeURIComponent so spaces always encode as %20 (never '+')
+// and Markdown-sensitive delimiters like '(' / ')' stay safely escaped without double-encoding.
+export function encodeQueryComponent(value) {
+  return encodeURIComponent(String(value)).replace(/[!'()*]/g, (ch) =>
+    `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+}
+
+export function serializeQueryParams(entries) {
+  return entries
+    .filter(([, value]) => value !== undefined && value !== null)
+    .map(([key, value]) => `${encodeQueryComponent(key)}=${encodeQueryComponent(value)}`)
+    .join("&");
+}
+
 // URL Query Serialization (zero-backend shareable links)
 export function encodeStateToQuery(state) {
-  const params = new URLSearchParams();
-  params.set("v", "1");
-  params.set("t", state.targetCurrency);
+  const entries = [
+    ["v", "1"],
+    ["t", state.targetCurrency],
+  ];
   state.items.forEach((it) => {
     const encoded = [
       it.price || "",
@@ -266,17 +282,17 @@ export function encodeStateToQuery(state) {
       it.specs?.traffic || "",
       (it.traits || []).join("|"),
     ].join(",");
-    params.append("i", encoded);
+    entries.push(["i", encoded]);
   });
   if (state.priceInputMode === "total" && state.resaleTotal !== "") {
-    params.set("r", state.resaleTotal);
+    entries.push(["r", state.resaleTotal]);
   } else if (state.priceInputMode === "premium" && state.premiumInput !== "") {
-    params.set("p", `${state.premiumInput}:${state.premiumUnit}`);
+    entries.push(["p", `${state.premiumInput}:${state.premiumUnit}`]);
   }
   if (state.useCustomRate && state.customRate) {
-    params.set("fx", state.customRate);
+    entries.push(["fx", state.customRate]);
   }
-  return params.toString();
+  return serializeQueryParams(entries);
 }
 
 export function decodeStateFromQuery(search) {
