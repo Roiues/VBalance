@@ -37,3 +37,6 @@ node server.js
 - 内置 **浏览量分析（PV / UV）**：服务端按日统计与单向哈希去重（不保存原始 IP），支持 7/30/90 天折线趋势图、今日 24h 分布柱状图、来源域名排行与热门卡片主题统计。
 - 也支持 Docker 一键部署：`docker compose up -d --build`（需先准备 `.env`）。
 - 如只需纯静态模式预览前台，仍可使用 `python3 -m http.server 8080`。
+## Cloudflare Workers
+
+支持 Cloudflare Workers 无服务器部署。
