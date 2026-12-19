@@ -1114,6 +1114,8 @@
 .workspace-grid.is-empty .receipt-col {
   grid-column: 2;
   grid-row: 1;
+  position: static;
+  align-self: start;
 }
 
 .receipt-card {
