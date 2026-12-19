@@ -146,6 +146,17 @@ function renderOrangeSquadSVG(calc, state, options = {}) {
   const valLen = mainVal.length;
   const priceSize = valLen <= 7 ? 56 : valLen <= 9 ? 48 : valLen <= 11 ? 41 : 35;
 
+  // Auto-scale machine title so long names never overlap the scalloped playfield (max ~325px from x=30)
+  let displayTitle = title;
+  const rawTitleUnits = approxWidth(displayTitle, 1);
+  let titleSize = Math.min(25, Math.max(15.5, rawTitleUnits > 0 ? 325 / rawTitleUnits : 25));
+  if (approxWidth(displayTitle, titleSize) > 325) {
+    while (displayTitle.length > 4 && approxWidth(`${displayTitle}…`, titleSize) > 325) {
+      displayTitle = displayTitle.slice(0, -1);
+    }
+    displayTitle = `${displayTitle}…`;
+  }
+
   // Build yellow spec pills + green trait pills capped cleanly before x=348
   const specItems = [];
   if (showSpecs) {
@@ -305,7 +316,7 @@ function renderOrangeSquadSVG(calc, state, options = {}) {
   <text x="207" y="39.4" font-size="12.1" font-weight="700" fill="#48261c">${badgeText}</text>
 
   <!-- Dynamic Machine Name & Hero Value -->
-  <text x="30" y="89" font-size="25" font-weight="800" fill="#48261c" stroke="#48261c" stroke-width=".4">${esc(title)}</text>
+  <text x="30" y="89" font-size="${titleSize.toFixed(1)}" font-weight="800" fill="#48261c" stroke="#48261c" stroke-width="${titleSize < 20 ? ".25" : ".4"}">${esc(displayTitle)}</text>
   <text x="31" y="116" font-size="14.2" font-weight="700" fill="#795644">剩余价值（${esc(currName)}）</text>
 
   <!-- Dynamic Chunky Outlined Value Typography -->

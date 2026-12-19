@@ -738,9 +738,23 @@ async function handleDeployStream(res) {
     if (fs.existsSync(versionFile)) {
       logWrap("info", `已生成版本清单 version.json`);
     }
-    logWrap("info", "✓ 部署流程完成，服务运行正常。");
+    let serverModified = false;
+    try {
+      serverModified = fs.statSync(path.join(ROOT_DIR, "server.js")).mtimeMs > startedAt + 1000;
+    } catch {}
+    const shouldAutoRestart = process.env.AUTO_RESTART === "1";
+    if (serverModified && shouldAutoRestart) {
+      logWrap("info", "↻ 检测到 server.js 已更新，将在 600ms 后自动重启进程以加载新路由。");
+    } else if (serverModified) {
+      logWrap("info", "⚠ 检测到 server.js 已更新，请重启进程/容器（如 docker restart vbalance）以加载新增路由（如 /card.svg）。");
+    } else {
+      logWrap("info", "✓ 部署流程完成，服务运行正常。");
+    }
     ok = true;
-    send("done", { ok: true, type: "deploy", commitHash, durationMs: Date.now() - start });
+    send("done", { ok: true, type: "deploy", commitHash, restartRequired: serverModified && !shouldAutoRestart, durationMs: Date.now() - start });
+    if (serverModified && shouldAutoRestart) {
+      setTimeout(() => process.exit(0), 600);
+    }
   } catch (err) {
     logWrap("stderr", `✖ ${err.message}`);
     send("done", { ok: false, type: "deploy", commitHash, error: err.message, durationMs: Date.now() - start });
@@ -890,6 +904,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": "image/svg+xml; charset=utf-8",
         "Cache-Control": liveMode ? "public, max-age=300, must-revalidate" : "public, max-age=86400",
+        "CDN-Cache-Control": liveMode ? "public, max-age=300" : "public, max-age=86400",
+        "Cross-Origin-Resource-Policy": "cross-origin",
         "X-Content-Type-Options": "nosniff",
         "Access-Control-Allow-Origin": "*",
       });

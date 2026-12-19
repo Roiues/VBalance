@@ -51,8 +51,10 @@ fi
 if [[ -n "${POST_DEPLOY_CMD:-}" ]]; then
   echo "执行自定义部署命令 POST_DEPLOY_CMD..."
   eval "$POST_DEPLOY_CMD"
+elif [[ "${AUTO_RESTART:-0}" == "1" ]]; then
+  echo "已启用 AUTO_RESTART=1，部署完成后将触发服务进程优雅重启。"
 else
-  echo "静态资源已就绪，无需重启容器即可实时生效。"
+  echo "前端静态资源已实时生效。若本次更新包含 server.js（如新增路由），请重启进程/容器（例如：docker restart vbalance）。"
 fi
 
 echo "部署完成 (${COMMIT_HASH})"
