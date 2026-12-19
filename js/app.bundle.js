@@ -1268,6 +1268,14 @@ const FONT_MONO = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'N
 const TICKET_PATH = "M 26,0 L 694,0 Q 720,0 720,26 L 720,271 A 11,11 0 0,0 720,293 L 720,394 Q 720,420 694,420 L 26,420 Q 0,420 0,394 L 0,293 A 11,11 0 0,0 0,271 L 0,26 Q 0,0 26,0 Z";
 const CAT_SILHOUETTE = "M -64,68 C -76,40 -74,-10 -56,-34 C -60,-62 -52,-76 -38,-72 C -28,-69 -20,-58 -14,-54 C -5,-56 5,-56 14,-54 C 20,-58 28,-69 38,-72 C 52,-76 60,-62 56,-34 C 74,-10 76,40 64,68 Z";
 const SCALLOPED_STAMP_PATH = "M 675.00,344.00 Q 675.00,344.00 672.50,347.45 Q 670.01,350.90 671.43,354.92 Q 672.85,358.93 669.49,361.54 Q 666.12,364.15 666.35,368.40 Q 666.59,372.65 662.62,374.21 Q 658.65,375.76 657.68,379.91 Q 656.71,384.05 652.46,384.43 Q 648.22,384.80 646.12,388.51 Q 644.02,392.21 639.84,391.37 Q 635.66,390.54 632.60,393.50 Q 629.54,396.46 625.77,394.48 Q 622.00,392.50 618.23,394.48 Q 614.46,396.46 611.40,393.50 Q 608.34,390.54 604.16,391.37 Q 599.98,392.21 597.88,388.51 Q 595.78,384.80 591.54,384.43 Q 587.29,384.05 586.32,379.91 Q 585.35,375.76 581.38,374.21 Q 577.41,372.65 577.65,368.40 Q 577.88,364.15 574.51,361.54 Q 571.15,358.93 572.57,354.92 Q 573.99,350.90 571.50,347.45 Q 569.00,344.00 571.50,340.55 Q 573.99,337.10 572.57,333.08 Q 571.15,329.07 574.51,326.46 Q 577.88,323.85 577.65,319.60 Q 577.41,315.35 581.38,313.79 Q 585.35,312.24 586.32,308.09 Q 587.29,303.95 591.54,303.57 Q 595.78,303.20 597.88,299.49 Q 599.98,295.79 604.16,296.63 Q 608.34,297.46 611.40,294.50 Q 614.46,291.54 618.23,293.52 Q 622.00,295.50 625.77,293.52 Q 629.54,291.54 632.60,294.50 Q 635.66,297.46 639.84,296.63 Q 644.02,295.79 646.12,299.49 Q 648.22,303.20 652.46,303.57 Q 656.71,303.95 657.68,308.09 Q 658.65,312.24 662.62,313.79 Q 666.59,315.35 666.35,319.60 Q 666.12,323.85 669.49,326.46 Q 672.85,329.07 671.43,333.08 Q 670.01,337.10 672.50,340.55 Z";
+const BRAND_LOGO_DATA_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAADAFBMVEUAAAD5iAP6ZgD6VgD6fQD/AAD+kgT4ZgDzZQD3ZgD3ZQDsZQDxZQD1ZQD3iAP4hwPzhgP//wD0hQP2hQPvhQStVgDqhwHtXQD/qgDWWgDUeQHwewL/PwB/fwDUaAD1fgP9cgH/lwC/fwC/PwDzXgDyfAN/PwDfTwAA/wCZMwCZZgDMMwD4XwD/vwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5SROhAAABAHRSTlMA+vsFBQH+zk+wjhQxbKzQUQFtkDEEFSsDCgwuBAIJcPwFBARQSQQQAQUFBfsEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAomt/hwAABKFJREFUeNrtWdlyqzgQbVsSiFWA2WxiO+u9s/7/702LRQgQCbZx1TzQD66U4pxWn17VAdhkk0022eR/Key58IQCpc+7PMGP49OMoBKeO7bjP0UDQXgvsPdSPEZX5wbv7Lv7Vlwgq8LHEs539r2QNUmS1Htch9/vA3hZMSwV9b04sI4TWAk69WtzJLnJBty8qp/4427Optw4jr1WHNUpO+TGdn2AX+4qTmhTVod3edactzbYDzhBwlBua8TbgQeyxMXl3xC0px7Ed3ITS27sETVSTieAd/Db4+IujqYp6/DGmXkUip2IsJY+EEaSG6JTbwd+h76zrN3O2qUQ23cqYDJlfT0sHX6smWnRpVgHAKcrFuR2btyRX9EoDV0qEOwuBRNuXP88RZciaKdgOUVsXM4c7jXo1ghdKrjcqmCSsk1QTu/eKjj3CrLFOeUML0/p8WBERwnhYi/OgxE3r83lafYOyQy8jCJvaSaPuXHacgDwLxxmFSTA2xT5YD9yc9S4cf0/mrkhTYGyaE4BJlrQVVOyvA12MQ/nPESac3YJZzSIU58GL4u54Rc8SKMcNUjyrRBrg5hzQedjf84Cyc2vnpumVGYyKncp+xBWWw9SswUR48rHbI4b0nPTpFQWiZ1VOzBVrjRrwDx2v3HBmJsmpfJENEGPsF14WliWI4OCBLz5WsrQKWeNm9axHXyNqnxrpUYNtAtSw9TCBnHj8D/lYXrYaeGS51rVzOlUwwEye26mYHDp26DkJh7DY/BoiJY4vUEyNkC52B/XiTjuyGu4wYEtDXfDYI8GCYz6ypGGBM4tiBOP6xDpvC/HDXgzwCNDpRjFfAkHvc4R5YGpi1WbwAz0Mgk/yaFwHJkYVW+6horRbibKJjnQW8DPHiIZKkEUT2pohBrUVb6gx5jGaG8dWgChKYlywzEWvvf29ApqIjIlGQPS+YDFfwljJ8kNmZszcgqbCKXHLkx80wNN4wiMFiQsMlZPxEqEuKLdvRdNZY6yrhPZlJrqDB1ETG/Yuawbl6dmUudsLqNEfSMwVYEQqJhpYWUZx0flQyyj5l7M6LviEKa3NTPUOD/G+/OfXzYUio4kb6ohNzNUxyrpa9y38xyBz07DcawhBCJmFFCq4bvfvl5fVCQ5qCEZdqpqBv8LTQ+0hxn7fg5yNJYq7c6nSeVsLauw4WkLBPr9rMJiomoqevpy6As9M+WGfG+Aby/Gl45WGmTCQdXCVnCaukAkMh4DbXtAf372UfitmqYre2Z1EK+igniSBWGUDV9TfAl+bUP/N4EciI54T1rCdYCeVHX69gMCUrpw+0H7qot/xt9k/Jayg15rG4QIr19Nqg5m+t/LtytMC2vZQEkdX3IspRVV6z46eAtyuOW9hONR4Qze8N7oGx7X38nSWeS2Vz3Rg6NOPDfwC0+KzwO31v6P+p0Pt7+IMR6IaQk0lRr+nqUEmdkzDUUOUPduYWNi2pQNLq+ePI/sswrXnkEv2mH8oW3lh/wsPl1HX67Y6HFS27jG5pI2+XMiRfHJuV8UxGvNW221yygZgsXkJVt9Nc0YpRkhGaXxk/87sMkmm2yyySb3yX9NVzoa00jY5QAAAABJRU5ErkJggg==";
+
+function renderBrandIcon(staticExport = false) {
+  const img = `<image x="-16" y="-16" width="32" height="32" href="${BRAND_LOGO_DATA_URI}" xlink:href="${BRAND_LOGO_DATA_URI}" preserveAspectRatio="xMidYMid meet"/>`;
+  return staticExport
+    ? `<g transform="translate(48,39)">${img}</g>`
+    : `<g transform="translate(48,39)"><g class="vb-wiggle">${img}</g></g>`;
+}
 const CARD_THEMES = [
   { id: "squad", name: "橘子小队", dot: "#FF9626", bgPreview: "#FFF9EE", dark: false },
   { id: "tangerine", name: "橘光", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
@@ -1517,11 +1525,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#5A2D0C", meterStrokeW: "3",
     segFill: "#FF841F", segEmpty: "#F4E4CE", meterText: "#4A2711",
-    brandIcon: `
-      <g transform="translate(46,40)"><g class="vb-wiggle">
-        <path d="M -14,0 A 15,15 0 0,0 14,0 Z" fill="#FF9626" stroke="#5A2D0C" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M -10,0 A 11,11 0 0,0 10,0 Z" fill="#FFD166"/>
-      </g></g>`,
     brandFill: "#5A2D0C",
     badgeBg: "#E9F5D8", badgeStroke: "#84B859", badgeDot: "#52A832", badgeText: "#3C6E25",
     snapBg: "#FFF0C2", snapStroke: "#E8B95B", snapDot: "#FF9626", snapText: "#7A4815",
@@ -1585,14 +1588,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#E58B4B", meterStrokeW: "2.4",
     segFill: "url(#m2_price_grad)", segEmpty: "#FDE8D4", meterText: "#C94A08",
-    brandIcon: `
-      <g transform="translate(34,26)">
-        <circle cx="13" cy="13" r="10" fill="url(#m2_price_grad)"/>
-        <g transform="translate(13,13)"><g class="vb-spin-slow">
-          <circle cx="0" cy="0" r="14" fill="none" stroke="#FF8C38" stroke-width="1.5" stroke-dasharray="3 3"/>
-        </g></g>
-        <circle cx="13" cy="13" r="4" fill="#FFF7EB"/>
-      </g>`,
     brandFill: "#C94A08",
     badgeBg: "#FFF0E0", badgeStroke: "#FF9B52", badgeDot: "#FF6B1A", badgeText: "#B84306",
     snapBg: "#FFE8D1", snapStroke: "#E58B4B", snapDot: "#B84306", snapText: "#8C3205",
@@ -1659,11 +1654,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#181B28", meterStroke: "#6B563E", meterStrokeW: "2.2",
     segFill: "url(#m3_gold_grad)", segEmpty: "#2A2F45", meterText: "#FFD28E",
-    brandIcon: `
-      <g transform="translate(47,39)"><g class="vb-wiggle">
-        <circle cx="0" cy="0" r="12" fill="#23273A" stroke="#F2994A" stroke-width="1.5"/>
-        <path d="M 3,-7 A 7.5,7.5 0 1,0 3,7 A 5.8,5.8 0 1,1 3,-7 Z" fill="#FFD28E"/>
-      </g></g>`,
     brandFill: "#F7C57E",
     badgeBg: "#232638", badgeStroke: "#574836", badgeDot: "#F2994A", badgeText: "#F5C484",
     snapBg: "#262B40", snapStroke: "#626A8C", snapDot: "#B8C0E0", snapText: "#D2D7EE",
@@ -1726,12 +1716,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#E38B82", meterStrokeW: "2.4",
     segFill: "url(#m4_price_grad)", segEmpty: "#FBE2DC", meterText: "#8C2E47",
-    brandIcon: `
-      <g transform="translate(47,39)"><g class="vb-wiggle">
-        <circle cx="0" cy="0" r="11" fill="url(#m4_price_grad)"/>
-        <rect x="-11" y="2" width="22" height="2" rx="1" fill="#FFF7F4"/>
-        <rect x="-8" y="6" width="16" height="2" rx="1" fill="#FFF7F4"/>
-      </g></g>`,
     brandFill: "#A63A48",
     badgeBg: "#FFEAE5", badgeStroke: "#F59C8C", badgeDot: "#FF7E67", badgeText: "#A63A48",
     snapBg: "#F6E8F2", snapStroke: "#C895B8", snapDot: "#9A487A", snapText: "#75325B",
@@ -1794,11 +1778,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#0B1B2E", meterStroke: "#2C7B85", meterStrokeW: "2.2",
     segFill: "url(#m5_price_grad)", segEmpty: "#1A3552", meterText: "#7DF9EC",
-    brandIcon: `
-      <g transform="translate(34,26)"><g class="vb-float-slow-2">
-        <path d="M 2,20 Q 9,4 16,13 T 26,6" fill="none" stroke="#3CE5D3" stroke-width="3" stroke-linecap="round"/>
-        <path d="M 4,24 Q 11,10 18,18 T 27,12" fill="none" stroke="#818CF8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-      </g></g>`,
     brandFill: "#7CF5E8",
     badgeBg: "#112D42", badgeStroke: "#2C7E82", badgeDot: "#3CE5D3", badgeText: "#8FF5EA",
     snapBg: "#1B2848", snapStroke: "#5D6FD4", snapDot: "#818CF8", snapText: "#C7D2FE",
@@ -1865,12 +1844,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#0B1910", meterStroke: "#22C55E", meterStrokeW: "2",
     segFill: "#22C55E", segEmpty: "#153622", meterText: "#4ADE80",
-    brandIcon: `
-      <g transform="translate(34,26)">
-        <rect x="0" y="2" width="26" height="22" rx="4" fill="#0E2417" stroke="#22C55E" stroke-width="1.6"/>
-        <polyline points="6,9 11,13 6,17" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <line class="vb-cursor-blink" x1="14" y1="17" x2="20" y2="17" stroke="#4ADE80" stroke-width="2" stroke-linecap="round"/>
-      </g>`,
     brandFill: "#4ADE80",
     badgeBg: "#0E2417", badgeStroke: "#22C55E", badgeDot: "#22C55E", badgeText: "#86EFAC",
     snapBg: "#1F1A0B", snapStroke: "#D97706", snapDot: "#FBBF24", snapText: "#FDE68A",
@@ -1929,11 +1902,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#88A67D", meterStrokeW: "2.4",
     segFill: "#6D8C63", segEmpty: "#E5EDE0", meterText: "#3C5736",
-    brandIcon: `
-      <g transform="translate(47,39)"><g class="vb-wiggle">
-        <path d="M -9,7 C -9,-7 7,-11 12,-7 C 10,5 1,11 -9,7 Z" fill="#6D8C63"/>
-        <path d="M -8,6 Q 1,0 9,-5" fill="none" stroke="#F6F8F1" stroke-width="1.6" stroke-linecap="round"/>
-      </g></g>`,
     brandFill: "#3C5736",
     badgeBg: "#E4EFE0", badgeStroke: "#92B086", badgeDot: "#5C8550", badgeText: "#3C5736",
     snapBg: "#F4EFE0", snapStroke: "#C4B488", snapDot: "#B88A2E", snapText: "#6E5520",
@@ -1998,11 +1966,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#7CC5F7", meterStrokeW: "2.4",
     segFill: "url(#m8_price_grad)", segEmpty: "#DDF0FC", meterText: "#0F6AB8",
-    brandIcon: `
-      <g transform="translate(34,26)"><g class="vb-float-slow">
-        <polygon points="13,1 24,13 13,25 2,13" fill="url(#m8_price_grad)"/>
-        <polygon points="13,1 24,13 13,13" fill="#B5E3FF" fill-opacity="0.7"/>
-      </g></g>`,
     brandFill: "#0F6AB8",
     badgeBg: "#E0F3FF", badgeStroke: "#6EC0F7", badgeDot: "#28A0F0", badgeText: "#0E62AB",
     snapBg: "#EEF2FF", snapStroke: "#93A8F4", snapDot: "#4F6FE0", snapText: "#354DB8",
@@ -2072,17 +2035,6 @@ const THEME_SPECS = {
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#EE9AB6", meterStrokeW: "2.4",
     segFill: "url(#m9_price_grad)", segEmpty: "#FCE4EC", meterText: "#B83D6B",
-    brandIcon: `
-      <g transform="translate(47,39)"><g class="vb-spin-slow">
-        <g fill="#E87EA1">
-          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(0)"/>
-          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(72)"/>
-          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(144)"/>
-          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(216)"/>
-          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(288)"/>
-        </g>
-        <circle cx="0" cy="0" r="3" fill="#FFD166"/>
-      </g></g>`,
     brandFill: "#B83D6B",
     badgeBg: "#FFEAF1", badgeStroke: "#F29BB8", badgeDot: "#E87EA1", badgeText: "#B03A66",
     snapBg: "#F7EDF5", snapStroke: "#CCA3C2", snapDot: "#9E5C8E", snapText: "#7A3D6B",
@@ -2376,7 +2328,7 @@ function generateCardSVG(calc, state, options = {}) {
 
   const footerLeft = note || "Vbalance · VPS 剩余价值计算器";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="Vbalance 团子猫主题卡片 - ${spec.label}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="Vbalance 团子猫主题卡片 - ${spec.label}">
   <title>Vbalance · ${esc(rawTitle)} · ${esc(mainVal)}</title>
   <desc>${spec.label}。剩余价值占原价 ${calc.avgPercent.toFixed(2)}%，${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天，到期日期 ${esc(expStr)}。Vbalance · VPS 剩余价值计算器</desc>
   <defs>
@@ -2402,7 +2354,7 @@ function generateCardSVG(calc, state, options = {}) {
 
     <!-- Header: Brand + Badge -->
     <g${staticExport ? "" : ` class="vb-rise" style="animation-delay:0s"`}>
-      ${spec.brandIcon}
+      ${renderBrandIcon(staticExport)}
       <text x="68" y="47" font-family="${spec.font}" font-size="22" font-weight="800" fill="${spec.brandFill}">Vbalance</text>
       <rect x="192" y="25" width="96" height="28" rx="14" fill="${badgeBg}" stroke="${badgeStroke}" stroke-width="1.4"/>
       ${liveRingSVG}

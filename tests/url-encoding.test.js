@@ -326,6 +326,11 @@ test("all 9 themes include rich CSS @keyframes in live mode, have no transform a
       staticExport: false,
       refDateISO: "2026-12-19",
     });
+    assert.ok(liveSvg.includes('xmlns:xlink="http://www.w3.org/1999/xlink"'), `${theme.id} live SVG missing xmlns:xlink`);
+    assert.ok(
+      liveSvg.includes('<image x="-16" y="-16" width="32" height="32" href="data:image/png;base64,'),
+      `${theme.id} live SVG missing embedded logo image`
+    );
     assert.ok(liveSvg.includes("<style>"), `${theme.id} live SVG must contain <style>`);
     for (const kf of requiredKeyframes) {
       assert.ok(liveSvg.includes(kf), `${theme.id} live SVG missing ${kf}`);
@@ -342,6 +347,11 @@ test("all 9 themes include rich CSS @keyframes in live mode, have no transform a
       staticExport: true,
       refDateISO: "2026-12-19",
     });
+    assert.ok(staticSvg.includes('xmlns:xlink="http://www.w3.org/1999/xlink"'), `${theme.id} static SVG missing xmlns:xlink`);
+    assert.ok(
+      staticSvg.includes('<image x="-16" y="-16" width="32" height="32" href="data:image/png;base64,'),
+      `${theme.id} static SVG missing embedded logo image`
+    );
     assert.equal(staticSvg.includes("<style>"), false, `${theme.id} static SVG must omit <style>`);
     assert.equal(staticSvg.includes("@keyframes"), false, `${theme.id} static SVG must omit @keyframes`);
     assert.equal(staticSvg.includes("animation-delay"), false, `${theme.id} static SVG must omit animation-delay`);
