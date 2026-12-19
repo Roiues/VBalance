@@ -4,3 +4,7 @@ version.json
 node_modules/
 *.log
 .DS_Store
+
+dist-cloudflare/
+.dev.vars
+.wrangler/
