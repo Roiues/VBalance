@@ -1,0 +1,11 @@
+{
+  "name": "vbalance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:cloudflare": "node cloudflare/build.cjs",
+    "test:cloudflare": "npm run build:cloudflare && node cloudflare/test.mjs",
+    "deploy:cloudflare": "npm run build:cloudflare && wrangler deploy"
+  },
+  "devDependencies": {"wrangler": "^4.0.0"}
+}
