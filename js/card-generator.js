@@ -1,66 +1,25 @@
-// 9-Theme Dynamic SVG Trade Card Generator, Live Daily /card.svg URL Builder, PNG Exporter & Forum Post Builder
+// 9-Theme Mochi Cat Dynamic SVG Trade Card Generator, Live Daily /card.svg URL Builder, PNG Exporter & Forum Post Builder
 import { formatMoney, CURRENCIES } from "./rates.js";
 import { formatDateISO, addDays, serializeQueryParams } from "./calc.js";
 
-export const CARD_THEMES = [
-  {
-    id: "squad", name: "橘子小队", dot: "#ff9d25", custom: true,
-    bg1: "#fffbed", bg2: "#ffefac", panel: "#fff0ce", border: "#48261c",
-    ink: "#48261c", muted: "#795644", accent: "#ff831d", accentSoft: "#ffe393",
-    good: "#3f9b5e", bad: "#f05b40",
-  },
-  {
-    id: "tangerine", name: "橘光", dot: "#ff7a14",
-    bg1: "#2b1608", bg2: "#160d07", panel: "rgba(255,148,36,0.1)", border: "rgba(255,138,24,0.38)",
-    ink: "#fff4e6", muted: "#f0b985", accent: "#ff851b", accentSoft: "rgba(255,126,20,0.22)",
-    good: "#34d399", bad: "#ff5c3a",
-  },
-  {
-    id: "obsidian", name: "墨夜", dot: "#f0923a",
-    bg1: "#181512", bg2: "#100e0c", panel: "#221e1a", border: "#3d352d",
-    ink: "#f5efe6", muted: "#a89f92", accent: "#f0923a", accentSoft: "#3a2819",
-    good: "#34d399", bad: "#f15244",
-  },
-  {
-    id: "sunset", name: "落日", dot: "#ff7e5f",
-    bg1: "#3b1d2a", bg2: "#1d1522", panel: "rgba(255,255,255,0.08)", border: "rgba(255,160,122,0.32)",
-    ink: "#fff5ee", muted: "#f2bfb0", accent: "#ff8c69", accentSoft: "rgba(255,140,105,0.2)",
-    good: "#6ee7b7", bad: "#ff6b6b",
-  },
-  {
-    id: "aurora", name: "极光", dot: "#2dd4bf",
-    bg1: "#0c2229", bg2: "#0d1624", panel: "rgba(45,212,191,0.09)", border: "rgba(45,212,191,0.3)",
-    ink: "#ecfeff", muted: "#99d6d3", accent: "#2dd4bf", accentSoft: "rgba(45,212,191,0.2)",
-    good: "#34d399", bad: "#fb7185",
-  },
-  {
-    id: "terminal", name: "终端", dot: "#22c55e",
-    bg1: "#0a100c", bg2: "#050806", panel: "#101a13", border: "#1f4d2e",
-    ink: "#d8ffe0", muted: "#6cb882", accent: "#22c55e", accentSoft: "#0e2917",
-    good: "#4ade80", bad: "#f87171",
-  },
-  {
-    id: "matcha", name: "抹茶", dot: "#6b8f5e",
-    bg1: "#f1f5eb", bg2: "#e3ebd9", panel: "#ffffff", border: "#cbd8bd",
-    ink: "#222e1d", muted: "#5f7056", accent: "#4d7c3f", accentSoft: "#e4eddc",
-    good: "#15803d", bad: "#c83e32",
-  },
-  {
-    id: "glacier", name: "冰川", dot: "#0ea5e9",
-    bg1: "#eff8ff", bg2: "#dceeff", panel: "#ffffff", border: "#bdd8f0",
-    ink: "#0f2438", muted: "#4e6d88", accent: "#0284c7", accentSoft: "#e0f2fe",
-    good: "#059669", bad: "#dc2626",
-  },
-  {
-    id: "sakura", name: "樱花", dot: "#e87ea1",
-    bg1: "#fff2f6", bg2: "#fce2eb", panel: "#ffffff", border: "#f2c3d4",
-    ink: "#3a1e29", muted: "#8c5c6d", accent: "#d94f7d", accentSoft: "#ffe4ed",
-    good: "#059669", bad: "#cf2e44",
-  },
-];
+const FONT_SANS = "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, -apple-system, sans-serif";
+const FONT_MONO = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Noto Sans CJK SC', monospace";
 
-// Embedded two-tone tangerine slice icon for non-squad themes
-const EMBED_LOGO_URI = "data:image/png;base64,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PDnj3Llz6uuvvx6zdevWmTfffPPH6P07I4qY/d5tt91m37Zt284f//jHI9LS0kzV1dV6XV1d15EjR8zTpk0TFy9ebHzttdfM48aNu+XKK69s3blzZ/KAAQP8LpfL3NDQcE1mZmb57NmzjY2NjUpHR4e+bt26jClTpiRkZWXtPXPmzM8SExOdxcXF9pKSkkP/93//17J79+5uAN8E8D8A3u0P96u4BsA3ATgBbO6r89fV1Rlp4+3fv9+7cOHCzT//+c+vysjIUJ9++mlPZWVl1pNPPnkIQENf3f8r7gH4u3HSpEmz9+zZk1xbW2tOSUkRLl26JOTk5JhKSkrM6enpqfT82bNn1R07drSvXr06eujQoR0TJ04cOm7cOGNhYaHjzJkzrQsXLrR4vd7O5ORkc1FR0eQrr7zyNQAJAJYCWNpXFX911/o392/293gA3n///e6ysjLv6tWrH77rrrviPv3009YXXnihcM6cOSVOp1NdtWpV/vbt21cAiO2r+wPAAgDbNm7ceE12dnbK/v37lY8++ijq5ptvjjl//rz64osv6gB2A7jv/vvvN5WUlMzKzs4+c+7cuaiXXnrp6cTERFVRFGXFihUZP/rRj74aMWLEkKioKOvNN9+8cM2aNbsApPZlR3a7c76t3+c76F9WVlY2NDRsHzBgwOCLLrro9dOnTz+2evXq+gceeOCxW2655Z2+vD8AJAM4tm3bNltRUdHVJ0+e1E+cOGH87LPPYpYsWaI7HA7D6NGjf4P/D7n33nvv2QcffHCi0WhsPX78uHLs2LGZOTk57S0tLR0XLlwwnDp1yjFkyBD7oEGD9CeeeKIVwKAA6m/sD/4V9957r7R69eo5J0+etN544432gQMHNvv9fmXLli2tGzZsGFpQUOBH35sA0fvvv+9av369c82aNWOzs7NTH374YUdOTo7W2tpqTE1NlU0m0w0//elPAaAaQAOA5Xfeeec7ycnJtTfffLMFwB4A41966aWHx4wZsy8tLc1z5swZe1lZmeC9H72/D0B0uJX8f+G6667r9Pv9RrfbbTx37pxp586d+ltvvRV14cIF46uvvtqMvm9C0R999JH86KOPDj927JgFwI1//vOf3ampqaakpCRh/fr1dRs3btxaXl4+qaurS0hNTRUXLVpUn52dnfvZZ5+VLV++XAZwC4CPKysrm9asWfOXO++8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";
+const TICKET_PATH = "M 26,0 L 694,0 Q 720,0 720,26 L 720,271 A 11,11 0 0,0 720,293 L 720,394 Q 720,420 694,420 L 26,420 Q 0,420 0,394 L 0,293 A 11,11 0 0,0 0,271 L 0,26 Q 0,0 26,0 Z";
+const CAT_SILHOUETTE = "M -64,68 C -76,40 -74,-10 -56,-34 C -60,-62 -52,-76 -38,-72 C -28,-69 -20,-58 -14,-54 C -5,-56 5,-56 14,-54 C 20,-58 28,-69 38,-72 C 52,-76 60,-62 56,-34 C 74,-10 76,40 64,68 Z";
+const SCALLOPED_STAMP_PATH = "M 675.00,344.00 Q 675.00,344.00 672.50,347.45 Q 670.01,350.90 671.43,354.92 Q 672.85,358.93 669.49,361.54 Q 666.12,364.15 666.35,368.40 Q 666.59,372.65 662.62,374.21 Q 658.65,375.76 657.68,379.91 Q 656.71,384.05 652.46,384.43 Q 648.22,384.80 646.12,388.51 Q 644.02,392.21 639.84,391.37 Q 635.66,390.54 632.60,393.50 Q 629.54,396.46 625.77,394.48 Q 622.00,392.50 618.23,394.48 Q 614.46,396.46 611.40,393.50 Q 608.34,390.54 604.16,391.37 Q 599.98,392.21 597.88,388.51 Q 595.78,384.80 591.54,384.43 Q 587.29,384.05 586.32,379.91 Q 585.35,375.76 581.38,374.21 Q 577.41,372.65 577.65,368.40 Q 577.88,364.15 574.51,361.54 Q 571.15,358.93 572.57,354.92 Q 573.99,350.90 571.50,347.45 Q 569.00,344.00 571.50,340.55 Q 573.99,337.10 572.57,333.08 Q 571.15,329.07 574.51,326.46 Q 577.88,323.85 577.65,319.60 Q 577.41,315.35 581.38,313.79 Q 585.35,312.24 586.32,308.09 Q 587.29,303.95 591.54,303.57 Q 595.78,303.20 597.88,299.49 Q 599.98,295.79 604.16,296.63 Q 608.34,297.46 611.40,294.50 Q 614.46,291.54 618.23,293.52 Q 622.00,295.50 625.77,293.52 Q 629.54,291.54 632.60,294.50 Q 635.66,297.46 639.84,296.63 Q 644.02,295.79 646.12,299.49 Q 648.22,303.20 652.46,303.57 Q 656.71,303.95 657.68,308.09 Q 658.65,312.24 662.62,313.79 Q 666.59,315.35 666.35,319.60 Q 666.12,323.85 669.49,326.46 Q 672.85,329.07 671.43,333.08 Q 670.01,337.10 672.50,340.55 Z";
+
+export const CARD_THEMES = [
+  { id: "squad", name: "橘子小队", dot: "#FF9626", bgPreview: "#FFF9EE", dark: false },
+  { id: "tangerine", name: "橘光", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
+  { id: "obsidian", name: "墨夜", dot: "#F2994A", bgPreview: "#181C2B", dark: true },
+  { id: "sunset", name: "落日", dot: "#EE5B66", bgPreview: "#FFEFE9", dark: false },
+  { id: "aurora", name: "极光", dot: "#3CE5D3", bgPreview: "#0D1E36", dark: true },
+  { id: "terminal", name: "终端", dot: "#22C55E", bgPreview: "#09110C", dark: true },
+  { id: "matcha", name: "抹茶", dot: "#6D8C63", bgPreview: "#F6F8F1", dark: false },
+  { id: "glacier", name: "冰川", dot: "#28A0F0", bgPreview: "#EBF7FF", dark: false },
+  { id: "sakura", name: "樱花", dot: "#E87EA1", bgPreview: "#FFF0F5", dark: false },
+];
 
 function esc(s) {
   return String(s ?? "")
@@ -70,11 +29,11 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
-// Compute approximate text width for pill sizing (CJK chars ~1.8x ASCII)
-function approxWidth(str, fontSize = 11.5) {
+// Compute approximate text width for pill & title sizing (CJK chars ~1.05em, ASCII ~0.60em)
+function approxWidth(str, fontSize = 12) {
   let units = 0;
   for (const ch of String(str)) {
-    units += /[^\x00-\xff]/.test(ch) ? 1.05 : 0.62;
+    units += /[^\x00-\xff]/.test(ch) ? 1.05 : 0.6;
   }
   return units * fontSize;
 }
@@ -114,7 +73,6 @@ export function buildCardQuery(state, options = {}) {
     if (first.traits?.length) entries.push(["traits", first.traits.slice(0, 4).join("|")]);
   }
   if (options.note) entries.push(["note", options.note.trim()]);
-  // If NOT liveMode (locked snapshot), freeze date `d`
   if (options.liveMode === false) {
     entries.push(["d", formatDateISO(new Date())]);
   }
@@ -138,22 +96,786 @@ export function buildCardEmbeds(url, liveMode = true) {
     url,
     markdown: `![${label}](${url})`,
     bbcode: `[img]${url}[/img]`,
-    html: `<img src="${htmlSrc}" alt="${label}" width="680" height="390" />`,
+    html: `<img src="${htmlSrc}" alt="${label}" width="720" height="420" />`,
   };
 }
 
-// Render the signature animated 橘子小队 ("Orange Squad") ticket card
-function renderOrangeSquadSVG(calc, state, options = {}) {
+// Helper to render the seamless Mochi Cat mascot shared across themes 2..9
+function renderMochiCat({
+  clipId,
+  tailFill,
+  bodyFill,
+  innerEarFill,
+  inkStroke,
+  eyeStyle = "open", // "open" | "happy" | "wink"
+  eyeColor,
+  blushFill = "#FF9EB5",
+  mouthStroke,
+  furMarkings = "",
+  props = "",
+}) {
+  const eyeFill = eyeColor || inkStroke;
+  const mouthCol = mouthStroke || inkStroke;
+  let eyesSVG = "";
+  if (eyeStyle === "happy") {
+    eyesSVG = `
+      <path d="M -36,-2 Q -28,-12 -20,-2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M 20,-2 Q 28,-12 36,-2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>`;
+  } else if (eyeStyle === "wink") {
+    eyesSVG = `
+      <ellipse cx="-28" cy="-4" rx="5.8" ry="7" fill="${eyeFill}"/>
+      <circle cx="-30" cy="-6.5" r="2.2" fill="#FFFFFF"/>
+      <path d="M 20,-2 Q 28,-11 36,-2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>`;
+  } else {
+    eyesSVG = `
+      <ellipse cx="-28" cy="-4" rx="5.8" ry="7" fill="${eyeFill}"/>
+      <circle cx="-30" cy="-6.5" r="2.2" fill="#FFFFFF"/>
+      <ellipse cx="28" cy="-4" rx="5.8" ry="7" fill="${eyeFill}"/>
+      <circle cx="26" cy="-6.5" r="2.2" fill="#FFFFFF"/>`;
+  }
+
+  return `
+    <g transform="translate(562, 148)">
+      <g class="vb-cat-bob">
+        <path d="M 56,52 C 92,48 104,16 90,-4 C 82,-14 70,-8 74,4 C 78,16 74,34 56,38 Z" fill="${tailFill}" stroke="${inkStroke}" stroke-width="2.8" stroke-linejoin="round"/>
+        <g clip-path="url(#${clipId})">
+          <path d="${CAT_SILHOUETTE}" fill="${bodyFill}"/>
+          <path d="M -48,-40 C -50,-56 -44,-63 -36,-60 C -30,-58 -24,-50 -22,-46 Z" fill="${innerEarFill}"/>
+          <path d="M 48,-40 C 50,-56 44,-63 36,-60 C 30,-58 24,-50 22,-46 Z" fill="${innerEarFill}"/>
+          <ellipse cx="0" cy="48" rx="40" ry="26" fill="#FFFFFF" fill-opacity="0.35"/>
+          ${furMarkings}
+        </g>
+        <path d="${CAT_SILHOUETTE}" fill="none" stroke="${inkStroke}" stroke-width="3" stroke-linejoin="round"/>
+        ${eyesSVG}
+        <ellipse cx="-43" cy="6" rx="9" ry="4.8" fill="${blushFill}" fill-opacity="0.52"/>
+        <ellipse cx="43" cy="6" rx="9" ry="4.8" fill="${blushFill}" fill-opacity="0.52"/>
+        <path d="M -9,4 Q -4.5,11 0,5.5 Q 4.5,11 9,4" fill="none" stroke="${mouthCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g stroke="${inkStroke}" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
+          <line x1="-58" y1="-2" x2="-69" y2="-4"/><line x1="-59" y1="6" x2="-70" y2="7"/>
+          <line x1="58" y1="-2" x2="69" y2="-4"/><line x1="59" y1="6" x2="70" y2="7"/>
+        </g>
+        ${props}
+      </g>
+    </g>`;
+}
+
+// Full visual specs for all 9 Mochi Cat themes (1:1 faithful to the 720x420 artwork)
+const THEME_SPECS = {
+  squad: {
+    prefix: "m1",
+    label: "橘子小队",
+    font: FONT_SANS,
+    baseFill: "#FFF9EE",
+    overlayFill: "",
+    outerBorder: "#E9D6B5",
+    defs: `
+      <linearGradient id="m1_price_grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFA933"/><stop offset="100%" stop-color="#F26B1D"/>
+      </linearGradient>
+      <pattern id="m1_gingham" width="24" height="24" patternUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="#FFF4B8"/>
+        <rect width="12" height="24" fill="#FFE680" fill-opacity="0.55"/>
+        <rect width="24" height="12" fill="#FFE680" fill-opacity="0.55"/>
+      </pattern>
+      <radialGradient id="m1_orange_body" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#FFB84D"/><stop offset="60%" stop-color="#FF8A1F"/><stop offset="100%" stop-color="#E66210"/>
+      </radialGradient>`,
+    backdrop: `
+      <g>
+        <path d="M 426,0 L 720,0 L 720,282 L 426,282 Q 402,260 422,235 Q 396,210 416,184 Q 394,158 416,132 Q 396,106 418,80 Q 400,54 424,28 Q 408,10 426,0 Z" fill="url(#m1_gingham)"/>
+        <path class="vb-twinkle" d="M 454,38 C 454,30 464,28 468,35 C 472,28 482,30 482,38 C 482,47 468,55 468,55 C 468,55 454,47 454,38 Z" fill="#F26B5B" stroke="#5A2D0C" stroke-width="2" transform="rotate(-12 468 42)"/>
+        <path class="vb-twinkle" d="M 442,90 L 446,78 L 450,90 L 462,94 L 450,98 L 446,110 L 442,98 L 430,94 Z" fill="#FFD452" stroke="#5A2D0C" stroke-width="1.5"/>
+        <g transform="translate(674, 48) rotate(16)" fill="#FF9E5E" opacity="0.82">
+          <ellipse cx="0" cy="4" rx="6.5" ry="5"/>
+          <circle cx="-6.5" cy="-3" r="2.4"/><circle cx="-2" cy="-5.8" r="2.4"/><circle cx="2.8" cy="-5.5" r="2.4"/><circle cx="7" cy="-2" r="2.3"/>
+        </g>
+      </g>`,
+    mascot: `
+      <g class="vb-cat-bob">
+        <g transform="translate(550,144)">
+          <path d="M -2,-60 C -12,-88 -40,-88 -44,-70 C -30,-58 -14,-56 -2,-60 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M 2,-60 C 16,-90 44,-86 48,-68 C 32,-56 16,-56 2,-60 Z" fill="#7AD15B" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="0" y1="-54" x2="0" y2="-68" stroke="#5A2D0C" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="0" cy="6" rx="70" ry="64" fill="url(#m1_orange_body)" stroke="#5A2D0C" stroke-width="3.2"/>
+          <ellipse cx="-30" cy="-24" rx="14" ry="8" fill="#FFD78A" fill-opacity="0.65" transform="rotate(-28 -30 -24)"/>
+          <ellipse cx="-24" cy="4" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="-26" cy="1.5" r="2" fill="#FFFFFF"/>
+          <ellipse cx="24" cy="4" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="22" cy="1.5" r="2" fill="#FFFFFF"/>
+          <ellipse cx="-40" cy="16" rx="9" ry="5" fill="#FF6B6B" fill-opacity="0.6"/>
+          <ellipse cx="40" cy="16" rx="9" ry="5" fill="#FF6B6B" fill-opacity="0.6"/>
+          <path d="M -11,14 Q 0,34 11,14 Z" fill="#8C2626" stroke="#5A2D0C" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M -6,21 Q 0,27 6,21 Z" fill="#FF7B7B"/>
+        </g>
+        <g transform="translate(460,176)">
+          <path d="M -4,-32 C -8,-46 6,-48 8,-34 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.2"/>
+          <circle cx="0" cy="0" r="32" fill="#FFA833" stroke="#5A2D0C" stroke-width="2.8"/>
+          <circle cx="-10" cy="-2" r="3.4" fill="#5A2D0C"/>
+          <path d="M 6,-4 Q 11,-9 16,-4" fill="none" stroke="#5A2D0C" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M -4,7 Q 2,13 8,7" fill="none" stroke="#5A2D0C" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="-19" cy="6" rx="5" ry="3" fill="#FF7066" fill-opacity="0.55"/>
+        </g>
+        <g transform="translate(656,112) rotate(-20)">
+          <path d="M -34,0 A 34,34 0 0,0 34,0 Z" fill="#FF8C24" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M -27,0 A 27,27 0 0,0 27,0 Z" fill="#FFD369"/>
+          <path d="M -11,10 Q -7,6 -3,10" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 3,10 Q 7,6 11,10" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
+          <path d="M -3,16 Q 0,19 3,16" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(646, 184)">
+          <path d="M -28,32 C -34,14 -32,-8 -22,-18 C -24,-32 -19,-38 -12,-35 C -8,-33 -4,-28 0,-28 C 4,-28 8,-33 12,-35 C 19,-38 24,-32 22,-18 C 32,-8 34,14 28,32 Z" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
+          <circle cx="-10" cy="-2" r="3" fill="#5A2D0C"/><circle cx="10" cy="-2" r="3" fill="#5A2D0C"/>
+          <ellipse cx="-17" cy="4" rx="4.5" ry="2.5" fill="#FF9EB5" fill-opacity="0.6"/>
+          <ellipse cx="17" cy="4" rx="4.5" ry="2.5" fill="#FF9EB5" fill-opacity="0.6"/>
+          <path d="M -5,2 Q -2.5,6 0,3 Q 2.5,6 5,2" fill="none" stroke="#5A2D0C" stroke-width="1.9" stroke-linecap="round"/>
+        </g>
+      </g>`,
+    paws: `
+      <g>
+        <ellipse cx="496" cy="212" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/>
+        <ellipse cx="604" cy="212" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/>
+        <ellipse cx="646" cy="212" rx="9.5" ry="6.5" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.2"/>
+      </g>`,
+    meterBg: "#FFFFFF", meterStroke: "#5A2D0C", meterStrokeW: "3",
+    segFill: "#FF841F", segEmpty: "#F4E4CE", meterText: "#4A2711",
+    brandIcon: `
+      <g transform="translate(32,26)">
+        <path d="M 0,14 A 15,15 0 0,0 28,14 Z" fill="#FF9626" stroke="#5A2D0C" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 4,14 A 11,11 0 0,0 24,14 Z" fill="#FFD166"/>
+      </g>`,
+    brandFill: "#5A2D0C",
+    badgeBg: "#E9F5D8", badgeStroke: "#84B859", badgeDot: "#52A832", badgeText: "#3C6E25",
+    snapBg: "#FFF0C2", snapStroke: "#E8B95B", snapDot: "#FF9626", snapText: "#7A4815",
+    titleFill: "#4A2711", mutedFill: "#8C6D53", strongFill: "#5A2D0C",
+    priceFill: "url(#m1_price_grad)", priceStroke: "#5A2D0C", priceStrokeW: "3.5",
+    pillBg: "#FFF0C2", pillStroke: "#E8B95B", pillText: "#7A4815",
+    traitBg: "#E9F5D8", traitStroke: "#84B859", traitText: "#3C6E25",
+    perfStroke: "#C4A882", dividerStroke: "#EADBC4",
+    iconStroke: "#B36A3E", tagStroke: "#D97724", resaleFill: "#E5533C", footerFill: "#9B7E64",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#E8564A", stroke: "#C93E33", dash: "#FFE3DE", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#D94436" },
+    stampDiscount: { fill: "#3EA35C", stroke: "#2D7D45", dash: "#DCFCE7", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#23733B" },
+    stampFlat: { fill: "#E08E26", stroke: "#B86E14", dash: "#FEF3C7", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#A6600C" },
+  },
+
+  tangerine: {
+    prefix: "m2",
+    label: "橘光",
+    font: FONT_SANS,
+    baseFill: "url(#m2_card_bg)",
+    overlayFill: "",
+    outerBorder: "#F7CFA8",
+    defs: `
+      <clipPath id="m2_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m2_card_bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFFDF9"/><stop offset="55%" stop-color="#FFF4E6"/><stop offset="100%" stop-color="#FFE6CC"/>
+      </linearGradient>
+      <linearGradient id="m2_price_grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FF9A2E"/><stop offset="100%" stop-color="#EE4E0E"/>
+      </linearGradient>
+      <radialGradient id="m2_sun_glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFB257" stop-opacity="0.72"/><stop offset="55%" stop-color="#FF7C2B" stop-opacity="0.24"/><stop offset="100%" stop-color="#FF6B1A" stop-opacity="0"/>
+      </radialGradient>`,
+    backdrop: `
+      <g>
+        <circle cx="562" cy="130" r="140" fill="url(#m2_sun_glow)"/>
+        <circle cx="448" cy="58" r="10" fill="#FFB35C" fill-opacity="0.35"/>
+        <path class="vb-twinkle" d="M 656,52 L 660,40 L 664,52 L 676,56 L 664,60 L 660,72 L 656,60 L 644,56 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m2_cat_clip",
+      tailFill: "#FFBA6B",
+      bodyFill: "#FFBA6B",
+      innerEarFill: "#FFD7B8",
+      inkStroke: "#662C0D",
+      eyeStyle: "happy",
+      furMarkings: `
+        <rect x="-14" y="-58" width="5" height="17" rx="2.5" fill="#E67A22"/>
+        <rect x="-2.5" y="-58" width="5" height="20" rx="2.5" fill="#E67A22"/>
+        <rect x="9" y="-58" width="5" height="17" rx="2.5" fill="#E67A22"/>`,
+      props: `
+        <g transform="translate(0, -68)">
+          <ellipse cx="0" cy="0" rx="16" ry="13.5" fill="#FF8C24" stroke="#662C0D" stroke-width="2.4"/>
+          <path d="M 0,-13 C 4,-22 14,-20 12,-12 Z" fill="#63B848" stroke="#662C0D" stroke-width="1.8"/>
+        </g>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFBA6B" stroke="#662C0D" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFBA6B" stroke="#662C0D" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#FFFFFF", meterStroke: "#E58B4B", meterStrokeW: "2.4",
+    segFill: "url(#m2_price_grad)", segEmpty: "#FDE8D4", meterText: "#C94A08",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <circle cx="13" cy="13" r="10" fill="url(#m2_price_grad)"/>
+        <circle cx="13" cy="13" r="14" fill="none" stroke="#FF8C38" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="13" cy="13" r="4" fill="#FFF7EB"/>
+      </g>`,
+    brandFill: "#C94A08",
+    badgeBg: "#FFF0E0", badgeStroke: "#FF9B52", badgeDot: "#FF6B1A", badgeText: "#B84306",
+    snapBg: "#FFE8D1", snapStroke: "#E58B4B", snapDot: "#B84306", snapText: "#8C3205",
+    titleFill: "#3D1E0B", mutedFill: "#946547", strongFill: "#4D230B",
+    priceFill: "url(#m2_price_grad)", priceStroke: "", priceStrokeW: "",
+    pillBg: "#FFF1E2", pillStroke: "#F7B783", pillText: "#A64008",
+    traitBg: "#FFE5CF", traitStroke: "#F29D5C", traitText: "#9E3906",
+    perfStroke: "#E5B78E", dividerStroke: "#F3D9C0",
+    iconStroke: "#E86A1E", tagStroke: "#FF6B1A", resaleFill: "#E84B1C", footerFill: "#A3785C",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#FF5B2E", stroke: "#D93B14", dash: "#FFE3D6", text: "#FFFFFF", pillBg: "#FFF6F0", pillText: "#D93B14" },
+    stampDiscount: { fill: "#2FA364", stroke: "#1E7D4A", dash: "#DCFCE7", text: "#FFFFFF", pillBg: "#F2FDF6", pillText: "#1E7D4A" },
+    stampFlat: { fill: "#E89122", stroke: "#B86B0C", dash: "#FEF3C7", text: "#FFFFFF", pillBg: "#FFFBEB", pillText: "#B86B0C" },
+  },
+
+  obsidian: {
+    prefix: "m3",
+    label: "墨夜",
+    font: FONT_SANS,
+    baseFill: "url(#m3_card_bg)",
+    overlayFill: "",
+    outerBorder: "#383D56",
+    defs: `
+      <clipPath id="m3_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m3_card_bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#11131C"/><stop offset="60%" stop-color="#181C2B"/><stop offset="100%" stop-color="#202336"/>
+      </linearGradient>
+      <linearGradient id="m3_gold_grad" x1="0" y1="0" x2="1" y2="0.8">
+        <stop offset="0%" stop-color="#FFE0A3"/><stop offset="55%" stop-color="#F2994A"/><stop offset="100%" stop-color="#D97228"/>
+      </linearGradient>
+      <radialGradient id="m3_moon_aura" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#F2994A" stop-opacity="0.32"/><stop offset="100%" stop-color="#F2994A" stop-opacity="0"/>
+      </radialGradient>`,
+    backdrop: `
+      <g>
+        <circle cx="562" cy="132" r="126" fill="url(#m3_moon_aura)"/>
+        <g class="vb-twinkle" fill="#FFE2B0">
+          <circle cx="446" cy="54" r="2.2"/><circle cx="478" cy="36" r="1.8"/><circle cx="662" cy="48" r="2.4"/>
+          <circle cx="684" cy="96" r="1.8"/><circle cx="438" cy="144" r="1.7"/>
+        </g>
+        <path d="M 464,46 A 18,18 0 1,0 464,80 A 13.5,13.5 0 1,1 464,46 Z" fill="#FFD28E" opacity="0.9"/>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m3_cat_clip",
+      tailFill: "#2A2F4A",
+      bodyFill: "#2A2F4A",
+      innerEarFill: "#6D5C82",
+      inkStroke: "#0A0C14",
+      eyeStyle: "open",
+      eyeColor: "#FFD466",
+      blushFill: "#F2994A",
+      mouthStroke: "#FFD466",
+      furMarkings: `<path d="M 3,-38 A 7.5,7.5 0 1,0 3,-24 A 5.8,5.8 0 1,1 3,-38 Z" fill="#FFD466"/>`,
+      props: `<path class="vb-twinkle" d="M 52,-56 L 55,-64 L 58,-56 L 66,-53 L 58,-50 L 55,-42 L 52,-50 L 44,-53 Z" fill="#FFE09E"/>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#2A2F4A" stroke="#0A0C14" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#2A2F4A" stroke="#0A0C14" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#181B28", meterStroke: "#6B563E", meterStrokeW: "2.2",
+    segFill: "url(#m3_gold_grad)", segEmpty: "#2A2F45", meterText: "#FFD28E",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <circle cx="13" cy="13" r="12" fill="#23273A" stroke="#F2994A" stroke-width="1.5"/>
+        <path d="M 16,6 A 7.5,7.5 0 1,0 16,20 A 5.8,5.8 0 1,1 16,6 Z" fill="#FFD28E"/>
+      </g>`,
+    brandFill: "#F7C57E",
+    badgeBg: "#232638", badgeStroke: "#574836", badgeDot: "#F2994A", badgeText: "#F5C484",
+    snapBg: "#262B40", snapStroke: "#626A8C", snapDot: "#B8C0E0", snapText: "#D2D7EE",
+    titleFill: "#F1F3FA", mutedFill: "#8E95B0", strongFill: "#E5E8F5",
+    priceFill: "url(#m3_gold_grad)", priceStroke: "", priceStrokeW: "",
+    pillBg: "#23273A", pillStroke: "#444A69", pillText: "#E0B67B",
+    traitBg: "#2B253A", traitStroke: "#6A5643", traitText: "#FFD28E",
+    perfStroke: "#3C425E", dividerStroke: "#2B3047",
+    iconStroke: "#F2994A", tagStroke: "#F2994A", resaleFill: "#FF8B6A", footerFill: "#6F7694",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#C9473A", stroke: "#F2994A", dash: "#FFD28E", text: "#FFF4E6", pillBg: "#1B1E2C", pillText: "#FFD28E" },
+    stampDiscount: { fill: "#23805B", stroke: "#5EEAD4", dash: "#A7F3D0", text: "#ECFDF5", pillBg: "#122126", pillText: "#6EE7B7" },
+    stampFlat: { fill: "#B57622", stroke: "#FCD34D", dash: "#FDE68A", text: "#FFFBEB", pillBg: "#1E1B16", pillText: "#FCD34D" },
+  },
+
+  sunset: {
+    prefix: "m4",
+    label: "落日",
+    font: FONT_SANS,
+    baseFill: "url(#m4_card_bg)",
+    overlayFill: "",
+    outerBorder: "#F4C2B8",
+    defs: `
+      <clipPath id="m4_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m4_card_bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFF9F7"/><stop offset="100%" stop-color="#FFEFE9"/>
+      </linearGradient>
+      <linearGradient id="m4_price_grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FF8C5A"/><stop offset="60%" stop-color="#EE5B66"/><stop offset="100%" stop-color="#9A487A"/>
+      </linearGradient>
+      <linearGradient id="m4_sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#765696"/><stop offset="45%" stop-color="#DF6E78"/><stop offset="80%" stop-color="#FF9673"/><stop offset="100%" stop-color="#FFD896"/>
+      </linearGradient>
+      <clipPath id="m4_arch">
+        <path d="M 424,22 Q 424,0 446,0 L 720,0 L 720,282 L 424,282 Q 402,220 416,144 Q 426,80 424,22 Z"/>
+      </clipPath>`,
+    backdrop: `
+      <g clip-path="url(#m4_arch)">
+        <rect x="404" y="0" width="316" height="282" fill="url(#m4_sky)"/>
+        <circle cx="562" cy="136" r="64" fill="#FFE49E" fill-opacity="0.9"/>
+        <path d="M 432,58 Q 456,44 484,56 Q 502,50 516,62 Z" fill="#FFC4A8" fill-opacity="0.55"/>
+        <path d="M 624,52 Q 648,40 672,50 Q 688,46 702,58 Z" fill="#F7A8B0" fill-opacity="0.5"/>
+        <rect x="404" y="180" width="316" height="102" fill="#5A3768" fill-opacity="0.82"/>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m4_cat_clip",
+      tailFill: "#FF8B6B",
+      bodyFill: "#FFF9F4",
+      innerEarFill: "#FFC7BE",
+      inkStroke: "#4A2033",
+      eyeStyle: "open",
+      furMarkings: `
+        <circle cx="-36" cy="-42" r="28" fill="#FF8C69"/>
+        <circle cx="44" cy="-34" r="24" fill="#82578A"/>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFF9F4" stroke="#4A2033" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFF9F4" stroke="#4A2033" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#FFFFFF", meterStroke: "#E38B82", meterStrokeW: "2.4",
+    segFill: "url(#m4_price_grad)", segEmpty: "#FBE2DC", meterText: "#8C2E47",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <circle cx="13" cy="13" r="11" fill="url(#m4_price_grad)"/>
+        <rect x="2" y="15" width="22" height="2" rx="1" fill="#FFF7F4"/>
+        <rect x="5" y="19" width="16" height="2" rx="1" fill="#FFF7F4"/>
+      </g>`,
+    brandFill: "#A63A48",
+    badgeBg: "#FFEAE5", badgeStroke: "#F59C8C", badgeDot: "#FF7E67", badgeText: "#A63A48",
+    snapBg: "#F6E8F2", snapStroke: "#C895B8", snapDot: "#9A487A", snapText: "#75325B",
+    titleFill: "#3D1F2B", mutedFill: "#8E6370", strongFill: "#4F2333",
+    priceFill: "url(#m4_price_grad)", priceStroke: "", priceStrokeW: "",
+    pillBg: "#FFEBE6", pillStroke: "#F5A89A", pillText: "#9E3B4A",
+    traitBg: "#F7E9F2", traitStroke: "#D6A1C4", traitText: "#7C3764",
+    perfStroke: "#DFABA4", dividerStroke: "#F2D3CD",
+    iconStroke: "#D95D68", tagStroke: "#FF7E67", resaleFill: "#D94350", footerFill: "#9B717D",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#D94B5A", stroke: "#B03242", dash: "#FFE0DF", text: "#FFFFFF", pillBg: "#FFF5F4", pillText: "#C43849" },
+    stampDiscount: { fill: "#2F9669", stroke: "#1E734E", dash: "#D1FAE5", text: "#FFFFFF", pillBg: "#F0FDF6", pillText: "#1E734E" },
+    stampFlat: { fill: "#D98636", stroke: "#AD641F", dash: "#FEF3C7", text: "#FFFFFF", pillBg: "#FFFBEB", pillText: "#AD641F" },
+  },
+
+  aurora: {
+    prefix: "m5",
+    label: "极光",
+    font: FONT_SANS,
+    baseFill: "url(#m5_card_bg)",
+    overlayFill: "",
+    outerBorder: "#214A6B",
+    defs: `
+      <clipPath id="m5_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m5_card_bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#081324"/><stop offset="60%" stop-color="#0D1E36"/><stop offset="100%" stop-color="#132947"/>
+      </linearGradient>
+      <linearGradient id="m5_price_grad" x1="0" y1="0" x2="1" y2="0.6">
+        <stop offset="0%" stop-color="#6BF7E4"/><stop offset="55%" stop-color="#3CE5D3"/><stop offset="100%" stop-color="#7B93FF"/>
+      </linearGradient>
+      <linearGradient id="m5_ribbon" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#3CE5D3" stop-opacity="0.65"/><stop offset="55%" stop-color="#818CF8" stop-opacity="0.38"/><stop offset="100%" stop-color="#0D1E36" stop-opacity="0"/>
+      </linearGradient>`,
+    backdrop: `
+      <g>
+        <path d="M 412,118 C 472,22 552,138 624,42 C 660,-4 698,28 720,14 L 720,148 C 674,116 618,172 552,140 C 488,108 446,178 412,172 Z" fill="url(#m5_ribbon)"/>
+        <g class="vb-twinkle" fill="#D8FFF9" opacity="0.88">
+          <circle cx="446" cy="36" r="2"/><circle cx="492" cy="24" r="2.2"/><circle cx="648" cy="34" r="2.4"/>
+          <circle cx="686" cy="84" r="1.8"/><circle cx="436" cy="116" r="1.6"/>
+        </g>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m5_cat_clip",
+      tailFill: "#C4F2F5",
+      bodyFill: "#F2FCFF",
+      innerEarFill: "#8FF2E6",
+      inkStroke: "#163554",
+      eyeStyle: "open",
+      blushFill: "#7DD3FC",
+      props: `<path class="vb-twinkle" d="M 0,-76 L 4,-66 L 14,-62 L 4,-58 L 0,-48 L -4,-58 L -14,-62 L -4,-66 Z" fill="#7DF9EC" stroke="#163554" stroke-width="1.8" stroke-linejoin="round"/>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#F2FCFF" stroke="#163554" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#F2FCFF" stroke="#163554" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#0B1B2E", meterStroke: "#2C7B85", meterStrokeW: "2.2",
+    segFill: "url(#m5_price_grad)", segEmpty: "#1A3552", meterText: "#7DF9EC",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <path d="M 2,20 Q 9,4 16,13 T 26,6" fill="none" stroke="#3CE5D3" stroke-width="3" stroke-linecap="round"/>
+        <path d="M 4,24 Q 11,10 18,18 T 27,12" fill="none" stroke="#818CF8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+      </g>`,
+    brandFill: "#7CF5E8",
+    badgeBg: "#112D42", badgeStroke: "#2C7E82", badgeDot: "#3CE5D3", badgeText: "#8FF5EA",
+    snapBg: "#1B2848", snapStroke: "#5D6FD4", snapDot: "#818CF8", snapText: "#C7D2FE",
+    titleFill: "#EAF7FF", mutedFill: "#84A7C4", strongFill: "#D7F2FF",
+    priceFill: "url(#m5_price_grad)", priceStroke: "", priceStrokeW: "",
+    pillBg: "#112A42", pillStroke: "#286582", pillText: "#74EFE3",
+    traitBg: "#18274A", traitStroke: "#4859A8", traitText: "#A5B4FC",
+    perfStroke: "#275170", dividerStroke: "#1A3957",
+    iconStroke: "#3CE5D3", tagStroke: "#5CE1E6", resaleFill: "#FF7E93", footerFill: "#6489A8",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#E04E6D", stroke: "#FF8DA3", dash: "#FFE3E9", text: "#FFFFFF", pillBg: "#111D30", pillText: "#FF8DA3" },
+    stampDiscount: { fill: "#1A9988", stroke: "#5EEAD4", dash: "#CCFBF1", text: "#FFFFFF", pillBg: "#0B1D26", pillText: "#5EEAD4" },
+    stampFlat: { fill: "#C48324", stroke: "#FCD34D", dash: "#FEF3C7", text: "#FFFFFF", pillBg: "#191C26", pillText: "#FCD34D" },
+  },
+
+  terminal: {
+    prefix: "m6",
+    label: "终端",
+    font: FONT_MONO,
+    baseFill: "#09110C",
+    overlayFill: "url(#m6_grid)",
+    outerBorder: "#22C55E",
+    defs: `
+      <clipPath id="m6_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <pattern id="m6_grid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <path d="M 24,0 L 0,0 0,24" fill="none" stroke="#22C55E" stroke-width="0.6" stroke-opacity="0.16"/>
+      </pattern>`,
+    backdrop: `
+      <g>
+        <rect x="418" y="22" width="260" height="176" rx="10" fill="#060D08" stroke="#1E6B3A" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <text x="430" y="42" font-family="monospace" font-size="10.5" fill="#22C55E" opacity="0.8">$ cat /proc/vps</text>
+        <text x="668" y="42" text-anchor="end" font-family="monospace" font-size="10.5" fill="#4ADE80" opacity="0.8">[MEOW]</text>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m6_cat_clip",
+      tailFill: "#0E1F15",
+      bodyFill: "#0E1F15",
+      innerEarFill: "#16522D",
+      inkStroke: "#22C55E",
+      eyeStyle: "happy",
+      eyeColor: "#4ADE80",
+      blushFill: "#22C55E",
+      mouthStroke: "#4ADE80",
+      props: `
+        <path d="M 0,28 L -11,22 L -11,34 Z M 0,28 L 11,22 L 11,34 Z" fill="#22C55E"/>
+        <circle cx="0" cy="28" r="3" fill="#86EFAC"/>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#0E1F15" stroke="#22C55E" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#0E1F15" stroke="#22C55E" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#0B1910", meterStroke: "#22C55E", meterStrokeW: "2",
+    segFill: "#22C55E", segEmpty: "#153622", meterText: "#4ADE80",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <rect x="0" y="2" width="26" height="22" rx="4" fill="#0E2417" stroke="#22C55E" stroke-width="1.6"/>
+        <polyline points="6,9 11,13 6,17" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="14" y1="17" x2="20" y2="17" stroke="#4ADE80" stroke-width="2" stroke-linecap="round"/>
+      </g>`,
+    brandFill: "#4ADE80",
+    badgeBg: "#0E2417", badgeStroke: "#22C55E", badgeDot: "#22C55E", badgeText: "#86EFAC",
+    snapBg: "#1F1A0B", snapStroke: "#D97706", snapDot: "#FBBF24", snapText: "#FDE68A",
+    titleFill: "#DCFCE7", mutedFill: "#6EA380", strongFill: "#BBF7D0",
+    priceFill: "#22C55E", priceStroke: "", priceStrokeW: "",
+    pillBg: "#0D2115", pillStroke: "#1F6E3D", pillText: "#4ADE80",
+    traitBg: "#102819", traitStroke: "#22C55E", traitText: "#86EFAC",
+    perfStroke: "#1E5C35", dividerStroke: "#163B24",
+    iconStroke: "#22C55E", tagStroke: "#4ADE80", resaleFill: "#FBBF24", footerFill: "#528263",
+    stampStyle: "terminal",
+    stampProfit: { fill: "#F59E0B", stroke: "#F59E0B", text: "#FCD34D", pillText: "#F59E0B" },
+    stampDiscount: { fill: "#22C55E", stroke: "#22C55E", text: "#86EFAC", pillText: "#4ADE80" },
+    stampFlat: { fill: "#38BDF8", stroke: "#38BDF8", text: "#BAE6FD", pillText: "#38BDF8" },
+  },
+
+  matcha: {
+    prefix: "m7",
+    label: "抹茶",
+    font: FONT_SANS,
+    baseFill: "#F6F8F1",
+    overlayFill: "",
+    outerBorder: "#C7D6BE",
+    defs: `
+      <clipPath id="m7_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m7_arch_bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E4EFE0"/><stop offset="100%" stop-color="#D4E3CC"/>
+      </linearGradient>`,
+    backdrop: `
+      <g>
+        <path d="M 432,140 A 130,130 0 0,1 692,140 L 692,260 L 432,260 Z" fill="url(#m7_arch_bg)"/>
+        <path d="M 454,78 C 460,64 474,64 478,74 C 468,82 458,84 454,78 Z" fill="#7D9E72"/>
+        <path d="M 652,66 C 664,56 676,62 676,74 C 664,78 654,74 652,66 Z" fill="#89AD7B"/>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m7_cat_clip",
+      tailFill: "#87A67B",
+      bodyFill: "#FFFDF7",
+      innerEarFill: "#F2BEB0",
+      inkStroke: "#2C3D28",
+      eyeStyle: "wink",
+      furMarkings: `<circle cx="-38" cy="-42" r="26" fill="#8BA87F"/>`,
+      props: `
+        <path d="M 0,-56 C -4,-74 -20,-74 -20,-62 C -10,-57 -4,-56 0,-56 Z" fill="#6D8C63" stroke="#2C3D28" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M 0,-56 C 6,-74 20,-72 20,-60 C 10,-55 4,-56 0,-56 Z" fill="#8AB07D" stroke="#2C3D28" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M -36,30 Q 0,44 36,30" fill="none" stroke="#C84B31" stroke-width="6.5" stroke-linecap="round"/>
+        <circle cx="0" cy="40" r="7.5" fill="#F5D061" stroke="#2C3D28" stroke-width="2"/>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFFDF7" stroke="#2C3D28" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFFDF7" stroke="#2C3D28" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#FFFFFF", meterStroke: "#88A67D", meterStrokeW: "2.4",
+    segFill: "#6D8C63", segEmpty: "#E5EDE0", meterText: "#3C5736",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <path d="M 4,20 C 4,6 20,2 25,6 C 23,18 14,24 4,20 Z" fill="#6D8C63"/>
+        <path d="M 5,19 Q 14,13 22,8" fill="none" stroke="#F6F8F1" stroke-width="1.6" stroke-linecap="round"/>
+      </g>`,
+    brandFill: "#3C5736",
+    badgeBg: "#E4EFE0", badgeStroke: "#92B086", badgeDot: "#5C8550", badgeText: "#3C5736",
+    snapBg: "#F4EFE0", snapStroke: "#C4B488", snapDot: "#B88A2E", snapText: "#6E5520",
+    titleFill: "#2A3B26", mutedFill: "#6E8068", strongFill: "#334A2E",
+    priceFill: "#3D5C37", priceStroke: "", priceStrokeW: "",
+    pillBg: "#E8F0E3", pillStroke: "#A9C29F", pillText: "#3F5C3A",
+    traitBg: "#F2EFE2", traitStroke: "#C7BC97", traitText: "#5C5332",
+    perfStroke: "#B3C4AA", dividerStroke: "#DCE5D5",
+    iconStroke: "#6D8C63", tagStroke: "#5C8550", resaleFill: "#C84B31", footerFill: "#7C8E76",
+    stampStyle: "matcha",
+    stampProfit: { fill: "#C84B31", stroke: "#A33620", dash: "#FCE3DC", text: "#FFF8F5", pillBg: "#FFF6F2", pillText: "#B83D25" },
+    stampDiscount: { fill: "#457B48", stroke: "#2F5B32", dash: "#E3F5E4", text: "#F6FBF6", pillBg: "#F2FBF2", pillText: "#2F5B32" },
+    stampFlat: { fill: "#B8832A", stroke: "#8C621B", dash: "#FEF3C7", text: "#FFFBEB", pillBg: "#FFFBF0", pillText: "#8C621B" },
+  },
+
+  glacier: {
+    prefix: "m8",
+    label: "冰川",
+    font: FONT_SANS,
+    baseFill: "url(#m8_card_bg)",
+    overlayFill: "",
+    outerBorder: "#A5D8FA",
+    defs: `
+      <clipPath id="m8_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m8_card_bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F7FCFF"/><stop offset="60%" stop-color="#EBF7FF"/><stop offset="100%" stop-color="#D7EFFF"/>
+      </linearGradient>
+      <linearGradient id="m8_price_grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#38B2FF"/><stop offset="100%" stop-color="#0D6BC2"/>
+      </linearGradient>`,
+    backdrop: `
+      <g>
+        <circle cx="562" cy="130" r="118" fill="#BCE3FF" fill-opacity="0.5"/>
+        <polygon points="424,254 484,126 534,254" fill="#CBEAFF" fill-opacity="0.7"/>
+        <polygon points="598,254 662,118 718,254" fill="#A6DBFF" fill-opacity="0.65"/>
+        <g class="vb-twinkle" stroke="#28A0F0" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
+          <g transform="translate(454,58)">
+            <line x1="-10" y1="0" x2="10" y2="0"/><line x1="0" y1="-10" x2="0" y2="10"/>
+            <line x1="-7" y1="-7" x2="7" y2="7"/><line x1="-7" y1="7" x2="7" y2="-7"/>
+          </g>
+          <g transform="translate(668,62) scale(0.85)">
+            <line x1="-10" y1="0" x2="10" y2="0"/><line x1="0" y1="-10" x2="0" y2="10"/>
+            <line x1="-7" y1="-7" x2="7" y2="7"/><line x1="-7" y1="7" x2="7" y2="-7"/>
+          </g>
+        </g>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m8_cat_clip",
+      tailFill: "#A8D7FA",
+      bodyFill: "#DCF0FF",
+      innerEarFill: "#A1D4FA",
+      inkStroke: "#144270",
+      eyeStyle: "open",
+      props: `
+        <path d="M -52,24 Q 0,40 52,24 C 54,36 52,44 48,44 Q 0,58 -48,44 C -52,44 -54,36 -52,24 Z" fill="#28A0F0" stroke="#144270" stroke-width="2.2"/>
+        <path d="M -26,34 L -26,48 M 0,37 L 0,51 M 26,34 L 26,48" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.75"/>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#DCF0FF" stroke="#144270" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#DCF0FF" stroke="#144270" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#FFFFFF", meterStroke: "#7CC5F7", meterStrokeW: "2.4",
+    segFill: "url(#m8_price_grad)", segEmpty: "#DDF0FC", meterText: "#0F6AB8",
+    brandIcon: `
+      <g transform="translate(34,26)">
+        <polygon points="13,1 24,13 13,25 2,13" fill="url(#m8_price_grad)"/>
+        <polygon points="13,1 24,13 13,13" fill="#B5E3FF" fill-opacity="0.7"/>
+      </g>`,
+    brandFill: "#0F6AB8",
+    badgeBg: "#E0F3FF", badgeStroke: "#6EC0F7", badgeDot: "#28A0F0", badgeText: "#0E62AB",
+    snapBg: "#EEF2FF", snapStroke: "#93A8F4", snapDot: "#4F6FE0", snapText: "#354DB8",
+    titleFill: "#102E4A", mutedFill: "#5B7D9C", strongFill: "#12385C",
+    priceFill: "url(#m8_price_grad)", priceStroke: "", priceStrokeW: "",
+    pillBg: "#E3F4FF", pillStroke: "#8ACBF7", pillText: "#1267B3",
+    traitBg: "#DCF4F7", traitStroke: "#7ACBD6", traitText: "#0E6A78",
+    perfStroke: "#9AC9EA", dividerStroke: "#CDE7FA",
+    iconStroke: "#28A0F0", tagStroke: "#198CE0", resaleFill: "#E04862", footerFill: "#6889A8",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#E04862", stroke: "#B83249", dash: "#FFE3E8", text: "#FFFFFF", pillBg: "#FFF5F7", pillText: "#C7364F" },
+    stampDiscount: { fill: "#0F9675", stroke: "#0B7057", dash: "#CCFBF1", text: "#FFFFFF", pillBg: "#F0FDF9", pillText: "#0B7057" },
+    stampFlat: { fill: "#1D80D9", stroke: "#135FA3", dash: "#DBEAFE", text: "#FFFFFF", pillBg: "#EFF8FF", pillText: "#135FA3" },
+  },
+
+  sakura: {
+    prefix: "m9",
+    label: "樱花",
+    font: FONT_SANS,
+    baseFill: "url(#m9_card_bg)",
+    overlayFill: "",
+    outerBorder: "#F5C2D4",
+    defs: `
+      <clipPath id="m9_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <linearGradient id="m9_card_bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFF9FB"/><stop offset="60%" stop-color="#FFF0F5"/><stop offset="100%" stop-color="#FFE3EC"/>
+      </linearGradient>
+      <linearGradient id="m9_price_grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F27BA3"/><stop offset="100%" stop-color="#C7386A"/>
+      </linearGradient>
+      <radialGradient id="m9_blush" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFC4D9" stop-opacity="0.78"/><stop offset="100%" stop-color="#FFC4D9" stop-opacity="0"/>
+      </radialGradient>`,
+    backdrop: `
+      <g>
+        <circle cx="562" cy="130" r="118" fill="url(#m9_blush)"/>
+        <path d="M 720,38 C 674,52 632,74 596,82" fill="none" stroke="#8C4A5E" stroke-width="3.5" stroke-linecap="round"/>
+        <path class="vb-twinkle" d="M 448,66 C 440,54 450,46 456,58 C 458,64 452,70 448,66 Z" fill="#F79BB9" opacity="0.88" transform="rotate(24 450 58)"/>
+        <path class="vb-twinkle" d="M 672,118 C 664,106 674,98 680,110 C 682,116 676,122 672,118 Z" fill="#F285A8" opacity="0.85" transform="rotate(-26 674 110)"/>
+        <path class="vb-twinkle" d="M 442,158 C 436,148 444,142 448,152 C 450,156 446,162 442,158 Z" fill="#FFB3CC" opacity="0.9" transform="rotate(38 444 152)"/>
+        <path class="vb-twinkle" d="M 656,54 C 650,44 658,38 662,48 C 664,52 660,58 656,54 Z" fill="#F79BB9" opacity="0.85" transform="rotate(-14 658 48)"/>
+      </g>`,
+    mascot: renderMochiCat({
+      clipId: "m9_cat_clip",
+      tailFill: "#FFD6E5",
+      bodyFill: "#FFF5F8",
+      innerEarFill: "#FFA8C8",
+      inkStroke: "#59223B",
+      eyeStyle: "open",
+      props: `
+        <g transform="translate(0,-60) scale(0.68)">
+          <g fill="#FFB8D0" stroke="#59223B" stroke-width="2">
+            <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(0)"/>
+            <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(72)"/>
+            <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(144)"/>
+            <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(216)"/>
+            <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(288)"/>
+          </g>
+          <circle cx="0" cy="0" r="5" fill="#F25C8A"/>
+          <circle cx="0" cy="0" r="2.2" fill="#FFE082"/>
+        </g>`,
+    }),
+    paws: `
+      <g>
+        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFF5F8" stroke="#59223B" stroke-width="2.6"/>
+        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFF5F8" stroke="#59223B" stroke-width="2.6"/>
+      </g>`,
+    meterBg: "#FFFFFF", meterStroke: "#EE9AB6", meterStrokeW: "2.4",
+    segFill: "url(#m9_price_grad)", segEmpty: "#FCE4EC", meterText: "#B83D6B",
+    brandIcon: `
+      <g transform="translate(47,39)">
+        <g fill="#E87EA1">
+          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(0)"/>
+          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(72)"/>
+          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(144)"/>
+          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(216)"/>
+          <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(288)"/>
+        </g>
+        <circle cx="0" cy="0" r="3" fill="#FFD166"/>
+      </g>`,
+    brandFill: "#B83D6B",
+    badgeBg: "#FFEAF1", badgeStroke: "#F29BB8", badgeDot: "#E87EA1", badgeText: "#B03A66",
+    snapBg: "#F7EDF5", snapStroke: "#CCA3C2", snapDot: "#9E5C8E", snapText: "#7A3D6B",
+    titleFill: "#451E2E", mutedFill: "#946478", strongFill: "#572438",
+    priceFill: "url(#m9_price_grad)", priceStroke: "", priceStrokeW: "",
+    pillBg: "#FFECF2", pillStroke: "#F4A6C0", pillText: "#B33E6A",
+    traitBg: "#FFF3E0", traitStroke: "#F0C38E", traitText: "#9E5E24",
+    perfStroke: "#E6AFC2", dividerStroke: "#F5D5E0",
+    iconStroke: "#D95D88", tagStroke: "#E87EA1", resaleFill: "#D93D66", footerFill: "#9E7082",
+    stampStyle: "scalloped",
+    stampProfit: { fill: "#E04A6E", stroke: "#BA3253", dash: "#FFE3EC", text: "#FFFFFF", pillBg: "#FFF5F8", pillText: "#C43558" },
+    stampDiscount: { fill: "#3A9E73", stroke: "#287A57", dash: "#DCFCE7", text: "#FFFFFF", pillBg: "#F0FDF6", pillText: "#287A57" },
+    stampFlat: { fill: "#D98A36", stroke: "#AD681F", dash: "#FEF3C7", text: "#FFFFFF", pillBg: "#FFFBEB", pillText: "#AD681F" },
+  },
+};
+
+function renderProgressSegments(spec, clampedRatio) {
+  const filledUnits = clampedRatio * 10;
+  let out = "";
+  for (let i = 0; i < 10; i++) {
+    const x = (430 + i * 13.7).toFixed(1);
+    if (filledUnits >= i + 0.999) {
+      out += `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segFill}"/>`;
+    } else if (filledUnits > i + 0.02) {
+      const partW = Math.max(2.6, Math.min(9.5, (filledUnits - i) * 9.5)).toFixed(1);
+      out += `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segEmpty}"/>`;
+      out += `<rect x="${x}" y="223" width="${partW}" height="20" rx="3.5" fill="${spec.segFill}"/>`;
+    } else {
+      out += `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segEmpty}"/>`;
+    }
+  }
+  return out;
+}
+
+function renderStamp(spec, verdict, deltaStr) {
+  if (verdict === "none") return "";
+  const label = verdict === "profit" ? "溢价" : verdict === "discount" ? "折价" : "平价";
+  const palette = verdict === "profit" ? spec.stampProfit : verdict === "discount" ? spec.stampDiscount : spec.stampFlat;
+  const deltaSize = deltaStr.length > 9 ? "10" : deltaStr.length > 7 ? "11.2" : "12.5";
+
+  if (spec.stampStyle === "terminal") {
+    return `
+    <g class="vb-stamp-pop" transform="rotate(-8 622 344)">
+      <rect x="556" y="306" width="132" height="72" rx="6" fill="${palette.fill}" fill-opacity="0.16" stroke="${palette.stroke}" stroke-width="2" stroke-dasharray="5 3"/>
+      <rect x="562" y="312" width="120" height="60" rx="4" fill="none" stroke="${palette.stroke}" stroke-width="1" stroke-opacity="0.7"/>
+      <text x="622" y="336" text-anchor="middle" font-family="${spec.font}" font-size="16" font-weight="800" fill="${palette.text}">[ ${label} ]</text>
+      <text x="622" y="360" text-anchor="middle" font-family="${spec.font}" font-size="${deltaStr.length > 9 ? "12" : "14"}" font-weight="700" fill="${palette.pillText}">${esc(deltaStr)}</text>
+    </g>`;
+  }
+
+  if (spec.stampStyle === "matcha") {
+    const pillW = deltaStr.length > 8 ? 76 : 68;
+    const pillX = (624 - pillW / 2).toFixed(1);
+    return `
+    <g class="vb-stamp-pop" transform="rotate(-10 624 344)">
+      <rect x="576" y="298" width="96" height="92" rx="14" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="2.5"/>
+      <rect x="583" y="305" width="82" height="78" rx="9" fill="none" stroke="${palette.dash}" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text x="624" y="340" text-anchor="middle" font-family="${spec.font}" font-size="23" font-weight="800" fill="${palette.text}">${label}</text>
+      <rect x="${pillX}" y="351" width="${pillW}" height="22" rx="11" fill="${palette.pillBg}"/>
+      <text x="624" y="366.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>
+    </g>`;
+  }
+
+  const pillW = deltaStr.length > 8 ? 80 : 72;
+  const pillX = (622 - pillW / 2).toFixed(1);
+  return `
+    <g class="vb-stamp-pop" transform="rotate(-11 622 344)">
+      <path d="${SCALLOPED_STAMP_PATH}" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="1.5"/>
+      <circle cx="622" cy="344" r="42" fill="none" stroke="${palette.dash}" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <text x="622" y="321" text-anchor="middle" font-family="${spec.font}" font-size="9" fill="${palette.text}" opacity="0.9">★  ★  ★</text>
+      <text x="622" y="348" text-anchor="middle" font-family="${spec.font}" font-size="22" font-weight="800" fill="${palette.text}">${label}</text>
+      <rect x="${pillX}" y="356" width="${pillW}" height="21" rx="10.5" fill="${palette.pillBg}"/>
+      <text x="622" y="370.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>
+    </g>`;
+}
+
+export function generateCardSVG(calc, state, options = {}) {
+  const themeId = Object.hasOwn(THEME_SPECS, options.themeId) ? options.themeId : "squad";
+  const spec = THEME_SPECS[themeId];
   const note = (options.note || "").trim();
   const showSpecs = options.showSpecs !== false;
   const liveMode = options.liveMode !== false;
   const staticExport = options.staticExport === true;
 
   const first = calc.validItems[0];
-  const title =
+  const rawTitle =
     calc.validItems.length > 1
       ? `${first.item.name || "VPS 打包单"} 等 ${calc.validItems.length} 台`
       : first.item.name || "VPS 剩余价值评估";
+
+  // Auto-scale plan title so long names stay strictly left of mascot zone (x=34..394, max 356px)
+  let displayTitle = rawTitle;
+  const rawUnits = approxWidth(displayTitle, 1);
+  const titleSize = Math.min(18.5, Math.max(14.2, rawUnits > 0 ? 356 / rawUnits : 18.5));
+  if (approxWidth(displayTitle, titleSize) > 356) {
+    while (displayTitle.length > 4 && approxWidth(`${displayTitle}…`, titleSize) > 356) {
+      displayTitle = displayTitle.slice(0, -1);
+    }
+    displayTitle = `${displayTitle}…`;
+  }
 
   const mainVal = formatMoney(calc.totalRemainingTarget, state.targetCurrency);
   const origVal = formatMoney(calc.totalOriginalTarget, state.targetCurrency);
@@ -161,355 +883,150 @@ function renderOrangeSquadSVG(calc, state, options = {}) {
   const refDateStr = options.refDateISO || formatDateISO(new Date());
   const todayDot = refDateStr.replace(/-/g, ".");
   const expStr = formatDateISO(calc.primaryExpiry);
-  const clampedRatio = Math.max(0, Math.min(1, calc.avgRatio));
-  const meterW = (138.9 * clampedRatio).toFixed(3);
-  const meterText = calc.avgRatio > 1.005 ? `${calc.avgRatio.toFixed(1)}×` : `${calc.avgPercent.toFixed(2)}%`;
-
-  // Auto-scale hero price font size so long amounts stay strictly left of x=346
-  const valLen = mainVal.length;
-  const priceSize = valLen <= 7 ? 56 : valLen <= 9 ? 48 : valLen <= 11 ? 41 : 35;
-
-  // Auto-scale machine title so long names never overlap the scalloped playfield (max ~325px from x=30)
-  let displayTitle = title;
-  const rawTitleUnits = approxWidth(displayTitle, 1);
-  let titleSize = Math.min(25, Math.max(15.5, rawTitleUnits > 0 ? 325 / rawTitleUnits : 25));
-  if (approxWidth(displayTitle, titleSize) > 325) {
-    while (displayTitle.length > 4 && approxWidth(`${displayTitle}…`, titleSize) > 325) {
-      displayTitle = displayTitle.slice(0, -1);
-    }
-    displayTitle = `${displayTitle}…`;
-  }
-
-  // Build yellow spec pills + green trait pills capped cleanly before x=348
-  const specItems = [];
-  if (showSpecs) {
-    if (first.item.specs?.cpu) specItems.push({ t: `${first.item.specs.cpu}C`, bg: "#ffe393" });
-    if (first.item.specs?.ram) specItems.push({ t: first.item.specs.ram, bg: "#ffe393" });
-    if (first.item.specs?.disk) specItems.push({ t: first.item.specs.disk, bg: "#ffe393" });
-    if (first.item.specs?.bw) specItems.push({ t: first.item.specs.bw, bg: "#ffe393" });
-    (first.item.traits || []).slice(0, 4).forEach((t) => specItems.push({ t, bg: "#d7efa6" }));
-  }
-  let pillX = 0;
-  const pillSVGs = [];
-  for (const item of specItems) {
-    const w = Math.max(34, approxWidth(item.t, 11.2) + 13);
-    if (pillX + w > 338) break;
-    pillSVGs.push(
-      `<g transform="translate(${pillX.toFixed(1)} 0)"><rect x="0" y="0" width="${w.toFixed(1)}" height="24" rx="10.5" fill="${item.bg}" stroke="#48261c" stroke-width="1.4"/><text x="${(w / 2).toFixed(1)}" y="16.4" font-size="11.2" font-weight="750" fill="#48261c" text-anchor="middle">${esc(item.t)}</text></g>`
-    );
-    pillX += w + 5.6;
-  }
-
-  // Wax seal color & label
-  const hasStamp = calc.verdict !== "none";
-  const sealColor = calc.verdict === "profit" ? "#f05b40" : calc.verdict === "discount" ? "#3f9b5e" : "#d98a1c";
-  const sealLabel = calc.verdict === "profit" ? "溢价" : calc.verdict === "discount" ? "折价" : "平价";
-  const deltaStr = calc.premium !== null ? formatMoney(calc.premium, state.targetCurrency, true) : "";
-  const resaleDisplay = calc.resalePrice !== null ? formatMoney(calc.resalePrice, state.targetCurrency) : `${origVal}`;
-  const thirdColLabel = calc.resalePrice !== null ? "转让报价" : "购买原价";
-
-  // 20 scalloped wax seal petals
-  let petals = "";
-  for (let i = 0; i < 20; i++) {
-    petals += `<g transform="rotate(${i * 18})"><ellipse cx="0" cy="-39.5" rx="7.8" ry="7.8" fill="${sealColor}"/></g>`;
-  }
-
-  const badgeText = liveMode ? "动态估值" : "锁定快照";
-  const badgeBg = liveMode ? "#ddf3b3" : "#ffe8a3";
-  const badgeDot = liveMode ? "#6bc66a" : "#ff9d25";
   const currName = CURRENCIES[state.targetCurrency]?.name || state.targetCurrency;
 
-  // Meter animation omitted on staticExport so PNG rasterizer draws full filled bar
-  const meterAnimStyle = staticExport ? "" : `style="animation:op-meter 0.9s ease-in-out 0.04s 1 both"`;
-  const motionCSS = staticExport ? "" : `
-@keyframes op-hug{0%{transform:translate(0px,0px) rotate(-1deg) scale(1,1)}24%{transform:translate(0px,-4px) rotate(1.5deg) scale(1,1.01)}50%{transform:translate(0px,0px) rotate(-1deg) scale(1,1)}75%{transform:translate(0px,-3px) rotate(-2.5deg) scale(1,1.01)}100%{transform:translate(0px,0px) rotate(-1deg) scale(1,1)}}
-@keyframes op-blink{0%,22%,26%,68%,72%,100%{transform:scale(1,1)}24%,70%{transform:scale(1,0.08)}}
-@keyframes op-bud{0%{transform:rotate(-3deg)}26%{transform:translateY(-1px) rotate(5deg)}49%{transform:rotate(-2deg)}74%{transform:translateY(-1px) rotate(4deg)}100%{transform:rotate(-3deg)}}
-@keyframes op-hop{0%,32%,64%,81%,100%{transform:translate(0,0) rotate(0) scale(1,1)}8%{transform:translate(0,2px) scale(1.04,0.95)}17%{transform:translate(0,-9px) rotate(-8deg) scale(0.99,1.04)}25%{transform:translate(0,1px) rotate(2deg) scale(1.03,0.97)}72%{transform:translate(0,-5px) rotate(4deg)}}
-@keyframes op-fly{0%,50%,100%{transform:translate(0,0) rotate(-3deg)}25%{transform:translate(2px,-8px) rotate(6deg)}75%{transform:translate(-3px,-6px) rotate(-8deg)}}
-@keyframes op-twinkle{0%,100%{transform:rotate(-9deg) scale(0.78)}50%{transform:rotate(7deg) scale(1.12)}}
-@keyframes op-heart{0%,50%,100%{transform:translate(0,0) scale(1)}24%{transform:translate(0,-3px) rotate(5deg) scale(1.09)}}
-@keyframes op-mark{0%{transform:translateY(-3px) rotate(8deg) scale(1.16)}45%{transform:rotate(-3deg) scale(0.92)}73%{transform:rotate(1deg) scale(1.055)}100%{transform:rotate(0) scale(1)}}
-@keyframes op-meter{0%{transform:scale(0.001,1)}100%{transform:scale(1,1)}}
-@media (prefers-reduced-motion:reduce){.op-motion{animation:none!important}}`;
+  // Auto-scale hero price so large amounts stay strictly left of x=396
+  const valLen = mainVal.length;
+  const priceSize = valLen <= 7 ? 60 : valLen <= 9 ? 50 : valLen <= 11 ? 42 : 35;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="680" height="390" viewBox="0 0 680 390" role="img" aria-labelledby="op-title op-desc" stroke-linejoin="round" stroke-linecap="round" font-family="Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
-<title id="op-title">Vbalance · ${esc(title)} · ${esc(mainVal)}</title>
-<desc id="op-desc">橘子小队。剩余价值占原价 ${calc.avgPercent.toFixed(2)}%，${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天，到期日期 ${esc(expStr)}。Vbalance · VPS 剩余价值计算器</desc>
-<defs>
-  <clipPath id="op-card"><path d="M31 2H649Q678 2 678 31V260A11 11 0 0 0 678 282V359Q678 388 649 388H31Q2 388 2 359V282A11 11 0 0 0 2 260V31Q2 2 31 2Z" fill="white"/></clipPath>
-  <clipPath id="op-play"><path d="M406 -5C386 7 386 34 398 46C363 48 353 84 377 104C342 114 345 155 372 165C347 185 355 216 379 221C356 245 371 270 396 283H700V-5Z" fill="white"/></clipPath>
-  <pattern id="op-check" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="18" height="36" fill="#ffce47" opacity=".23"/><rect width="36" height="18" fill="#ffce47" opacity=".23"/></pattern>
-  <g id="op-flower"><g transform="rotate(0)"><ellipse cx="0" cy="-7" rx="5.4" ry="7.5" fill="#fffef6"/></g><g transform="rotate(72)"><ellipse cx="0" cy="-7" rx="5.4" ry="7.5" fill="#fffef6"/></g><g transform="rotate(144)"><ellipse cx="0" cy="-7" rx="5.4" ry="7.5" fill="#fffef6"/></g><g transform="rotate(216)"><ellipse cx="0" cy="-7" rx="5.4" ry="7.5" fill="#fffef6"/></g><g transform="rotate(288)"><ellipse cx="0" cy="-7" rx="5.4" ry="7.5" fill="#fffef6"/></g><ellipse cx="0" cy="0" rx="4.4" ry="4.4" fill="#ffdc44" stroke="#48261c" stroke-width="1.6"/></g>
-  <g id="op-leaf"><path d="M0 0C6-23 29-35 60-23C53-5 32 13 0 0Z" fill="#94d348" stroke="#48261c" stroke-width="3.8"/><path d="M2-1Q30-18 57-22C45-4 27 9 2-1Z" fill="#63be67"/><path d="M0 0Q20-11 40-15" fill="none" stroke="#48261c" stroke-width="2.8"/></g>
-  <g id="op-heart"><path d="M0 12C-9 5-18-2-12-10Q-6-17 0-8Q7-17 13-10C20-1 7 9 0 12Z" fill="#ff7867" stroke="#48261c" stroke-width="2.7"/></g>
-  <g id="op-spark"><path d="M0-14Q2-3 12 0Q2 3 0 14Q-2 3-12 0Q-2-3 0-14Z" fill="#ffdc44" stroke="#48261c" stroke-width="2.7"/></g>
-  <g id="op-eye"><ellipse cx="0" cy="0" rx="6.2" ry="8.8" fill="#40251c"/><ellipse cx="1.7" cy="-3.1" rx="1.95" ry="1.95" fill="#fffcee"/></g>
-  <g id="op-cheek"><ellipse cx="0" cy="0" rx="12.7" ry="6.9" fill="#ff7867"/><path d="M-5 1l2-3M1 2l2-3" fill="none" stroke="#ffb799" stroke-width="1.75"/></g>
-  <g id="op-star"><path d="M0-6L2-2 6-1.4 3 1.6 3.8 5.8 0 3.8-3.8 5.8-3 1.6-6-1.4-2-2Z" fill="#fff6c9"/></g>
-  <g id="op-wedge"><path d="M-47 0Q-50 0-49 5C-42 62 42 62 49 5Q50 0 47 0Z" fill="#ff962b" stroke="#48261c" stroke-width="3.7"/><path d="M-42 4C-36 52 36 52 42 4Z" fill="#fff5bd"/><g transform="translate(0 3) rotate(-72)"><path d="M-2 7Q0 2 2 7L9 29Q11 34 6 34.5Q0 36-6 34.5Q-11 34-9 29Z" fill="#ffbc24"/></g><g transform="translate(0 3) rotate(-36)"><path d="M-2 7Q0 2 2 7L9 29Q11 34 6 34.5Q0 36-6 34.5Q-11 34-9 29Z" fill="#ff8b20"/></g><g transform="translate(0 3) rotate(0)"><path d="M-2 7Q0 2 2 7L9 29Q11 34 6 34.5Q0 36-6 34.5Q-11 34-9 29Z" fill="#ffbc24"/></g><g transform="translate(0 3) rotate(36)"><path d="M-2 7Q0 2 2 7L9 29Q11 34 6 34.5Q0 36-6 34.5Q-11 34-9 29Z" fill="#ff8b20"/></g><g transform="translate(0 3) rotate(72)"><path d="M-2 7Q0 2 2 7L9 29Q11 34 6 34.5Q0 36-6 34.5Q-11 34-9 29Z" fill="#ffbc24"/></g></g>
-  <g id="op-logo"><path d="M-19 0Q-22 0-21 3C-17 27 17 27 21 3Q22 0 19 0Z" fill="#ff9027" stroke="#48261c" stroke-width="2.6"/><path d="M-17 2C-14 21 14 21 17 2Z" fill="#fff5c3"/><g transform="translate(0 2) rotate(-60)"><path d="M0 2L6 11Q0 15-6 11Z" fill="#ffb824"/></g><g transform="translate(0 2) rotate(0)"><path d="M0 2L6 11Q0 15-6 11Z" fill="#ff831d"/></g><g transform="translate(0 2) rotate(60)"><path d="M0 2L6 11Q0 15-6 11Z" fill="#ffb824"/></g></g>
-  <clipPath id="op-meter"><rect x="0" y="0" width="${meterW}" height="21" rx="0" fill="#fff"/></clipPath>
-  <style>${motionCSS}</style>
-</defs>
-<g clip-path="url(#op-card)">
-  <rect x="0" y="0" width="680" height="390" fill="#fffbed"/>
-  <path d="M406 -5C386 7 386 34 398 46C363 48 353 84 377 104C342 114 345 155 372 165C347 185 355 216 379 221C356 245 371 270 396 283H700V-5Z" fill="#ffefac"/>
-  <g clip-path="url(#op-play)"><rect x="318" y="0" width="365" height="283" fill="url(#op-check)"/></g>
-
-  <!-- Right Playfield: 橘子小队 -->
-  <g>
-    <use xlink:href="#op-flower" transform="translate(649 36) rotate(17) scale(0.92)"/>
-    <use xlink:href="#op-flower" transform="translate(380 130) rotate(13) scale(0.64)"/>
-    <use xlink:href="#op-flower" transform="translate(661 230) rotate(21) scale(0.7)"/>
-    <g transform="translate(410 82) rotate(-10) scale(0.88)"><g class="op-motion" style="animation:op-twinkle 2s ease-in-out -0.4s infinite"><use xlink:href="#op-spark"/></g></g>
-    <g transform="translate(613 53) rotate(11) scale(0.85)"><g class="op-motion" style="animation:op-twinkle 2s ease-in-out -1.1s infinite"><use xlink:href="#op-spark"/></g></g>
-    <g transform="translate(656 168) rotate(10) scale(0.72)"><g class="op-motion" style="animation:op-twinkle 2s ease-in-out -1.5s infinite"><use xlink:href="#op-spark"/></g></g>
-    <g transform="translate(388 96) scale(0.47)"><g class="op-motion" style="animation:op-twinkle 2s ease-in-out -0.9s infinite"><use xlink:href="#op-spark"/></g></g>
-    <g transform="translate(427 33) rotate(-17) scale(0.99)"><g class="op-motion" style="animation:op-heart 2s ease-in-out -0.48s infinite"><use xlink:href="#op-heart"/></g></g>
-    <g transform="translate(644 70) rotate(12) scale(0.49)"><g class="op-motion" style="animation:op-heart 2s ease-in-out 0s infinite"><use xlink:href="#op-heart"/></g></g>
-    <ellipse cx="400" cy="53" rx="2.6" ry="2.6" fill="#f6a52c"/>
-    <ellipse cx="597" cy="32" rx="3.1" ry="3.1" fill="#fffefa"/>
-    <ellipse cx="657" cy="195" rx="2.7" ry="2.7" fill="#ffc02c"/>
-
-    <!-- Big Hugging Tangerine -->
-    <g transform="translate(517 145)"><g class="op-motion" style="animation:op-hug 4s ease-in-out 0s infinite">
-      <path d="M-1-79C-41-89-85-60-88-9C-92 46-54 77-1 77C56 77 92 46 88-9C84-60 45-90-1-79Z" fill="#ff9d25" stroke="#48261c" stroke-width="4.4"/>
-      <path d="M-83 1C-74 64 52 80 85-9C90 36 59 75 0 75C-52 75-84 46-83 1Z" fill="#ff8027"/>
-      <g transform="translate(-2 -78)"><g class="op-motion" style="animation:op-bud 4s ease-in-out 0s infinite">
-        <path d="M-3 5Q-3-9-9-17Q-7-22-1-21Q6-11 4 4Z" fill="#af6c33" stroke="#48261c" stroke-width="3.3"/>
-        <g transform="translate(0 -4) rotate(18) scale(-.83 .81)"><use xlink:href="#op-leaf"/></g>
-        <use xlink:href="#op-leaf" transform="translate(2 -2) rotate(-5) scale(1.01)"/>
-      </g></g>
-      <path d="M-65-36Q-56-51-41-55" fill="none" stroke="#ffe8a0" stroke-width="6.2"/>
-      <ellipse cx="-70" cy="-25" rx="3.3" ry="3.3" fill="#ffe8a0"/>
-      <use xlink:href="#op-cheek" transform="translate(-50 8) rotate(-3) scale(1.04)"/>
-      <use xlink:href="#op-cheek" transform="translate(50 8) rotate(3) scale(1.04)"/>
-      <g transform="translate(0 -4)"><g class="op-motion" style="animation:op-blink 4s ease-in-out 0s infinite">
-        <use xlink:href="#op-eye" transform="translate(-35 0)"/>
-        <use xlink:href="#op-eye" transform="translate(35 0)"/>
-      </g></g>
-      <path d="M-13 7Q0 11 13 7C13 34-14 34-13 7Z" fill="#48261c" stroke="#48261c" stroke-width="3.1"/>
-      <path d="M-9 19Q0 12 9 19Q0 31-9 19Z" fill="#ff8c85"/>
-      <path d="M-41-24Q-36-27-32-25M32-25Q36-27 41-24" fill="none" stroke="#48261c" stroke-width="2.9"/>
-    </g></g>
-
-    <!-- Hopping Mini Kumquat -->
-    <g transform="translate(411 172) rotate(-13)"><g class="op-motion" style="animation:op-hop 4s ease-in-out 0s infinite">
-      <path d="M0-34C-49-41-54 32 0 35C54 33 49-40 0-34Z" fill="#ffb728" stroke="#48261c" stroke-width="3.4"/>
-      <use xlink:href="#op-leaf" transform="translate(0 -34) rotate(-12) scale(0.52)"/>
-      <path d="M-1-33Q-2-41-8-43" fill="none" stroke="#48261c" stroke-width="3.2"/>
-      <ellipse cx="-24" cy="6" rx="6.2" ry="3.9" fill="#ff7867"/>
-      <ellipse cx="24" cy="6" rx="6.2" ry="3.9" fill="#ff7867"/>
-      <g transform="translate(-15 -1)"><g class="op-motion" style="animation:op-blink 4s ease-in-out -0.62s infinite"><ellipse cx="0" cy="0" rx="3.5" ry="5.1" fill="#40251c"/></g></g>
-      <path d="M12-5L19-1L12 2M-5 5Q0 11 5 5" fill="none" stroke="#48261c" stroke-width="2.8"/>
-      <path d="M-27-15L-20-21" fill="none" stroke="#fff0b3" stroke-width="3.5"/>
-    </g></g>
-
-    <!-- Flying Orange Wedge -->
-    <g transform="translate(619 104) rotate(-23) scale(0.84)"><g class="op-motion" style="animation:op-fly 4s ease-in-out 0s infinite">
-      <use xlink:href="#op-wedge"/>
-      <ellipse cx="-24" cy="19" rx="5.6" ry="3.5" fill="#ff7867"/>
-      <ellipse cx="24" cy="19" rx="5.6" ry="3.5" fill="#ff7867"/>
-      <path d="M-19 15Q-15 8-11 15M11 15Q15 8 19 15M-5 20Q0 27 5 20" fill="none" stroke="#48261c" stroke-width="3.1"/>
-      <path d="M-16-11L-21-21M-5-12L-5-23" fill="none" stroke="#48261c" stroke-width="3.2"/>
-    </g></g>
-
-    <!-- Meter Bar Held by Cute Paws -->
-    <g transform="translate(388 193)">
-      <rect x="0" y="4" width="258" height="54" rx="24" fill="#48261c" stroke="#48261c" stroke-width="3.6"/>
-      <rect x="0" y="0" width="258" height="54" rx="24" fill="#fffef3" stroke="#48261c" stroke-width="3.6"/>
-      <g transform="translate(16 17)">
-        <rect x="0" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="14.1" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="28.2" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="42.3" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="56.4" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="70.5" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="84.6" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="98.7" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="112.8" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/><rect x="126.9" y="1" width="12" height="19" rx="5.4" fill="#f6e6cc"/>
-        <g class="op-motion" ${meterAnimStyle}><g clip-path="url(#op-meter)">
-          <rect x="0" y="1" width="12" height="19" rx="5.4" fill="#ff9e20"/><rect x="14.1" y="1" width="12" height="19" rx="5.4" fill="#ff8928"/><rect x="28.2" y="1" width="12" height="19" rx="5.4" fill="#ff9e20"/><rect x="42.3" y="1" width="12" height="19" rx="5.4" fill="#ff8928"/><rect x="56.4" y="1" width="12" height="19" rx="5.4" fill="#ff9e20"/><rect x="70.5" y="1" width="12" height="19" rx="5.4" fill="#ff8928"/><rect x="84.6" y="1" width="12" height="19" rx="5.4" fill="#ff9e20"/><rect x="98.7" y="1" width="12" height="19" rx="5.4" fill="#ff8928"/><rect x="112.8" y="1" width="12" height="19" rx="5.4" fill="#ff9e20"/><rect x="126.9" y="1" width="12" height="19" rx="5.4" fill="#ff8928"/>
-        </g></g>
-      </g>
-      <text x="204" y="34.5" font-size="${meterText.length > 6 ? "18" : "21"}" font-weight="900" fill="#48261c" text-anchor="middle" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,'Microsoft YaHei','PingFang SC',sans-serif" letter-spacing="-.65">${esc(meterText)}</text>
-    </g>
-    <g transform="translate(457 193) rotate(-5)"><path d="M-15 2C-17-7-11-15-1-15C10-15 16-7 15 3C14 14-13 14-15 2Z" fill="#ffad34" stroke="#48261c" stroke-width="3.5"/><path d="M-5 3L-5 8M4 3L4 8" fill="none" stroke="#48261c" stroke-width="2.35"/></g>
-    <g transform="translate(577 193) rotate(5)"><path d="M-15 2C-17-7-11-15-1-15C10-15 16-7 15 3C14 14-13 14-15 2Z" fill="#ffad34" stroke="#48261c" stroke-width="3.5"/><path d="M-5 3L-5 8M4 3L4 8" fill="none" stroke="#48261c" stroke-width="2.35"/></g>
-  </g>
-
-  <!-- Left Header & Brand -->
-  <use xlink:href="#op-logo" transform="translate(47 32) rotate(-24) scale(0.94)"/>
-  <text x="73" y="44" font-size="21.856" font-weight="900" fill="#48261c" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,'Microsoft YaHei','PingFang SC',sans-serif" letter-spacing="-.7" stroke="#48261c" stroke-width=".5">Vbalance</text>
-  <rect x="182" y="22" width="88" height="26" rx="13" fill="${badgeBg}" stroke="#48261c" stroke-width="1.55"/>
-  <ellipse cx="196" cy="35" rx="4" ry="4" fill="${badgeDot}" stroke="#48261c" stroke-width="1.35"/>
-  <text x="207" y="39.4" font-size="12.1" font-weight="700" fill="#48261c">${badgeText}</text>
-
-  <!-- Dynamic Machine Name & Hero Value -->
-  <text x="30" y="89" font-size="${titleSize.toFixed(1)}" font-weight="800" fill="#48261c" stroke="#48261c" stroke-width="${titleSize < 20 ? ".25" : ".4"}">${esc(displayTitle)}</text>
-  <text x="31" y="116" font-size="14.2" font-weight="700" fill="#795644">剩余价值（${esc(currName)}）</text>
-
-  <!-- Dynamic Chunky Outlined Value Typography -->
-  <g transform="translate(31 180)">
-    <text x="0" y="3" font-size="${priceSize}" font-weight="900" fill="#48261c" stroke="#48261c" stroke-width="11" paint-order="stroke fill" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif" letter-spacing="-1">${esc(mainVal)}</text>
-    <text x="0" y="0" font-size="${priceSize}" font-weight="900" fill="#ff831d" stroke="#48261c" stroke-width="10" paint-order="stroke fill" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif" letter-spacing="-1">${esc(mainVal)}</text>
-  </g>
-
-  <text x="31" y="215" font-size="13.5" font-weight="600" fill="#795644">原价 <tspan font-size="15.5" font-weight="800" fill="#48261c" dx="3">${esc(origVal)}</tspan>  <tspan fill="#cc9465">·</tspan>  日均 <tspan font-size="15.5" font-weight="800" fill="#48261c" dx="3">${esc(dailyVal)}</tspan></text>
-
-  <!-- Dynamic Spec & Trait Pills -->
-  <g transform="translate(30 231)">${pillSVGs.join("")}</g>
-
-  <!-- Custard Bottom Ticket Strip -->
-  <path d="M0 271H680V390H0Z" fill="#fff0ce"/>
-  <path d="M17 271H664" fill="none" stroke="#48261c" stroke-width="2.1" stroke-dasharray="5 6"/>
-  <path d="M172 292V333M346 292V333" fill="none" stroke="#dcb185" stroke-width="1.45"/>
-
-  <g transform="translate(30 0)">
-    <g transform="translate(0 291.5)"><rect x="0" y="1" width="14" height="13" rx="3" fill="#fff9ec" stroke="#48261c" stroke-width="1.7"/><path d="M1 6V4Q1 2 3 2H11Q13 2 13 4V6Z" fill="#ff8464"/><path d="M4-1V3M10-1V3M1 6H13M4 10H7" fill="none" stroke="#48261c" stroke-width="1.55"/></g>
-    <text x="21" y="303.5" font-size="12.9" font-weight="650" fill="#795644">到期日期</text>
-    <text x="0" y="332" font-size="20" font-weight="850" fill="#48261c" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,'Microsoft YaHei','PingFang SC',sans-serif">${esc(expStr)}</text>
-  </g>
-  <g transform="translate(194 0)">
-    <g transform="translate(0 291.5)"><ellipse cx="7" cy="7" rx="7" ry="7" fill="#fffefa" stroke="#48261c" stroke-width="1.7"/><path d="M7 3V7L10 9" fill="none" stroke="#48261c" stroke-width="1.8"/></g>
-    <text x="21" y="303.5" font-size="12.9" font-weight="650" fill="#795644">剩余 / 总时长</text>
-    <text x="0" y="332" font-size="20" font-weight="850" fill="#48261c" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,'Microsoft YaHei','PingFang SC',sans-serif">${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天</text>
-  </g>
-  <g transform="translate(369 0)">
-    <g transform="translate(0 291.5)"><path d="M0 7V1Q0 0 2 0H7L15 8L8 15Z" fill="#ffcf62" stroke="#48261c" stroke-width="1.7"/><ellipse cx="4" cy="4" rx="1.3" ry="1.3" fill="#48261c"/></g>
-    <text x="21" y="303.5" font-size="12.9" font-weight="650" fill="#795644">${thirdColLabel}</text>
-    <text x="0" y="332" font-size="24" font-weight="850" fill="#df4d19" font-family="'Arial Rounded MT Bold','Trebuchet MS',Arial,'Microsoft YaHei','PingFang SC',sans-serif">${esc(resaleDisplay)}</text>
-  </g>
-
-  <path d="M30 347H523" fill="none" stroke="#e5bf8a" stroke-width="1.2"/>
-  <text x="30" y="371" font-size="12.3" font-weight="550" fill="#795644">${note ? esc(note) : "Vbalance  ·  VPS 剩余价值计算器"}</text>
-  <text x="523" y="371" font-size="12.5" font-weight="700" fill="#795644" text-anchor="end" letter-spacing=".6">${todayDot}</text>
-
-  ${hasStamp ? `
-    <g transform="translate(598 330) rotate(-12)">
-      <g class="op-motion" ${staticExport ? "" : `style="animation:op-mark 0.62s ease-in-out 0.58s 1 both"`}>
-        <ellipse cx="0" cy="0" rx="44" ry="44" fill="${sealColor}"/>
-        ${petals}
-        <circle r="40" fill="none" stroke="#fff8d9" stroke-width="1.8"/>
-        <circle r="36.7" fill="none" stroke="#fff8d9" stroke-width="1.3" stroke-dasharray="1 3.3"/>
-        <use xlink:href="#op-star" transform="translate(0 -26) scale(0.72)"/>
-        <use xlink:href="#op-star" transform="translate(-12 -24) scale(0.4)"/>
-        <use xlink:href="#op-star" transform="translate(12 -24) scale(0.4)"/>
-        <text x="0" y="3" font-size="21" font-weight="900" fill="#fffef0" text-anchor="middle" stroke="#fffef0" stroke-width=".45">${sealLabel}</text>
-        <rect x="-33" y="8" width="66" height="16" rx="5" fill="#fff9de"/>
-        <text x="0" y="20" font-size="${deltaStr.length > 9 ? "9.5" : "11.2"}" font-weight="900" fill="${sealColor}" text-anchor="middle">${esc(deltaStr)}</text>
-        <ellipse cx="0" cy="29" rx="1.65" ry="1.65" fill="#fff2be"/>
-      </g>
-    </g>
-  ` : ""}
-</g>
-<path d="M31 2H649Q678 2 678 31V260A11 11 0 0 0 678 282V359Q678 388 649 388H31Q2 388 2 359V282A11 11 0 0 0 2 260V31Q2 2 31 2Z" fill="none" stroke="#48261c" stroke-width="3.7"/>
-</svg>`;
-}
-
-export function generateCardSVG(calc, state, options = {}) {
-  const theme = CARD_THEMES.find((t) => t.id === options.themeId) || CARD_THEMES[0];
-  if (theme.id === "squad") {
-    return renderOrangeSquadSVG(calc, state, options);
-  }
-
-  const note = (options.note || "").trim();
-  const showSpecs = options.showSpecs !== false;
-  const liveMode = options.liveMode !== false;
-  const staticExport = options.staticExport === true;
-
-  const first = calc.validItems[0];
-  const title =
-    calc.validItems.length > 1
-      ? `${first.item.name || "VPS 打包单"} 等 ${calc.validItems.length} 台`
-      : first.item.name || "VPS 剩余价值评估";
-
-  const mainVal = formatMoney(calc.totalRemainingTarget, state.targetCurrency);
-  const origVal = formatMoney(calc.totalOriginalTarget, state.targetCurrency);
-  const dailyVal = `${formatMoney(calc.totalDailyTarget, state.targetCurrency)}/天`;
-  const pct = calc.avgPercent.toFixed(2);
-  const refDateStr = options.refDateISO || formatDateISO(new Date());
-  const todayStr = refDateStr.replace(/-/g, ".");
-  const expStr = formatDateISO(calc.primaryExpiry);
-
-  const circum = 2 * Math.PI * 30;
+  // Progress meter & multi-cycle formatting
   const clampedRatio = Math.max(0, Math.min(1, calc.avgRatio));
-  const dashOffset = circum * (1 - clampedRatio);
+  const meterText = calc.avgRatio > 1.005 ? `${calc.avgRatio.toFixed(1)}×` : `${calc.avgPercent.toFixed(2)}%`;
+  const meterFontSize = meterText.length > 6 ? "16.5" : "19";
 
-  const traits = [];
+  // Spec & Trait pills capped left of x=396
+  const pillItems = [];
   if (showSpecs) {
-    if (first.item.specs?.cpu) traits.push(`${first.item.specs.cpu}C`);
-    if (first.item.specs?.ram) traits.push(first.item.specs.ram);
-    if (first.item.specs?.disk) traits.push(first.item.specs.disk);
-    if (first.item.specs?.bw) traits.push(first.item.specs.bw);
-    (first.item.traits || []).slice(0, 4).forEach((t) => traits.push(t));
+    if (first.item.specs?.cpu) pillItems.push({ t: `${first.item.specs.cpu}C`, isTrait: false });
+    if (first.item.specs?.ram) pillItems.push({ t: first.item.specs.ram, isTrait: false });
+    if (first.item.specs?.disk) pillItems.push({ t: first.item.specs.disk, isTrait: false });
+    if (first.item.specs?.bw) pillItems.push({ t: first.item.specs.bw, isTrait: false });
+    (first.item.traits || []).slice(0, 4).forEach((t) => pillItems.push({ t, isTrait: true }));
   }
-  const pills = traits.slice(0, 6);
-  let pillX = 36;
-  const pillSVG = pills
-    .map((p) => {
-      const w = Math.max(42, approxWidth(p, 11.5) + 18);
-      const out = `<g transform="translate(${pillX.toFixed(1)}, 238)">
-        <rect width="${w.toFixed(1)}" height="24" rx="12" fill="${theme.accentSoft}" stroke="${theme.border}" stroke-width="1"/>
-        <text x="${(w / 2).toFixed(1)}" y="16" text-anchor="middle" font-size="11.5" font-weight="600" fill="${theme.accent}">${esc(p)}</text>
-      </g>`;
-      pillX += w + 8;
-      return out;
-    })
-    .join("");
+  let pillX = 34;
+  const pillSVGs = [];
+  for (const item of pillItems) {
+    const w = Math.max(40, approxWidth(item.t, 12) + 18);
+    if (pillX + w > 396) break;
+    const bg = item.isTrait ? spec.traitBg : spec.pillBg;
+    const st = item.isTrait ? spec.traitStroke : spec.pillStroke;
+    const tx = item.isTrait ? spec.traitText : spec.pillText;
+    pillSVGs.push(
+      `<rect x="${pillX.toFixed(1)}" y="241" width="${w.toFixed(1)}" height="24" rx="12" fill="${bg}" stroke="${st}" stroke-width="1.2"/>` +
+      `<text x="${(pillX + w / 2).toFixed(1)}" y="257" text-anchor="middle" font-family="${spec.font}" font-size="12" font-weight="700" fill="${tx}">${esc(item.t)}</text>`
+    );
+    pillX += w + 8;
+  }
 
-  const hasStamp = calc.verdict !== "none";
-  const stampColor = calc.verdict === "profit" ? theme.bad : calc.verdict === "discount" ? theme.good : theme.accent;
-  const stampLabel = calc.verdict === "profit" ? "溢价" : calc.verdict === "discount" ? "折价" : "平价";
+  // Status badge (live daily vs locked snapshot)
+  const badgeBg = liveMode ? spec.badgeBg : spec.snapBg;
+  const badgeStroke = liveMode ? spec.badgeStroke : spec.snapStroke;
+  const badgeDot = liveMode ? spec.badgeDot : spec.snapDot;
+  const badgeTextColor = liveMode ? spec.badgeText : spec.snapText;
+  const badgeLabel = liveMode ? "动态估值" : "锁定快照";
+
+  // Bottom third column (resale or original fallback)
+  const thirdLabel = calc.resalePrice !== null ? "转让报价" : "购买原价";
+  const thirdVal = calc.resalePrice !== null ? formatMoney(calc.resalePrice, state.targetCurrency) : origVal;
+  const thirdSize = thirdVal.length > 9 ? "18.5" : "22";
+
+  // Stamp
   const deltaStr = calc.premium !== null ? formatMoney(calc.premium, state.targetCurrency, true) : "";
+  const stampSVG = renderStamp(spec, calc.verdict, deltaStr);
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" width="680" height="390" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  // Subtle animations omitted on staticExport so PNG rasterization always captures crisp settled state
+  const motionCSS = staticExport ? "" : `
+    @keyframes vb-bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
+    @keyframes vb-twinkle { 0%, 100% { opacity: 0.92; } 50% { opacity: 0.45; } }
+    @keyframes vb-pop { 0% { opacity: 0; transform: scale(1.22); } 55% { opacity: 1; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+    .vb-cat-bob { animation: vb-bob 4.2s ease-in-out infinite; }
+    .vb-twinkle { animation: vb-twinkle 2.8s ease-in-out infinite; }
+    .vb-stamp-pop { transform-box: fill-box; transform-origin: center; animation: vb-pop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
+    @media (prefers-reduced-motion: reduce) { .vb-cat-bob, .vb-twinkle, .vb-stamp-pop { animation: none !important; } }`;
+
+  const priceStrokeAttr = spec.priceStroke
+    ? `stroke="${spec.priceStroke}" stroke-width="${spec.priceStrokeW}" paint-order="stroke fill" stroke-linejoin="round"`
+    : "";
+
+  const footerLeft = note || "Vbalance · VPS 剩余价值计算器";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" role="img" aria-label="Vbalance 团子猫主题卡片 - ${spec.label}">
+  <title>Vbalance · ${esc(rawTitle)} · ${esc(mainVal)}</title>
+  <desc>${spec.label}。剩余价值占原价 ${calc.avgPercent.toFixed(2)}%，${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天，到期日期 ${esc(expStr)}。Vbalance · VPS 剩余价值计算器</desc>
   <defs>
-    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="${theme.bg1}"/>
-      <stop offset="100%" stop-color="${theme.bg2}"/>
-    </linearGradient>
-    <pattern id="cgrid" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="10" cy="10" r="1.1" fill="${theme.accent}" fill-opacity="0.16"/>
-    </pattern>
-    <style>
-      .card-ring { stroke-dasharray: ${circum.toFixed(2)}; stroke-dashoffset: ${staticExport ? dashOffset.toFixed(2) : circum.toFixed(2)}; ${staticExport ? "" : "animation: drawRing 0.9s cubic-bezier(.22,1,.36,1) 0.15s forwards;"} }
-      @keyframes drawRing { to { stroke-dashoffset: ${dashOffset.toFixed(2)}; } }
-      .card-stamp { transform-origin: 570px 294px; ${staticExport ? "transform: rotate(-14deg);" : "animation: cardSlam 0.6s cubic-bezier(.2,.8,.2,1) 0.3s both;"} }
-      @keyframes cardSlam { 0% { opacity: 0; transform: scale(1.9) rotate(-26deg); } 45% { opacity: 1; transform: scale(0.92) rotate(-10deg); } 100% { opacity: 0.94; transform: scale(1) rotate(-14deg); } }
-      .card-rise { ${staticExport ? "" : "animation: cardRise 0.55s cubic-bezier(.2,.8,.2,1) both;"} }
-      @keyframes cardRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+    <clipPath id="${spec.prefix}_ticket_clip"><path d="${TICKET_PATH}"/></clipPath>
+    ${spec.defs}
+    ${motionCSS ? `<style>${motionCSS}</style>` : ""}
   </defs>
-  <rect width="680" height="390" rx="22" fill="url(#cbg)"/>
-  <rect width="680" height="390" rx="22" fill="url(#cgrid)"/>
-  <rect x="1" y="1" width="678" height="388" rx="21" fill="none" stroke="${theme.border}" stroke-width="1.5"/>
-  <g class="card-rise">
-    <image x="34" y="26" width="32" height="32" href="${EMBED_LOGO_URI}" preserveAspectRatio="xMidYMid meet"/>
-    <text x="74" y="47" font-size="16" font-weight="700" fill="${theme.ink}">${esc(title)}</text>
-    <rect x="520" y="29" width="124" height="26" rx="13" fill="${theme.accentSoft}" stroke="${theme.border}"/>
-    <circle cx="536" cy="42" r="4" fill="${liveMode ? theme.good : theme.muted}"/>
-    <text x="548" y="46" font-size="11.5" font-weight="600" fill="${theme.ink}">${liveMode ? "每天自动更新" : `快照 ${todayStr}`}</text>
+
+  <g clip-path="url(#${spec.prefix}_ticket_clip)">
+    <rect x="0" y="0" width="720" height="420" fill="${spec.baseFill}"/>
+    ${spec.overlayFill ? `<rect x="0" y="0" width="720" height="420" fill="${spec.overlayFill}"/>` : ""}
+    ${spec.backdrop}
+    ${spec.mascot}
+
+    <!-- Progress Pill + Mochi Paws -->
+    <g>
+      <rect x="414" y="210" width="266" height="46" rx="23" fill="${spec.meterBg}" stroke="${spec.meterStroke}" stroke-width="${spec.meterStrokeW}"/>
+      ${renderProgressSegments(spec, clampedRatio)}
+      <text x="664" y="239" text-anchor="end" font-family="${spec.font}" font-size="${meterFontSize}" font-weight="800" fill="${spec.meterText}">${esc(meterText)}</text>
+    </g>
+    ${spec.paws}
+
+    <!-- Header: Brand + Badge -->
+    <g>
+      ${spec.brandIcon}
+      <text x="68" y="47" font-family="${spec.font}" font-size="22" font-weight="800" fill="${spec.brandFill}">Vbalance</text>
+      <rect x="192" y="25" width="96" height="28" rx="14" fill="${badgeBg}" stroke="${badgeStroke}" stroke-width="1.4"/>
+      <circle cx="208" cy="39" r="4.2" fill="${badgeDot}"/>
+      <text x="219" y="43.5" font-family="${spec.font}" font-size="12.5" font-weight="700" fill="${badgeTextColor}">${badgeLabel}</text>
+    </g>
+
+    <!-- VPS Plan Title & Value -->
+    <text x="34" y="92" font-family="${spec.font}" font-size="${titleSize.toFixed(1)}" font-weight="800" fill="${spec.titleFill}">${esc(displayTitle)}</text>
+    <text x="34" y="122" font-family="${spec.font}" font-size="13.5" font-weight="600" fill="${spec.mutedFill}">剩余价值（${esc(currName)}）</text>
+    <text x="34" y="195" font-family="${spec.font}" font-size="${priceSize}" font-weight="900" letter-spacing="-1.5" fill="${spec.priceFill}" ${priceStrokeAttr}>${esc(mainVal)}</text>
+    <text x="34" y="226" font-family="${spec.font}" font-size="14" font-weight="600" fill="${spec.mutedFill}">原价 <tspan font-weight="800" fill="${spec.strongFill}">${esc(origVal)}</tspan>  ·  日均 <tspan font-weight="800" fill="${spec.strongFill}">${esc(dailyVal)}</tspan></text>
+
+    <!-- Spec & Trait Pills -->
+    <g>${pillSVGs.join("")}</g>
+
+    <!-- Ticket Perforation Line -->
+    <line x1="16" y1="282" x2="704" y2="282" stroke="${spec.perfStroke}" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+    <!-- Bottom Metrics Row -->
+    <g>
+      <rect x="34" y="307" width="14" height="14" rx="3" fill="none" stroke="${spec.iconStroke}" stroke-width="1.5"/>
+      <line x1="34" y1="312" x2="48" y2="312" stroke="${spec.iconStroke}" stroke-width="1.4"/>
+      <line x1="38" y1="305" x2="38" y2="309" stroke="${spec.iconStroke}" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="44" y1="305" x2="44" y2="309" stroke="${spec.iconStroke}" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="54" y="319" font-family="${spec.font}" font-size="12.5" font-weight="600" fill="${spec.mutedFill}">到期日期</text>
+      <text x="34" y="350" font-family="${spec.font}" font-size="21" font-weight="800" fill="${spec.titleFill}">${esc(expStr)}</text>
+
+      <line x1="194" y1="308" x2="194" y2="354" stroke="${spec.dividerStroke}" stroke-width="1.2"/>
+
+      <circle cx="220" cy="314" r="7" fill="none" stroke="${spec.iconStroke}" stroke-width="1.5"/>
+      <polyline points="220,310 220,314 223,316" fill="none" stroke="${spec.iconStroke}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="233" y="319" font-family="${spec.font}" font-size="12.5" font-weight="600" fill="${spec.mutedFill}">剩余 / 总时长</text>
+      <text x="213" y="350" font-family="${spec.font}" font-size="21" font-weight="800" fill="${spec.titleFill}">${Math.round(calc.remainingDaysSum)} <tspan font-size="16" font-weight="600" fill="${spec.mutedFill}">/ ${calc.totalDaysSum} 天</tspan></text>
+
+      <line x1="382" y1="308" x2="382" y2="354" stroke="${spec.dividerStroke}" stroke-width="1.2"/>
+
+      <path d="M 402,311 L 408,307 L 415,314 L 409,321 L 402,315 Z" fill="none" stroke="${spec.tagStroke}" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="406.5" cy="312" r="1.2" fill="${spec.tagStroke}"/>
+      <text x="421" y="319" font-family="${spec.font}" font-size="12.5" font-weight="600" fill="${spec.mutedFill}">${thirdLabel}</text>
+      <text x="401" y="350" font-family="${spec.font}" font-size="${thirdSize}" font-weight="800" fill="${spec.resaleFill}">${esc(thirdVal)}</text>
+    </g>
+
+    <!-- Bottom Footer -->
+    <line x1="34" y1="372" x2="544" y2="372" stroke="${spec.dividerStroke}" stroke-width="1"/>
+    <text x="34" y="396" font-family="${spec.font}" font-size="12" font-weight="600" fill="${spec.footerFill}">${esc(footerLeft)}</text>
+    <text x="544" y="396" text-anchor="end" font-family="${spec.font}" font-size="12" font-weight="700" fill="${spec.footerFill}">${todayDot}</text>
+
+    ${stampSVG}
   </g>
-  <g class="card-rise" style="animation-delay:80ms">
-    <text x="36" y="96" font-size="13" font-weight="600" fill="${theme.muted}">剩余价值（${esc(CURRENCIES[state.targetCurrency]?.name || state.targetCurrency)}）</text>
-    <text x="36" y="160" font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="${mainVal.length > 9 ? "50" : "60"}" font-weight="800" fill="${theme.ink}" letter-spacing="-2">${esc(mainVal)}</text>
-    <text x="36" y="192" font-size="14" fill="${theme.muted}">占购买原价 ${pct}%  ·  原价 ${esc(origVal)}  ·  日均 ${esc(dailyVal)}</text>
-  </g>
-  <g transform="translate(596, 134) rotate(-90)">
-    <circle r="30" fill="none" stroke="${theme.border}" stroke-width="7"/>
-    <circle r="30" fill="none" stroke="${theme.accent}" stroke-width="7" stroke-linecap="round" class="card-ring"/>
-  </g>
-  <text x="596" y="137" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="${theme.ink}">${calc.avgRatio > 1.005 ? `${calc.avgRatio.toFixed(1)}×` : `${Math.round(calc.avgPercent)}%`}</text>
-  <text x="596" y="152" text-anchor="middle" font-size="10" fill="${theme.muted}">${calc.avgRatio > 1.005 ? "多期" : "剩余"}</text>
-  <rect x="36" y="210" width="608" height="8" rx="4" fill="${theme.panel}" stroke="${theme.border}" stroke-width="0.5"/>
-  <rect x="36" y="210" width="${Math.max(12, 608 * clampedRatio).toFixed(1)}" height="8" rx="4" fill="${theme.accent}"/>
-  ${pillSVG}
-  <line x1="36" y1="280" x2="644" y2="280" stroke="${theme.border}" stroke-width="1.5" stroke-dasharray="6 6"/>
-  <g class="card-rise" style="animation-delay:140ms">
-    <text x="36" y="308" font-size="12" fill="${theme.muted}">到期日期</text>
-    <text x="36" y="330" font-family="monospace" font-size="16" font-weight="700" fill="${theme.ink}">${esc(expStr)}</text>
-    <text x="190" y="308" font-size="12" fill="${theme.muted}">剩余 / 总时长</text>
-    <text x="190" y="330" font-family="monospace" font-size="16" font-weight="700" fill="${theme.ink}">${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum} 天</text>
-    ${calc.resalePrice !== null ? `<text x="358" y="308" font-size="12" fill="${theme.muted}">转让报价</text><text x="358" y="330" font-family="monospace" font-size="16" font-weight="700" fill="${theme.accent}">${esc(formatMoney(calc.resalePrice, state.targetCurrency))}</text>` : ""}
-    <text x="36" y="366" font-size="12" fill="${theme.muted}">${note ? esc(note) : "Vbalance · VPS 剩余价值计算器 · 剥开即知，鲜算明价"}</text>
-    <text x="644" y="366" text-anchor="end" font-family="monospace" font-size="11.5" fill="${theme.muted}">${todayStr}</text>
-  </g>
-  ${hasStamp ? `<g class="card-stamp"><circle cx="570" cy="294" r="44" fill="none" stroke="${stampColor}" stroke-width="3"/><circle cx="570" cy="294" r="38" fill="none" stroke="${stampColor}" stroke-width="1.2" opacity="0.7"/><text x="570" y="294" text-anchor="middle" font-family="'Kaiti SC','STKaiti',serif" font-size="23" font-weight="700" fill="${stampColor}">${stampLabel}</text><rect x="541" y="302" width="58" height="16" rx="3" fill="${stampColor}"/><text x="570" y="314" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">${esc(deltaStr)}</text></g>` : ""}
+
+  <path d="${TICKET_PATH}" fill="none" stroke="${spec.outerBorder}" stroke-width="2"/>
 </svg>`;
 }
 
@@ -596,8 +1113,8 @@ export function svgToPngBlob(svgString, scale = 2) {
     const url = URL.createObjectURL(blob);
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      canvas.width = 680 * scale;
-      canvas.height = 390 * scale;
+      canvas.width = 720 * scale;
+      canvas.height = 420 * scale;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);

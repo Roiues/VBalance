@@ -146,7 +146,7 @@ test("buildCardUrl, buildCardEmbeds, and buildListingPost share identical URL wi
   assert.equal(embeds.bbcode, `[img]${url}[/img]`);
   assert.equal(
     embeds.html.replace(/&amp;/g, "&").replace(/&quot;/g, '"'),
-    `<img src="${url}" alt="Vbalance 动态估值卡片" width="680" height="390" />`
+    `<img src="${url}" alt="Vbalance 动态估值卡片" width="720" height="420" />`
   );
 
   const calc = calculateBundle(state, DEFAULT_RATES);

@@ -11,19 +11,13 @@ import {
   calculateBundle,
   encodeStateToQuery,
   decodeStateFromQuery,
-  buildSplitShares,
 } from "./calc.js";
 import { RollingNumber, splitMoneyParts } from "./roller.js";
 import {
-  FAQ_ITEMS,
-  GUIDES,
   renderCitrusGaugeSVG,
-  renderSplitCitrusSVG,
   spawnJuiceBurst,
   renderEmptySceneSVG,
   renderHandoverSVG,
-  renderBalanceScaleSVG,
-  renderGuideIcon,
   renderStampSVG,
   renderSparkDots,
 } from "./svg-art.js";
@@ -38,12 +32,9 @@ const TIPS_EMPTY = [
 
 const TIPS_CALC = [
   { t: "点击印章重盖", d: "点一下右侧的「溢价 / 折价」印章，随时重播盖章与火花" },
-  { t: "截图带上到期日", d: "交易时附带后台账单页截图，买家更放心" },
-  { t: "核对原邮与 Push", d: "是否含原邮、能否官方 Push，都会影响合理溢价" },
-  { t: "一键导出卡片", d: "点下方「生成交易卡片」，切换 9 套皮肤直接发论坛" },
+  { t: "9 套团子猫卡片", d: "点下方「生成交易卡片」，切换 9 套团子猫皮肤直发论坛" },
+  { t: "每日自动更新", d: "复制 Markdown / BBCode 直链发帖，每天自动刷新剩余天数" },
 ];
-
-const MEMBER_COLORS = ["#ff6e00", "#ffa214", "#22c55e", "#fb583c", "#38bdf8", "#f59e0b", "#ec4899", "#2dd4bf"];
 
 let nextId = 1;
 const makeItem = (overrides = {}) => ({
@@ -81,26 +72,14 @@ const state = {
   rateSource: "内置基准汇率",
   rateLive: false,
   rateUpdatedAt: "参考值",
-  activeTab: "calculator",
   tipIndex: 0,
   cardTheme: "squad",
   cardNote: "",
   cardLive: true,
   cardSpecs: true,
   postFormat: "markdown",
-  calcCount: 1334,
-  cardCount: 153,
   wasEmpty: true,
   lastVerdict: null,
-  // Split Bill state
-  splitTotal: "240",
-  splitMode: "equal",
-  members: [
-    { id: 1, name: "车头（我）", share: 1 },
-    { id: 2, name: "车友 A", share: 1 },
-    { id: 3, name: "车友 B", share: 1 },
-    { id: 4, name: "车友 C", share: 1 },
-  ],
 };
 
 // Active Calendar Popover State
@@ -108,7 +87,6 @@ let openCalId = null;
 let calYear = new Date().getFullYear();
 let calMonth = new Date().getMonth();
 let heroRoller = null;
-let splitRoller = null;
 let tipTimer = null;
 
 // --- Utility Helpers ---
@@ -886,8 +864,6 @@ function updateReceipt() {
   const isFreshDeal = state.wasEmpty;
   state.wasEmpty = false;
   if (isFreshDeal) {
-    state.calcCount += 1;
-    $("#statCalcCount").textContent = state.calcCount.toLocaleString("en-US");
     trackEvent("calc");
   }
 
@@ -1205,8 +1181,6 @@ function renderCardPreview(opts = {}) {
 function openCardModal() {
   const calc = calculateBundle(state, state.rates);
   if (calc.empty) return showToast("请先填写价格与到期日期", "!");
-  state.cardCount += 1;
-  $("#statCardCount").textContent = state.cardCount.toLocaleString("en-US");
   trackEvent("card", { theme: state.cardTheme });
   $("#cardModal").classList.add("is-open");
   renderCardSwatches();
@@ -1217,8 +1191,8 @@ function renderCardSwatches() {
   const box = $("#themeSwatches");
   box.innerHTML = CARD_THEMES.map(
     (t) =>
-      `<button type="button" class="theme-swatch ${state.cardTheme === t.id ? "is-active" : ""}" data-theme="${t.id}">
-        <span class="swatch-dot" style="background:${t.dot};"></span>
+      `<button type="button" class="theme-swatch ${state.cardTheme === t.id ? "is-active" : ""}" data-theme="${t.id}" title="${t.name} 团子猫主题">
+        <span class="swatch-dot" style="background:${t.bgPreview};--swatch-accent:${t.dot};"></span>
         <span>${t.name}</span>
       </button>`
   ).join("");
@@ -1231,202 +1205,11 @@ function renderCardSwatches() {
   });
 }
 
-// --- Split Bill Calculator ---
-function renderSplitView() {
-  const list = $("#memberList");
-  list.innerHTML = state.members
-    .map(
-      (m, i) => `
-      <div class="member-row">
-        <input class="input-box" data-mname="${m.id}" value="${m.name}" placeholder="车友名称" />
-        <input type="number" min="0" step="0.5" class="input-box mono" data-mshare="${m.id}" value="${m.share}" ${state.splitMode === "equal" ? "disabled style='opacity:0.45'" : ""} title="份额权重"/>
-        <button class="icon-btn" data-mdel="${m.id}" aria-label="移除车友" style="color:var(--loss);">×</button>
-      </div>`
-    )
-    .join("");
-
-  $$("[data-mname]", list).forEach((inp) => {
-    inp.addEventListener("input", () => {
-      const m = state.members.find((x) => x.id === Number(inp.dataset.mname));
-      if (m) m.name = inp.value;
-      updateSplitResults();
-    });
-  });
-  $$("[data-mshare]", list).forEach((inp) => {
-    inp.addEventListener("input", () => {
-      const m = state.members.find((x) => x.id === Number(inp.dataset.mshare));
-      if (m) m.share = inp.value;
-      updateSplitResults();
-    });
-  });
-  $$("[data-mdel]", list).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (state.members.length <= 2) return showToast("至少保留 2 位车友", "!");
-      state.members = state.members.filter((x) => x.id !== Number(btn.dataset.mdel));
-      renderSplitView();
-      updateSplitResults();
-    });
-  });
-
-  updateSplitResults();
-}
-
-function updateSplitResults() {
-  const shares = buildSplitShares(state.splitTotal, state.splitMode, state.members);
-  const meta = CURRENCIES[state.targetCurrency] || CURRENCIES.CNY;
-  const firstAmt = shares[0]?.amount || 0;
-  if (!splitRoller) {
-    splitRoller = new RollingNumber($("#splitPerHead"), { prefix: meta.symbol, suffix: state.splitMode === "equal" ? "/ 人" : "首人" });
-  }
-  splitRoller.set(splitMoneyParts(firstAmt, 2).text, {
-    prefix: meta.symbol,
-    suffix: state.splitMode === "equal" ? "/ 人" : "起",
-  });
-
-  const pieEl = $("#splitCitrusPie");
-  if (pieEl) pieEl.innerHTML = renderSplitCitrusSVG(shares, MEMBER_COLORS);
-  $("#splitBar").innerHTML = shares
-    .map(
-      (s, i) =>
-        `<div class="split-bar-seg" style="flex:${Math.max(0.05, s.ratio)};background:${MEMBER_COLORS[i % MEMBER_COLORS.length]};" title="${s.name}: ${s.ratio.toFixed(1)}%"></div>`
-    )
-    .join("");
-
-  $("#splitResultList").innerHTML = shares
-    .map(
-      (s, i) =>
-        `<div class="split-result-row">
-          <span style="display:flex;align-items:center;gap:8px;">
-            <span style="width:9px;height:9px;border-radius:50%;background:${MEMBER_COLORS[i % MEMBER_COLORS.length]};"></span>
-            ${s.name}
-            <small style="color:var(--muted-foreground);">${s.ratio.toFixed(1)}%</small>
-          </span>
-          <strong class="mono">${meta.symbol}${s.amount.toFixed(2)}</strong>
-        </div>`
-    )
-    .join("");
-}
-
-// --- Static Lower Sections (Guides, Mega Dropdown, FAQ Tickets) ---
-function initStaticSections() {
-  $("#handoverArt").innerHTML = renderHandoverSVG();
+// --- Orchard Showcase Banner ---
+function initShowcaseBanner() {
+  const art = $("#handoverArt");
+  if (art) art.innerHTML = renderHandoverSVG();
   $("#storyBanner")?.addEventListener("click", (e) => spawnJuiceBurst(e.clientX, e.clientY, 12));
-  $("#balanceArt").innerHTML = renderBalanceScaleSVG();
-
-  // Guide Strip
-  const mainFour = [
-    GUIDES.find((g) => g.id === "pricing"),
-    GUIDES.find((g) => g.id === "scam"),
-    GUIDES.find((g) => g.id === "routes"),
-    GUIDES.find((g) => g.id === "split-guide"),
-  ];
-  $("#guideGrid").innerHTML = mainFour
-    .map(
-      (g) => `
-      <button type="button" class="guide-tile surface" data-guideid="${g.id}">
-        ${renderGuideIcon(g.iconKey)}
-        <h3>${g.title}</h3>
-        <p>${g.short}</p>
-      </button>`
-    )
-    .join("");
-  $$("[data-guideid]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn.dataset.guideid === "split-guide") {
-        switchTab("split");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        openGuideDrawer(btn.dataset.guideid);
-      }
-    });
-  });
-
-  // Mega Dropdown Columns
-  const renderMegaItem = (g) => `<button type="button" class="mega-link" data-megaguide="${g.id}">${g.title}</button>`;
-  $("#megaColLeft").innerHTML = GUIDES.filter((g) => g.col === "left").map(renderMegaItem).join("");
-  $("#megaColRight").innerHTML = GUIDES.filter((g) => g.col === "right").map(renderMegaItem).join("");
-
-  const setMegaPreview = (g) => {
-    $("#megaPreview").innerHTML = `
-      ${renderGuideIcon(g.iconKey)}
-      <h4>${g.title}</h4>
-      <div class="mega-preview-meta">${g.time}阅读</div>
-      <p>${g.short}</p>
-    `;
-  };
-  setMegaPreview(GUIDES[0]);
-  $$("[data-megaguide]").forEach((btn) => {
-    btn.addEventListener("mouseenter", () => {
-      const g = GUIDES.find((x) => x.id === btn.dataset.megaguide);
-      if (g) setMegaPreview(g);
-    });
-    btn.addEventListener("click", () => {
-      $("#megaMenu").classList.remove("is-open");
-      if (btn.dataset.megaguide === "split-guide") switchTab("split");
-      else openGuideDrawer(btn.dataset.megaguide);
-    });
-  });
-
-  // 3D Flip FAQ Tickets
-  $("#faqGrid").innerHTML = FAQ_ITEMS.map(
-    (f, i) => `
-    <div class="ticket-scene" data-faq="${i}" role="button" tabindex="0" aria-expanded="false">
-      <div class="ticket-inner">
-        <div class="ticket-face">
-          <div>
-            <div class="faq-no">${f.no}</div>
-            <div class="faq-q">${f.q}</div>
-          </div>
-          <div class="faq-hint"><span>点击查看答案</span><span>↻</span></div>
-        </div>
-        <div class="ticket-face ticket-back">
-          <div class="ticket-sheen"></div>
-          <div class="ticket-back-text">${f.a}</div>
-          <div class="ticket-back-foot">
-            <span class="faq-no">${f.no} · 点击翻回</span>
-            <span class="tk-seal">答</span>
-          </div>
-        </div>
-      </div>
-    </div>`
-  ).join("");
-  $$("[data-faq]").forEach((t) => {
-    const flip = () => {
-      const flipped = t.classList.toggle("is-flipped");
-      t.setAttribute("aria-expanded", String(flipped));
-    };
-    t.addEventListener("click", flip);
-    t.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
-    });
-  });
-}
-
-function openGuideDrawer(id) {
-  const g = GUIDES.find((x) => x.id === id) || GUIDES[0];
-  $("#guideDrawerBody").innerHTML = `
-    <div style="margin-bottom:14px;">${renderGuideIcon(g.iconKey)}</div>
-    <h2>${g.title}</h2>
-    <p style="margin-bottom:16px;">${g.short} · 阅读约 ${g.time}</p>
-    ${g.sections
-      .map(
-        (s) => `
-      <h3>${s.h}</h3>
-      ${s.p ? `<p>${s.p}</p>` : ""}
-      ${s.bullets ? `<ul>${s.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>` : ""}`
-      )
-      .join("")}
-  `;
-  $("#guideDrawer").classList.add("is-open");
-}
-
-function switchTab(tab) {
-  state.activeTab = tab;
-  $("#navCalc").classList.toggle("is-active", tab === "calculator");
-  $("#navSplit").classList.toggle("is-active", tab === "split");
-  $("#viewCalculator").classList.toggle("is-active", tab === "calculator");
-  $("#viewSplit").classList.toggle("is-active", tab === "split");
-  if (tab === "split") { renderSplitView(); trackEvent("split"); }
 }
 
 // --- Bootstrap & Global Event Wiring ---
@@ -1458,14 +1241,12 @@ function init() {
 
   // Header Controls
   $("#themeToggle").addEventListener("click", toggleTheme);
-  $("#navCalc").addEventListener("click", () => switchTab("calculator"));
-  $("#navSplit").addEventListener("click", () => switchTab("split"));
   $("#brandHome").addEventListener("click", (e) => {
     e.preventDefault();
     const img = $("#brandHome img");
     if (img) { img.classList.remove("is-squeezed"); void img.offsetWidth; img.classList.add("is-squeezed"); }
     spawnJuiceBurst(e.clientX || 48, e.clientY || 32, 9);
-    switchTab("calculator");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
   $("#receiptCard")?.addEventListener("mousemove", (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -1473,32 +1254,18 @@ function init() {
     e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height * 100).toFixed(1)}%`);
   });
 
-  // Mega Menu toggle
-  $("#navGuideBtn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    $("#megaMenu").classList.toggle("is-open");
-    $("#fxPopover").classList.remove("is-open");
-  });
-  $("#openFirstGuide").addEventListener("click", () => {
-    $("#megaMenu").classList.remove("is-open");
-    openGuideDrawer("pricing");
-  });
-
   // FX Popover toggle
   $("#fxPillBtn").addEventListener("click", (e) => {
     e.stopPropagation();
     $("#fxPopover").classList.toggle("is-open");
-    $("#megaMenu").classList.remove("is-open");
   });
 
   // Close popovers on outside click
   document.addEventListener("click", () => {
-    $("#megaMenu").classList.remove("is-open");
     $("#fxPopover").classList.remove("is-open");
     closeGlassSelect();
     closeGlassCalendar();
   });
-  $("#megaMenu").addEventListener("click", (e) => e.stopPropagation());
   $("#fxPopover").addEventListener("click", (e) => e.stopPropagation());
 
   // Multi-VPS Controls
@@ -1708,47 +1475,6 @@ function init() {
     }
   });
 
-  // Guide Drawer
-  $("#closeGuideDrawer").addEventListener("click", () => $("#guideDrawer").classList.remove("is-open"));
-  $("#guideDrawer").addEventListener("click", (e) => {
-    if (e.target.id === "guideDrawer") $("#guideDrawer").classList.remove("is-open");
-  });
-
-  // Split Calculator Controls
-  $("#splitTotalInput").addEventListener("input", (e) => { state.splitTotal = e.target.value; updateSplitResults(); });
-  $$("[data-splitmode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.splitMode = btn.dataset.splitmode;
-      $$("[data-splitmode]").forEach((b) => b.classList.toggle("is-active", b === btn));
-      renderSplitView();
-    });
-  });
-  $("#addMemberBtn").addEventListener("click", () => {
-    if (state.members.length >= 20) return showToast("最多支持 20 人拼车", "!");
-    state.members.push({ id: Date.now(), name: `车友 ${state.members.length}`, share: 1 });
-    renderSplitView();
-  });
-  $("#importFromCalcBtn").addEventListener("click", () => {
-    const calc = calculateBundle(state, state.rates);
-    if (calc.empty) return showToast("计算器当前还没有估值结果", "!");
-    state.splitTotal = calc.totalRemainingTarget.toFixed(2);
-    $("#splitTotalInput").value = state.splitTotal;
-    updateSplitResults();
-    showToast(`已带入当前剩余价值 ${formatMoney(calc.totalRemainingTarget, state.targetCurrency)}`);
-  });
-  $("#copySplitBtn").addEventListener("click", async () => {
-    const shares = buildSplitShares(state.splitTotal, state.splitMode, state.members);
-    const meta = CURRENCIES[state.targetCurrency] || CURRENCIES.CNY;
-    const text = `【拼车分摊账单】总额 ${meta.symbol}${Number(state.splitTotal || 0).toFixed(2)}\n` +
-      shares.map((s) => `- ${s.name}：${meta.symbol}${s.amount.toFixed(2)} (${s.ratio.toFixed(1)}%)`).join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast("已复制分摊账单");
-    } catch {
-      showToast("账单已生成");
-    }
-  });
-
   // Offscreen SVG Animation Pause Optimization
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
@@ -1763,9 +1489,9 @@ function init() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       $("#cardModal").classList.remove("is-open");
-      $("#guideDrawer").classList.remove("is-open");
-      $("#megaMenu").classList.remove("is-open");
       $("#fxPopover").classList.remove("is-open");
+      closeGlassSelect();
+      closeGlassCalendar();
     }
   });
 
@@ -1790,11 +1516,10 @@ function init() {
   }, 5200);
 
   // Initial Paint + remove intro attribute cleanly after choreography completes
-  initStaticSections();
+  initShowcaseBanner();
   renderFormList();
   updateReceipt();
   isLayoutReady = true;
-  renderSplitView();
   loadRates(false);
   initAnalyticsProbe();
   setTimeout(() => document.documentElement.removeAttribute("data-intro"), 1100);
