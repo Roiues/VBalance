@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vbalance — VPS 剩余价值计算器</title>
   <meta name="description" content="高颜值动态 VPS 剩余价值与溢折价计算器，支持滚动数字动画、印章盖章特效、多台打包估值、拼车分摊、实时汇率与 9 套主题交易卡片生成。" />
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=6" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=6" />
-<link rel="stylesheet" href="styles/tokens.css?v=6" />
-  <link rel="stylesheet" href="styles/animations.css?v=6" />
-  <link rel="stylesheet" href="styles/components.css?v=6" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=7" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=7" />
+<link rel="stylesheet" href="styles/tokens.css?v=7" />
+  <link rel="stylesheet" href="styles/animations.css?v=7" />
+  <link rel="stylesheet" href="styles/components.css?v=7" />
 </head>
 <body>
   <!-- Sticky Top Header -->
   <header class="site-header" data-enter style="--enter:0">
     <div class="header-inner">
       <a href="#calculator" class="brand" id="brandHome" aria-label="Vbalance 首页">
-        <span class="brand-mark" style="background:none;box-shadow:none;width:36px;height:36px;"><img src="assets/logo.png?v=6" alt="Vbalance" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(240,146,58,0.35));transition:transform 0.25s var(--ease-spring);" /></span>
+        <span class="brand-mark" style="background:none;box-shadow:none;width:36px;height:36px;"><img src="assets/logo.png?v=7" alt="Vbalance" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(240,146,58,0.35));transition:transform 0.25s var(--ease-spring);" /></span>
         <span class="brand-title">
           Vbalance <span class="brand-sub">VPS 剩余价值计算器</span>
         </span>
@@ -151,24 +151,25 @@
             </div>
           </div>
 
-          <!-- Narrative Handover Conveyor Belt Banner -->
-          <div class="story-banner surface" data-enter style="--enter:3" data-observe-anim>
-            <div class="story-side">
-              <h4>剥开即知</h4>
-              <p>如切橘瓣算清剩余价值</p>
-            </div>
-            <div id="handoverArt" style="flex:1;display:flex;justify-content:center;"></div>
-            <div class="story-side" style="text-align:right;">
-              <h4>鲜算明价</h4>
-              <p>生成透明交易卡与论坛贴</p>
-            </div>
-          </div>
         </div>
 
         <!-- Right Column: Sticky Receipt -->
         <aside class="receipt-col" data-enter style="--enter:2">
           <div class="receipt-card surface" id="receiptCard"></div>
         </aside>
+      </div>
+
+      <!-- Full-Width Narrative Orchard Juicer Banner -->
+      <div class="story-banner surface" data-enter style="--enter:3" data-observe-anim id="storyBanner">
+        <div class="story-side">
+          <h4>剥开即知</h4>
+          <p>如切橘瓣般算清剩余价值</p>
+        </div>
+        <div id="handoverArt" class="story-art-slot"></div>
+        <div class="story-side story-side-right">
+          <h4>鲜算明价</h4>
+          <p>生成透明交易卡与论坛帖</p>
+        </div>
       </div>
 
       <!-- Guide Strip -->
@@ -342,6 +343,6 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="js/app.bundle.js?v=6"></script>
+  <script src="js/app.bundle.js?v=7"></script>
 </body>
 </html>

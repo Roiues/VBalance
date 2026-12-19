@@ -294,54 +294,245 @@ function renderEmptySceneSVG() {
   `;
 }
 
-// Original 7s Story Banner: Tangerine Crate -> Juicer -> Value Cup -> Wedge Return
+// Original Full-Width 8s Tangerine Orchard Juicer Factory Diorama
 function renderHandoverSVG() {
+  const rollers = [128, 224, 320, 416, 512, 608]
+    .map(
+      (cx) => `
+      <g class="fac-gear">
+        <circle cx="${cx}" cy="126" r="7.5" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+        <line x1="${cx - 5}" y1="126" x2="${cx + 5}" y2="126" stroke="var(--primary)" stroke-width="1.3"/>
+        <line x1="${cx}" y1="121" x2="${cx}" y2="131" stroke="var(--primary)" stroke-width="1.3"/>
+        <circle cx="${cx}" cy="126" r="2" fill="var(--citrus-pulp)"/>
+      </g>`
+    )
+    .join("");
+
+  const lanterns = [176, 272, 368, 464, 560]
+    .map(
+      (cx, i) => `<circle cx="${cx}" cy="138" r="2.2" fill="var(--citrus-zest)" class="fac-lantern" style="animation-delay:${i * 0.25}s"/>`
+    )
+    .join("");
+
   return `
-    <svg viewBox="0 0 460 112" aria-hidden="true">
-      <!-- Track -->
-      <rect x="34" y="76" width="290" height="14" rx="7" fill="var(--secondary)" stroke="var(--border)" stroke-width="1.5"/>
-      <line x1="48" y1="83" x2="310" y2="83" stroke="var(--primary)" stroke-width="2" class="orchard-belt" opacity="0.55"/>
+    <svg viewBox="0 0 880 162" aria-hidden="true" class="orchard-factory-svg">
+      <defs>
+        <radialGradient id="facGlow" cx="50%" cy="62%" r="45%">
+          <stop offset="0%" stop-color="#ff8a1e" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#ff8a1e" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="facOrange" cx="34%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ffd25a"/>
+          <stop offset="48%" stop-color="#ff8614"/>
+          <stop offset="100%" stop-color="#d44d00"/>
+        </radialGradient>
+        <linearGradient id="facJuice" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffc33b"/>
+          <stop offset="52%" stop-color="#ff8b0a"/>
+          <stop offset="100%" stop-color="#eb5e00"/>
+        </linearGradient>
+        <linearGradient id="facBeam" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#34d399" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#34d399" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="facCupClip">
+          <rect x="668" y="48" width="60" height="76" rx="11"/>
+        </clipPath>
+      </defs>
 
-      <!-- Left: Orchard Crate Label -->
-      <rect x="20" y="42" width="46" height="36" rx="8" fill="var(--accent)" stroke="var(--primary)" stroke-width="1.8"/>
-      <text x="43" y="64" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="800" fill="var(--primary)">VPS</text>
-      <circle cx="29" cy="50" r="2.2" fill="var(--citrus-leaf)" class="es-led"/>
+      <!-- Layer 1: Warm Ambient Halo, Drifting Clouds, Sparkles & Rolling Hills -->
+      <ellipse cx="470" cy="112" rx="340" ry="74" fill="url(#facGlow)"/>
 
-      <!-- Rolling Tangerine -->
-      <g class="orchard-orange-roll">
-        <circle cx="88" cy="58" r="16" fill="#ff7a14"/>
-        <circle cx="83" cy="52" r="9" fill="#ffaa2b" opacity="0.55"/>
-        <path d="M88 42 C91 34 100 32 103 38 C98 43 91 44 88 42 Z" fill="var(--citrus-leaf)"/>
-        <circle cx="88" cy="58" r="16" fill="none" stroke="#c95200" stroke-width="1.2" opacity="0.35"/>
+      <g class="fac-cloud-a" opacity="0.55">
+        <path d="M168 32 a9 9 0 0 1 17 -2 a11 11 0 0 1 20 5 a7 7 0 0 1 -1 14 h-36 a8 8 0 0 1 0 -17 z" fill="var(--secondary)"/>
+      </g>
+      <g class="fac-cloud-b" opacity="0.45">
+        <path d="M582 24 a8 8 0 0 1 15 -2 a10 10 0 0 1 19 4 a6.5 6.5 0 0 1 -1 13 h-33 a7.5 7.5 0 0 1 0 -15 z" fill="var(--secondary)"/>
       </g>
 
-      <!-- Middle: Press Arch -->
-      <path d="M250 28 H302 V46 H250 Z" rx="6" fill="var(--card)" stroke="var(--input)" stroke-width="1.8"/>
-      <rect x="262" y="20" width="28" height="8" rx="4" fill="var(--primary)"/>
-      <text x="276" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="var(--muted-foreground)">榨取估值</text>
+      <path d="M235 28 L237 33 L242 35 L237 37 L235 42 L233 37 L228 35 L233 33 Z" fill="var(--citrus-zest)" class="es-twinkle"/>
+      <circle cx="406" cy="24" r="2.8" fill="var(--citrus-leaf)" class="es-twinkle" style="animation-delay:.8s"/>
+      <path d="M776 34 L778 39 L783 41 L778 43 L776 48 L774 43 L769 41 L774 39 Z" fill="var(--primary)" class="es-twinkle" style="animation-delay:1.4s"/>
+      <circle cx="826" cy="56" r="2.4" fill="var(--citrus-pulp)" class="es-twinkle" style="animation-delay:2.1s"/>
 
-      <!-- Dripping Juice Drops -->
-      <circle cx="276" cy="50" r="4" fill="#ff8c00" class="orchard-juice-drop"/>
-      <circle cx="270" cy="52" r="3" fill="#ffb82e" class="orchard-juice-drop d2"/>
-      <circle cx="282" cy="51" r="3.2" fill="#ff6e00" class="orchard-juice-drop d3"/>
+      <!-- Rolling Orchard Hills -->
+      <path d="M0 144 Q140 106 290 138 T620 134 T880 124 L880 162 L0 162 Z" fill="var(--secondary)" opacity="0.65"/>
+      <path d="M0 148 Q220 126 440 144 T880 138 L880 162 L0 162 Z" fill="var(--accent)" opacity="0.5"/>
 
-      <!-- Right: Glass Value Cup -->
-      <g transform="translate(362, 26)">
-        <rect x="0" y="16" width="54" height="50" rx="10" fill="var(--card)" stroke="var(--input)" stroke-width="2"/>
-        <clipPath id="cupClip"><rect x="3" y="19" width="48" height="44" rx="7"/></clipPath>
-        <g clip-path="url(#cupClip)">
-          <rect x="0" y="16" width="54" height="50" fill="#ff9400" class="orchard-cup-liquid"/>
-          <circle cx="15" cy="48" r="2.2" fill="#fff8eb" opacity="0.55"/>
-          <circle cx="38" cy="40" r="1.8" fill="#fff8eb" opacity="0.5"/>
+      <!-- Miniature Swaying Citrus Tree -->
+      <g transform="translate(808, 138)">
+        <g class="fac-tree">
+          <rect x="-3" y="-32" width="6" height="32" rx="3" fill="#8b5a2b" opacity="0.72"/>
+          <circle cx="0" cy="-42" r="20" fill="var(--citrus-leaf)" opacity="0.28"/>
+          <circle cx="-11" cy="-35" r="14" fill="var(--citrus-leaf)" opacity="0.34"/>
+          <circle cx="11" cy="-36" r="13" fill="var(--citrus-leaf)" opacity="0.3"/>
+          <circle cx="-7" cy="-42" r="3.4" fill="#ff7a14"/>
+          <circle cx="8" cy="-36" r="3.1" fill="#ffa214"/>
+          <circle cx="2" cy="-50" r="2.8" fill="#ff6e00"/>
         </g>
-        <!-- Mint Leaf Straw -->
-        <line x1="36" y1="22" x2="46" y2="2" stroke="var(--citrus-leaf)" stroke-width="3.2" stroke-linecap="round"/>
-        <text x="27" y="46" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="800" fill="#ffffff">¥</text>
       </g>
 
-      <!-- Returning Golden Wedge Arc -->
-      <g class="orchard-wedge-arc" transform="translate(274, 52)">
-        <path d="M -12 0 A 12 12 0 0 0 12 0 Z" fill="#ff9800" stroke="#ff6e00" stroke-width="1.8"/>
+      <!-- Sky Return Arc Guide Trail -->
+      <path d="M688 46 Q410 -12 106 54" fill="none" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="5 7" opacity="0.32"/>
+
+      <!-- Layer 2: Conveyor Bridge & Gears -->
+      <rect x="132" y="132" width="10" height="22" rx="3" fill="var(--border)"/>
+      <rect x="315" y="132" width="10" height="22" rx="3" fill="var(--border)"/>
+      <rect x="507" y="132" width="10" height="22" rx="3" fill="var(--border)"/>
+      <rect x="614" y="132" width="10" height="22" rx="3" fill="var(--border)"/>
+
+      <rect x="110" y="116" width="522" height="20" rx="10" fill="var(--card)" stroke="var(--input)" stroke-width="1.8"/>
+      <line x1="128" y1="126" x2="612" y2="126" stroke="var(--primary)" stroke-width="2.4" class="orchard-belt" opacity="0.45"/>
+      ${rollers}
+      ${lanterns}
+
+      <!-- Layer 3: Station A — VPS Orchard Server Crate (Left) -->
+      <g class="fac-wallet-bounce">
+        <!-- Rack Shadow -->
+        <ellipse cx="72" cy="145" rx="44" ry="6" fill="var(--border)" opacity="0.5"/>
+        <!-- Server Body -->
+        <rect x="30" y="48" width="76" height="90" rx="12" fill="var(--card)" stroke="var(--input)" stroke-width="2"/>
+        <rect x="30" y="48" width="76" height="16" rx="12" fill="var(--accent)"/>
+        <rect x="30" y="57" width="76" height="7" fill="var(--accent)"/>
+        <text x="68" y="60" text-anchor="middle" font-family="var(--font-mono)" font-size="8.2" font-weight="800" fill="var(--primary)">VPS CRATE</text>
+
+        <!-- 3 Drive Bays -->
+        <rect x="39" y="70" width="58" height="16" rx="4" fill="var(--secondary)"/>
+        <circle cx="48" cy="78" r="3" fill="var(--citrus-leaf)" class="es-led"/>
+        <line x1="56" y1="78" x2="88" y2="78" stroke="var(--input)" stroke-width="2.2" stroke-linecap="round"/>
+
+        <rect x="39" y="91" width="58" height="16" rx="4" fill="var(--secondary)"/>
+        <circle cx="48" cy="99" r="3" fill="var(--primary)" class="es-led" style="animation-delay:.5s"/>
+        <line x1="56" y1="99" x2="88" y2="99" stroke="var(--input)" stroke-width="2.2" stroke-linecap="round"/>
+
+        <rect x="39" y="112" width="58" height="16" rx="4" fill="var(--secondary)"/>
+        <circle cx="48" cy="120" r="3" fill="var(--citrus-zest)" class="es-led" style="animation-delay:1s"/>
+        <line x1="56" y1="120" x2="88" y2="120" stroke="var(--input)" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Receiving Orange Wallet Pocket -->
+        <rect x="86" y="98" width="32" height="26" rx="6" fill="var(--primary)" stroke="var(--card)" stroke-width="1.8"/>
+        <circle cx="107" cy="111" r="2.6" fill="#fffaf2"/>
+      </g>
+
+      <!-- Layer 4: Rolling Glossy Tangerine Hero -->
+      <g class="fac-orange-wrap">
+        <g class="fac-orange-spin">
+          <circle cx="148" cy="97" r="19" fill="url(#facOrange)"/>
+          <!-- Peel Dimples & Specular -->
+          <ellipse cx="140" cy="88" rx="6.5" ry="3.2" transform="rotate(-30 140 88)" fill="#fff8eb" opacity="0.55"/>
+          <circle cx="157" cy="103" r="1.4" fill="#9a3412" opacity="0.35"/>
+          <circle cx="153" cy="109" r="1.2" fill="#9a3412" opacity="0.3"/>
+          <circle cx="160" cy="96" r="1.2" fill="#9a3412" opacity="0.3"/>
+          <!-- Twin Leaf Sprout -->
+          <path d="M148 79 C151 70 162 68 166 74 C159 80 152 81 148 79 Z" fill="var(--citrus-leaf)"/>
+          <path d="M148 79 C143 72 136 72 135 76 C140 80 145 80 148 79 Z" fill="#16a34a"/>
+          <!-- Mini Band Tag -->
+          <rect x="135" y="93" width="26" height="9" rx="4.5" fill="rgba(255,250,242,0.88)"/>
+          <text x="148" y="100" text-anchor="middle" font-family="var(--font-mono)" font-size="6.4" font-weight="800" fill="#d95000">VPS</text>
+        </g>
+      </g>
+
+      <!-- Layer 5: Station B — Slice Scanner Arch -->
+      <g>
+        <!-- Back Pillar -->
+        <rect x="292" y="40" width="12" height="78" rx="5" fill="var(--secondary)" stroke="var(--input)" stroke-width="1.6"/>
+        <rect x="352" y="40" width="12" height="78" rx="5" fill="var(--secondary)" stroke="var(--input)" stroke-width="1.6"/>
+        <!-- Top Readout Header -->
+        <rect x="282" y="28" width="92" height="22" rx="11" fill="var(--card)" stroke="var(--citrus-leaf)" stroke-width="1.6"/>
+        <circle cx="295" cy="39" r="3.4" fill="var(--citrus-leaf)" class="fac-scan-led"/>
+        <text x="334" y="42.5" text-anchor="middle" font-family="var(--font-sans)" font-size="8.8" font-weight="700" fill="var(--foreground)">天数 · 汇率</text>
+        <!-- Sweeping Laser Scan Curtain -->
+        <rect x="304" y="50" width="48" height="22" fill="url(#facBeam)" class="fac-scan-beam"/>
+      </g>
+
+      <!-- Layer 6: Station C — Artisan Brass-and-Glass Juicer Press -->
+      <g>
+        <!-- Glass Press Chamber -->
+        <rect x="466" y="46" width="76" height="70" rx="14" fill="var(--card)" fill-opacity="0.45" stroke="var(--primary)" stroke-width="1.8" stroke-opacity="0.55"/>
+        <!-- Brass Support Rods -->
+        <rect x="456" y="26" width="7" height="92" rx="3.5" fill="var(--input)"/>
+        <rect x="545" y="26" width="7" height="92" rx="3.5" fill="var(--input)"/>
+        <!-- Top Cap Beam -->
+        <rect x="448" y="18" width="112" height="14" rx="7" fill="var(--primary)"/>
+        <text x="504" y="28" text-anchor="middle" font-size="8.2" font-weight="800" fill="#fffaf2" letter-spacing="0.8">鲜榨估值机</text>
+
+        <!-- Moving Piston Head -->
+        <g class="fac-piston">
+          <rect x="498" y="30" width="12" height="36" rx="4" fill="#d97706"/>
+          <rect x="476" y="60" width="56" height="14" rx="7" fill="#ff9800" stroke="#fff3dc" stroke-width="1.5"/>
+          <line x1="484" y1="67" x2="524" y2="67" stroke="#fff3dc" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+        </g>
+
+        <!-- Press Juice Burst Splash Crown -->
+        <g class="fac-splash-crown">
+          <circle cx="484" cy="96" r="4" fill="#ff9800"/>
+          <circle cx="524" cy="94" r="3.8" fill="#ffb82e"/>
+          <circle cx="496" cy="84" r="3.2" fill="#ff6e00"/>
+          <circle cx="514" cy="83" r="3.5" fill="#ffd166"/>
+          <circle cx="476" cy="108" r="2.8" fill="#ff7a14"/>
+          <circle cx="534" cy="107" r="3" fill="#ff9600"/>
+        </g>
+
+        <!-- Funnel Spout Leading to Cup -->
+        <path d="M542 104 L608 104 Q628 104 634 86 L638 66 Q641 56 654 56 L666 56" fill="none" stroke="var(--input)" stroke-width="10" stroke-linecap="round"/>
+        <path d="M542 104 L608 104 Q628 104 634 86 L638 66 Q641 56 654 56 L666 56" fill="none" stroke="#ff9600" stroke-width="4.5" stroke-linecap="round" class="fac-pipe-flow"/>
+      </g>
+
+      <!-- Layer 7: Station D — Graduated Glass Valuation Tumbler (Right) -->
+      <g>
+        <!-- Tumbler Shadow -->
+        <ellipse cx="698" cy="136" rx="38" ry="6" fill="var(--border)" opacity="0.5"/>
+        <!-- Fresh Leaf Straw -->
+        <line x1="712" y1="62" x2="728" y2="14" stroke="var(--citrus-leaf)" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M726 18 C734 10 744 12 746 19 C738 24 729 22 726 18 Z" fill="#22c55e"/>
+        <!-- Orange Wedge Perched on Rim -->
+        <g transform="translate(730, 48) rotate(22)">
+          <path d="M -18 0 A 18 18 0 0 1 18 0 Z" fill="#ff6e00"/>
+          <path d="M -13 -1.5 A 13 13 0 0 1 13 -1.5 Z" fill="#ffaa22"/>
+          <line x1="0" y1="0" x2="-6" y2="-11" stroke="#fff7eb" stroke-width="1.6"/>
+          <line x1="0" y1="0" x2="6" y2="-11" stroke="#fff7eb" stroke-width="1.6"/>
+        </g>
+
+        <!-- Glass Tumbler Body -->
+        <rect x="664" y="44" width="68" height="84" rx="14" fill="var(--card)" stroke="var(--input)" stroke-width="2.2"/>
+        <!-- Rising Bubbly Juice Liquid -->
+        <g clip-path="url(#facCupClip)">
+          <g class="fac-cup-rise">
+            <rect x="664" y="44" width="68" height="84" fill="url(#facJuice)"/>
+            <ellipse cx="698" cy="46" rx="34" ry="5" fill="#ffd875" opacity="0.72"/>
+            <circle cx="680" cy="86" r="2.8" fill="#fffaf2" opacity="0.58" class="fac-bubble"/>
+            <circle cx="712" cy="74" r="2.2" fill="#fffaf2" opacity="0.5" class="fac-bubble b2"/>
+            <circle cx="695" cy="100" r="2.6" fill="#fffaf2" opacity="0.45" class="fac-bubble b3"/>
+          </g>
+        </g>
+        <!-- Glass Specular Streak -->
+        <rect x="673" y="54" width="5" height="62" rx="2.5" fill="#ffffff" opacity="0.25"/>
+        <!-- Measurement Ticks -->
+        <line x1="720" y1="68" x2="727" y2="68" stroke="var(--muted-foreground)" stroke-width="1.5" opacity="0.6"/>
+        <line x1="718" y1="86" x2="727" y2="86" stroke="var(--muted-foreground)" stroke-width="1.5" opacity="0.6"/>
+        <line x1="720" y1="104" x2="727" y2="104" stroke="var(--muted-foreground)" stroke-width="1.5" opacity="0.6"/>
+
+        <!-- Center Valuation Badge / Checkmark -->
+        <circle cx="698" cy="88" r="15" class="fac-cup-badge"/>
+        <text x="698" y="93" text-anchor="middle" font-family="var(--font-mono)" font-size="14" font-weight="900" fill="#ffffff" class="fac-cup-yen">¥</text>
+        <path d="M690 88 L695.5 93.5 L706 82" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="fac-cup-check"/>
+      </g>
+
+      <!-- Layer 8: Parabolic Return Coins & Mini Receipt -->
+      <g class="fac-ret-coin c1">
+        <circle cx="0" cy="0" r="8" fill="#ffc43d" stroke="#d97706" stroke-width="1.6"/>
+        <text x="0" y="3.2" text-anchor="middle" font-size="8.5" font-weight="900" fill="#78350f">¥</text>
+      </g>
+      <g class="fac-ret-coin c2">
+        <circle cx="0" cy="0" r="7.5" fill="#ff9e24" stroke="#c2410c" stroke-width="1.6"/>
+        <text x="0" y="3" text-anchor="middle" font-size="8" font-weight="900" fill="#fffaf2">¥</text>
+      </g>
+      <g class="fac-ret-receipt">
+        <rect x="-10" y="-12" width="20" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+        <line x1="-6" y1="-5" x2="6" y2="-5" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="-6" y1="0" x2="3" y2="0" stroke="var(--input)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="-6" y1="5" x2="5" y2="5" stroke="var(--citrus-leaf)" stroke-width="1.6" stroke-linecap="round"/>
       </g>
     </svg>
   `;

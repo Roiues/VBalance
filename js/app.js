@@ -28,6 +28,7 @@ import {
   renderSparkDots,
 } from "./svg-art.js";
 import { CARD_THEMES, generateCardSVG, buildListingPost, svgToPngBlob } from "./card-generator.js";
+import { enhanceGlassSelect, openGlassCalendar, closeGlassSelect, closeGlassCalendar } from "./glass-overlays.js";
 
 const TIPS_EMPTY = [
   { t: "一键体验动画", d: "点击下方「填入示例看看」，感受滚动数字与盖章效果" },
@@ -277,7 +278,9 @@ function renderFxPopover() {
     });
   });
 
-  $("#fxProviderSelect", pop)?.addEventListener("change", (e) => {
+  const fxSel = $("#fxProviderSelect", pop);
+  if (fxSel) enhanceGlassSelect(fxSel, { searchable: false, minWidth: 220 });
+  fxSel?.addEventListener("change", (e) => {
     state.fxProvider = e.target.value;
     loadRates(true);
   });
@@ -535,6 +538,8 @@ function renderFormList() {
     .join("");
 
   bindFormEvents();
+  $$('[data-field="currency"]', list).forEach((sel) => enhanceGlassSelect(sel, { searchable: true, hideName: true, minWidth: 214 }));
+  $$('[data-morecycle]', list).forEach((sel) => enhanceGlassSelect(sel, { searchable: false, skipEmptyOption: true, minWidth: 120, compact: true }));
   updateFxUI();
 }
 
@@ -703,59 +708,26 @@ function bindFormEvents() {
     });
   });
 
-  // Calendar Triggers
+  // Frosted Glass Body-Portaled Calendar Trigger
   $$("[data-opencal]", list).forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const id = btn.dataset.opencal;
-      if (openCalId === id) {
-        openCalId = null;
-      } else {
-        openCalId = id;
-        const item = state.items.find((x) => x.id === id);
-        const dt = parseExpiryDate(item?.expiryDate) || new Date();
-        calYear = dt.getFullYear();
-        calMonth = dt.getMonth();
-      }
-      renderFormList();
+      const item = state.items.find((x) => x.id === id);
+      if (!item) return;
+      openGlassCalendar(
+        btn,
+        item.expiryDate,
+        (dt) => getRelativeDateLabel(dt),
+        (pickedISO) => {
+          item.expiryDate = pickedISO;
+          renderFormList();
+          updateReceipt();
+          syncURL();
+        }
+      );
     });
   });
-
-  if (openCalId) {
-    const pop = $(`[data-calpop="${openCalId}"]`, list);
-    if (pop) {
-      pop.addEventListener("click", (e) => e.stopPropagation());
-      $$("[data-calnav]", pop).forEach((b) => {
-        b.addEventListener("click", () => {
-          calMonth += Number(b.dataset.calnav);
-          if (calMonth < 0) { calMonth = 11; calYear--; }
-          if (calMonth > 11) { calMonth = 0; calYear++; }
-          pop.innerHTML = buildCalendarHTML(state.items.find((x) => x.id === openCalId));
-          renderFormList();
-        });
-      });
-      $$("[data-pickdate]", pop).forEach((b) => {
-        b.addEventListener("click", () => {
-          const item = state.items.find((x) => x.id === openCalId);
-          if (item) item.expiryDate = b.dataset.pickdate;
-          openCalId = null;
-          renderFormList();
-          updateReceipt();
-          syncURL();
-        });
-      });
-      $$("[data-caljump]", pop).forEach((b) => {
-        b.addEventListener("click", () => {
-          const item = state.items.find((x) => x.id === openCalId);
-          if (item) item.expiryDate = formatDateISO(addDays(new Date(), Number(b.dataset.caljump)));
-          openCalId = null;
-          renderFormList();
-          updateReceipt();
-          syncURL();
-        });
-      });
-    }
-  }
 }
 
 // --- Receipt Card Rendering (Empty & Calculated States) ---
@@ -1246,6 +1218,7 @@ function updateSplitResults() {
 // --- Static Lower Sections (Guides, Mega Dropdown, FAQ Tickets) ---
 function initStaticSections() {
   $("#handoverArt").innerHTML = renderHandoverSVG();
+  $("#storyBanner")?.addEventListener("click", (e) => spawnJuiceBurst(e.clientX, e.clientY, 12));
   $("#balanceArt").innerHTML = renderBalanceScaleSVG();
 
   // Guide Strip
@@ -1382,6 +1355,7 @@ function init() {
 
   // Target currency dropdown
   $("#targetCurrencySelect").innerHTML = currencyOptionsHTML(state.targetCurrency);
+  enhanceGlassSelect($("#targetCurrencySelect"), { searchable: true, minWidth: 220 });
   $("#targetCurrencySelect").addEventListener("change", (e) => {
     state.targetCurrency = e.target.value;
     updateFxUI();
@@ -1429,10 +1403,8 @@ function init() {
   document.addEventListener("click", () => {
     $("#megaMenu").classList.remove("is-open");
     $("#fxPopover").classList.remove("is-open");
-    if (openCalId) {
-      openCalId = null;
-      renderFormList();
-    }
+    closeGlassSelect();
+    closeGlassCalendar();
   });
   $("#megaMenu").addEventListener("click", (e) => e.stopPropagation());
   $("#fxPopover").addEventListener("click", (e) => e.stopPropagation());

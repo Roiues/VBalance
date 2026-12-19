@@ -29,7 +29,7 @@ function bundle(files, outRel) {
 }
 
 bundle(
-  ["js/rates.js", "js/calc.js", "js/roller.js", "js/svg-art.js", "js/card-generator.js", "js/app.js"],
+  ["js/rates.js", "js/calc.js", "js/roller.js", "js/svg-art.js", "js/card-generator.js", "js/glass-overlays.js", "js/app.js"],
   "js/app.bundle.js"
 );
 

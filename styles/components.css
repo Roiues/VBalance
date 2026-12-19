@@ -717,67 +717,371 @@
   color: var(--primary-foreground);
 }
 
-/* Calendar Popover */
-.date-anchor { position: relative; }
-
-.cal-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 280px;
-  padding: 14px;
-  z-index: 55;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-6px) scale(0.97);
-  transition: opacity 0.18s var(--ease-out), transform 0.2s var(--ease-out), visibility 0.18s;
+/* Frosted Glass Surface (玻璃感 · 圆滑感 · 动态感) */
+.glass-surface {
+  background: rgba(255, 251, 245, 0.78);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 20px 52px -16px rgba(130, 58, 8, 0.24),
+    0 0 0 1px rgba(210, 122, 34, 0.14);
 }
 
-.cal-popover.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
+:root.dark .glass-surface {
+  background: rgba(34, 26, 20, 0.74);
+  border: 1px solid rgba(255, 212, 168, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 206, 0.14),
+    0 24px 56px -14px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 148, 56, 0.1);
 }
 
-.cal-head {
+/* Custom Frosted Glass Select Trigger & Portal */
+.gselect-wrap {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.gselect-wrap.is-compact .gselect-btn {
+  padding: 0 9px;
+  gap: 5px;
+}
+
+.gselect-btn {
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--input);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
-  font-size: 13.5px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast), transform var(--dur-fast);
+}
+
+.gselect-btn:hover {
+  border-color: rgba(255, 122, 20, 0.55);
+  background: var(--card);
+}
+.gselect-btn:active { transform: scale(0.985); }
+
+.gselect-wrap.is-open .gselect-btn,
+.gselect-btn:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.gselect-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gselect-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.gselect-code { font-family: var(--font-mono); font-weight: 700; font-size: 12.5px; }
+.gselect-name { color: var(--muted-foreground); font-size: 12.2px; }
+
+.gselect-caret {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  transition: transform 0.28s var(--ease-spring), color var(--dur-fast);
+}
+.gselect-wrap.is-open .gselect-caret {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.gselect-portal {
+  position: fixed;
+  z-index: 260;
+  border-radius: 18px;
+  padding: 7px;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.94);
+  transform-origin: top center;
+  transition: opacity 0.18s var(--ease-out), transform 0.26s var(--ease-spring);
+}
+.gselect-portal.is-up {
+  transform-origin: bottom center;
+  transform: translateY(8px) scale(0.94);
+}
+.gselect-portal.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.gselect-portal.is-closing {
+  opacity: 0;
+  transform: translateY(-5px) scale(0.96);
+  pointer-events: none;
+}
+
+.gselect-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(128, 100, 72, 0.08);
+  border: 1px solid rgba(255, 140, 40, 0.14);
+  margin-bottom: 6px;
+  color: var(--muted-foreground);
+}
+.gselect-search {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  font-size: 12.5px;
+  color: var(--foreground);
+}
+.gselect-list {
+  max-height: 252px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.gselect-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 13px;
+  color: var(--foreground);
+  text-align: left;
+  animation: opt-rise 0.22s var(--ease-out) both;
+  transition: background 0.14s ease, transform 0.16s var(--ease-spring), color 0.14s ease;
+}
+@keyframes opt-rise {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gselect-opt:hover {
+  background: rgba(255, 122, 20, 0.14);
+  transform: translateX(3px);
+}
+.gselect-opt:active { transform: scale(0.97); }
+.gselect-opt.is-selected {
+  background: linear-gradient(90deg, rgba(255, 118, 12, 0.22), rgba(255, 152, 0, 0.1));
+  color: var(--primary);
   font-weight: 600;
 }
+.gselect-opt.is-selected .gselect-badge {
+  background: var(--primary);
+  color: #ffffff;
+}
+.gselect-check {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.16s ease, transform 0.24s var(--ease-spring);
+}
+.gselect-opt.is-selected .gselect-check { opacity: 1; transform: scale(1); }
+.gselect-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
 
-.cal-grid {
+/* Body-Portaled Frosted Glass Calendar Popover */
+.date-anchor { position: relative; }
+
+.gcal-portal {
+  position: fixed;
+  z-index: 265;
+  border-radius: 22px;
+  padding: 16px;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.92);
+  transform-origin: top right;
+  transition: opacity 0.2s var(--ease-out), transform 0.3s var(--ease-spring);
+}
+.gcal-portal.is-up {
+  transform-origin: bottom right;
+  transform: translateY(10px) scale(0.92);
+}
+.gcal-portal.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.gcal-portal.is-closing {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.94);
+  pointer-events: none;
+}
+
+.gcal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.gcal-title-pill {
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: var(--primary-soft);
+  font-size: 13.5px;
+  color: var(--foreground);
+}
+.gcal-title-pill strong { color: var(--primary); margin-left: 2px; }
+
+.gcal-nav {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: rgba(128, 100, 72, 0.1);
+  color: var(--foreground);
+  transition: background var(--dur-fast), transform var(--dur-fast), color var(--dur-fast);
+}
+.gcal-nav:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  transform: scale(1.06);
+}
+.gcal-nav:active { transform: scale(0.88); }
+
+.gcal-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
+  gap: 4px;
   text-align: center;
 }
-
-.cal-dow {
-  font-size: 11px;
-  color: var(--muted-foreground);
-  padding: 4px 0;
+.gcal-grid.is-slide-next { animation: cal-slide-next 0.28s var(--ease-out); }
+.gcal-grid.is-slide-prev { animation: cal-slide-prev 0.28s var(--ease-out); }
+@keyframes cal-slide-next {
+  from { opacity: 0.15; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes cal-slide-prev {
+  from { opacity: 0.15; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
-.cal-day {
-  height: 32px;
-  border-radius: 8px;
+.gcal-dow {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  padding: 4px 0 6px;
+}
+
+.gcal-day {
+  height: 35px;
+  border-radius: 12px;
   font-size: 12.5px;
   font-family: var(--font-mono);
   display: grid;
   place-items: center;
-  transition: background var(--dur-fast), transform var(--dur-fast), color var(--dur-fast);
+  color: var(--foreground);
+  transition: background 0.14s ease, transform 0.18s var(--ease-spring), color 0.14s ease, box-shadow 0.18s ease;
+}
+.gcal-day:hover {
+  background: rgba(255, 122, 20, 0.16);
+  color: var(--primary);
+  transform: scale(1.08);
+}
+.gcal-day:active { transform: scale(0.84); }
+.gcal-day.is-out { opacity: 0.28; }
+.gcal-day.is-today {
+  box-shadow: inset 0 0 0 1.6px var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+.gcal-day.is-sel {
+  background: linear-gradient(135deg, var(--citrus-rind) 0%, var(--citrus-pulp) 100%);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 5px 14px -4px var(--primary-glow);
+}
+.gcal-day.is-pop {
+  animation: day-pop 0.26s var(--ease-spring);
+}
+@keyframes day-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
 }
 
-.cal-day:hover { background: var(--secondary); }
-.cal-day:active { transform: scale(0.9); }
-.cal-day.is-out { opacity: 0.3; }
-.cal-day.is-today { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); font-weight: 700; }
-.cal-day.is-sel { background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
+.gcal-jumps {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.gcal-chip {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(128, 100, 72, 0.09);
+  color: var(--muted-foreground);
+  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+}
+.gcal-chip:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.gcal-chip:active { transform: scale(0.92); }
+
+.gcal-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.gcal-rel {
+  color: var(--primary);
+  font-weight: 600;
+}
 
 /* Right Column: Sticky Live Receipt */
 .receipt-col {
@@ -1163,26 +1467,233 @@
 
 /* Narrative Conveyor Banner */
 .story-banner {
-  padding: 16px 20px;
+  margin-top: 22px;
+  padding: 18px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-out);
+}
+
+.story-banner:hover {
+  box-shadow: var(--shadow-float);
+}
+
+.story-art-slot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .story-banner svg {
   width: 100%;
-  max-width: 440px;
+  max-width: 780px;
   height: auto;
+  display: block;
 }
 
 .story-side {
   flex-shrink: 0;
-  max-width: 140px;
+  width: 148px;
 }
 
-.story-side h4 { font-size: 14px; font-weight: 700; }
-.story-side p { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+.story-side-right { text-align: right; }
+.story-side h4 { font-size: 15.5px; font-weight: 800; color: var(--foreground); letter-spacing: -0.01em; }
+.story-side p { font-size: 12.2px; color: var(--muted-foreground); margin-top: 4px; line-height: 1.45; }
+
+/* Custom Animated Tangerine Select Dropdown (replaces ugly native OS menu) */
+.cselect {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.cselect-btn {
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: var(--input-bg);
+  border: 1px solid var(--input);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
+}
+
+.cselect-btn:hover { border-color: var(--muted-foreground); }
+.cselect.is-open .cselect-btn,
+.cselect-btn:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.cselect-val {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cselect-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cselect-code { font-weight: 700; font-family: var(--font-mono); font-size: 12.5px; }
+.cselect-name { color: var(--muted-foreground); font-size: 12.5px; }
+
+.cselect-caret {
+  color: var(--muted-foreground);
+  flex-shrink: 0;
+  transition: transform 0.24s var(--ease-spring), color var(--dur-fast);
+}
+.cselect.is-open .cselect-caret {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+
+.cselect-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  width: max(100%, 190px);
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--popover);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  z-index: 80;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.97);
+  transform-origin: top center;
+  transition: opacity 0.16s var(--ease-out), transform 0.22s var(--ease-spring), visibility 0.16s;
+}
+
+.cselect.is-align-right .cselect-menu {
+  left: auto;
+  right: 0;
+}
+
+.cselect.is-up .cselect-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom center;
+  transform: translateY(6px) scale(0.97);
+}
+
+.cselect.is-open .cselect-menu {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.cselect-search {
+  width: 100%;
+  height: 32px;
+  margin-bottom: 5px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--input-bg);
+  font-size: 12px;
+  outline: none;
+}
+.cselect-search:focus { border-color: var(--primary); }
+
+.cselect-list {
+  max-height: 248px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cselect-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  color: var(--foreground);
+  text-align: left;
+  transition: background 0.12s ease, transform 0.14s var(--ease-out), color 0.12s ease;
+}
+
+.cselect-opt:hover,
+.cselect-opt.is-focused {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  transform: translateX(2px);
+}
+
+.cselect-opt.is-selected {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 600;
+}
+.cselect-opt.is-selected .cselect-badge {
+  background: var(--primary);
+  color: #ffffff;
+}
+.cselect-opt.is-selected .cselect-name { color: var(--accent-foreground); }
+
+.cselect-check {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.16s ease, transform 0.22s var(--ease-spring);
+}
+.cselect-opt.is-selected .cselect-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Native select visual fallback hidden when enhanced */
+select.cselect-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
 
 /* Lower Sections */
 .lower-section {
