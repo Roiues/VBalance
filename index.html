@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark" data-intro>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vbalance — VPS 剩余价值计算器</title>
+  <meta name="description" content="高颜值动态 VPS 剩余价值与溢折价计算器，支持滚动数字动画、印章盖章特效、多台打包估值、拼车分摊、实时汇率与 9 套主题交易卡片生成。" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=6" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=6" />
+<link rel="stylesheet" href="styles/tokens.css?v=6" />
+  <link rel="stylesheet" href="styles/animations.css?v=6" />
+  <link rel="stylesheet" href="styles/components.css?v=6" />
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="site-header" data-enter style="--enter:0">
+    <div class="header-inner">
+      <a href="#calculator" class="brand" id="brandHome" aria-label="Vbalance 首页">
+        <span class="brand-mark" style="background:none;box-shadow:none;width:36px;height:36px;"><img src="assets/logo.png?v=6" alt="Vbalance" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(240,146,58,0.35));transition:transform 0.25s var(--ease-spring);" /></span>
+        <span class="brand-title">
+          Vbalance <span class="brand-sub">VPS 剩余价值计算器</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item is-active" data-tab="calculator" id="navCalc">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="12" x2="10" y2="12"/><line x1="14" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/></svg>
+          计算器
+        </button>
+        <button class="nav-item" data-tab="split" id="navSplit">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M15 19a4.5 4.5 0 0 1 6 0"/></svg>
+          拼车分摊
+        </button>
+        <div class="mega-anchor" id="megaAnchor">
+          <button class="nav-item" id="navGuideBtn" aria-expanded="false" aria-haspopup="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2V5z"/><path d="M22 5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h6a2 2 0 0 0 2-2V5z"/></svg>
+            指南
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="mega-menu float-panel" id="megaMenu" role="menu">
+            <div class="mega-head">
+              <span>交易指南</span>
+              <span style="font-size:12px;color:var(--primary);cursor:pointer;" id="openFirstGuide">点击查阅要点 →</span>
+            </div>
+            <div>
+              <div class="mega-col-title">估值与定价</div>
+              <div id="megaColLeft"></div>
+            </div>
+            <div>
+              <div class="mega-col-title">交易与交接</div>
+              <div id="megaColRight"></div>
+            </div>
+            <div class="mega-preview" id="megaPreview"></div>
+          </div>
+        </div>
+      </nav>
+
+      <div class="header-actions">
+        <div class="fx-anchor">
+          <button class="fx-pill" id="fxPillBtn" aria-expanded="false" title="查看与切换汇率源">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span class="fx-label">汇率</span>
+            <strong id="headerFxText">1 USD = 6.7057 CNY</strong>
+          </button>
+          <div class="fx-popover float-panel" id="fxPopover"></div>
+        </div>
+
+        <button class="icon-btn" id="themeToggle" aria-label="切换浅色/深色主题" title="切换浅色 / 深色">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <h1 class="sr-only">Vbalance VPS 剩余价值与溢折价动态计算器</h1>
+
+    <!-- CALCULATOR VIEW -->
+    <section class="view-panel is-active" id="viewCalculator">
+      <div class="workspace-grid">
+        <!-- Left Column: Parameters -->
+        <div class="config-col">
+          <!-- Section 01: Servers -->
+          <div class="panel-card surface" data-enter style="--enter:1">
+            <div class="section-head">
+              <div class="section-title">
+                <span class="section-num">01</span>
+                <span>服务器</span>
+                <span class="section-badge" id="serverCountBadge">1 台</span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button class="text-btn muted" id="collapseAllBtn" style="display:none;">全部收起</button>
+                <button class="text-btn" id="addServerBtn">+ 添加一台</button>
+              </div>
+            </div>
+            <div class="vps-list" id="vpsList"></div>
+          </div>
+
+          <!-- Section 02: Resale & Settlement -->
+          <div class="panel-card surface" data-enter style="--enter:2">
+            <div class="section-head" style="margin-bottom:14px;">
+              <div class="section-title">
+                <span class="section-num">02</span>
+                <span>转卖与结算</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+                <span class="mono" style="color:var(--muted-foreground);" id="inlineFxReadout">参考 $1 = ¥6.7057</span>
+                <button class="text-btn" id="toggleCustomFxBtn" style="padding:2px 6px;">自定义汇率</button>
+              </div>
+            </div>
+
+            <div id="customFxRow" style="display:none;margin-bottom:14px;">
+              <div class="field">
+                <label class="field-label" for="customFxInput">自定义汇率（1 外币 = ? 结算币）</label>
+                <div class="input-group">
+                  <input type="number" step="0.0001" min="0" id="customFxInput" class="input-box mono" placeholder="例如 6.8000" />
+                  <button class="btn-ghost" id="clearCustomFxBtn" style="height:40px;font-size:12.5px;">恢复自动</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <div class="field-label-row">
+                  <span class="field-label" id="resaleLabel">整单一口价</span>
+                  <button class="text-btn" id="togglePriceInputMode" style="padding:0 4px;font-size:11.5px;">⇄ 按溢价填</button>
+                </div>
+                <div id="saleModeWrap" style="display:none;margin-bottom:6px;">
+                  <div class="seg-group">
+                    <button class="seg-btn is-active" data-salemode="bundle">整单一口价</button>
+                    <button class="seg-btn" data-salemode="each">逐台定价</button>
+                  </div>
+                </div>
+                <div class="input-with-meta" id="resaleInputWrap">
+                  <input type="number" step="any" id="resaleValueInput" class="input-box mono" placeholder="例如 349" />
+                  <div class="input-meta-right" id="premiumUnitWrap" style="display:none;">
+                    <div class="unit-toggle">
+                      <button type="button" class="is-active" data-punit="amt" id="pUnitAmt">¥</button>
+                      <button type="button" data-punit="pct" id="pUnitPct">%</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="field-hint" id="resaleFormulaHint">留空仅计算剩余价值</div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="targetCurrencySelect">结算币种</label>
+                <select id="targetCurrencySelect" class="select-box" style="width:100%;"></select>
+                <div class="field-hint">所有金额与卡片将以此币种展示</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Narrative Handover Conveyor Belt Banner -->
+          <div class="story-banner surface" data-enter style="--enter:3" data-observe-anim>
+            <div class="story-side">
+              <h4>剥开即知</h4>
+              <p>如切橘瓣算清剩余价值</p>
+            </div>
+            <div id="handoverArt" style="flex:1;display:flex;justify-content:center;"></div>
+            <div class="story-side" style="text-align:right;">
+              <h4>鲜算明价</h4>
+              <p>生成透明交易卡与论坛贴</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Sticky Receipt -->
+        <aside class="receipt-col" data-enter style="--enter:2">
+          <div class="receipt-card surface" id="receiptCard"></div>
+        </aside>
+      </div>
+
+      <!-- Guide Strip -->
+      <section class="lower-section" data-enter style="--enter:4">
+        <div class="lower-heading">
+          <h2>交易前读一读</h2>
+          <span>悬停查看动态图标 · 点击展开速查</span>
+        </div>
+        <div class="guide-grid" id="guideGrid"></div>
+
+        <!-- Balance Scale Stats Banner -->
+        <div class="balance-banner surface" data-observe-anim>
+          <div id="balanceArt"></div>
+          <div class="stats-numbers">
+            <div class="stat-item"><strong id="statCalcCount">1,334</strong><span>本次会话与参考估值</span></div>
+            <div class="stat-item"><strong id="statCardCount">153</strong><span>已生成交易卡片</span></div>
+            <div class="stat-item"><strong>0 上传</strong><span>纯前端本地计算隐私保护</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ 3D Flip Tickets -->
+      <section class="lower-section" data-enter style="--enter:5">
+        <div class="lower-heading">
+          <h2>常见问题</h2>
+          <span>点击票券 3D 翻转查看答案</span>
+        </div>
+        <div class="faq-grid" id="faqGrid"></div>
+      </section>
+    </section>
+
+    <!-- SPLIT BILL VIEW -->
+    <section class="view-panel" id="viewSplit">
+      <div class="split-grid">
+        <div class="panel-card surface">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-num">AA</span>
+              <span>分橘子 · 拼车分摊</span>
+            </div>
+            <button class="text-btn" id="importFromCalcBtn">⇄ 带入当前剩余价值</button>
+          </div>
+          <div class="field-row-2" style="margin-bottom:16px;">
+            <div class="field">
+              <label class="field-label" for="splitTotalInput">需分摊总金额</label>
+              <input type="number" step="any" min="0" id="splitTotalInput" class="input-box mono" value="240" />
+            </div>
+            <div class="field">
+              <span class="field-label">分摊方式</span>
+              <div class="seg-group">
+                <button class="seg-btn is-active" data-splitmode="equal">按人头平分</button>
+                <button class="seg-btn" data-splitmode="weight">按份额加权</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head" style="margin-bottom:10px;">
+            <span class="field-label">车友列表（最多 20 人）</span>
+            <button class="text-btn" id="addMemberBtn">+ 添加车友</button>
+          </div>
+          <div id="memberList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <aside class="panel-card surface" style="position:sticky;top:84px;">
+          <div class="receipt-header">
+            <span class="receipt-label">分摊结果明细</span>
+            <span class="status-tag high">自动平账至分</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 8px;">
+            <div>
+              <div class="hero-amount mono" id="splitPerHead"></div>
+              <div class="hero-sub">最大余额法自动消除 0.01 元尾差</div>
+            </div>
+            <div id="splitCitrusPie"></div>
+          </div>
+          <div class="split-bar" id="splitBar"></div>
+          <div id="splitResultList" style="display:flex;flex-direction:column;gap:7px;margin-top:14px;"></div>
+          <div class="action-row">
+            <button class="btn-primary" id="copySplitBtn">复制分摊账单</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>核心公式：<span class="mono">剩余价值 = 价格 ÷ 周期总天数 × 剩余天数</span> · 浏览器本地计算，不上传机器敏感信息。</div>
+      <div style="display:flex;gap:14px;align-items:center;">
+        <span>Vbalance · 参考汇率来自开源公开接口</span>
+        <a href="/admin" style="color:var(--muted-foreground);text-decoration:none;border-bottom:1px dashed var(--border);">管理后台</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Trade Card & Forum Post Studio Modal -->
+  <div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <h2 id="cardModalTitle" style="font-size:17px;font-weight:800;">生成交易卡片</h2>
+          <div class="seg-group" style="padding:3px;">
+            <button class="seg-btn is-active" data-mTab="card" style="padding:5px 12px;font-size:12.5px;">动态卡片</button>
+            <button class="seg-btn" data-mTab="post" style="padding:5px 12px;font-size:12.5px;">交易帖</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="closeCardModal" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <div id="modalCardPane" class="modal-body-grid">
+        <div class="card-stage" id="cardStage">
+          <div class="card-tilt" id="cardTilt"></div>
+          <button class="text-btn muted" id="replayCardBtn" style="margin-top:14px;">↻ 重播入场与盖章动画</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="field">
+            <span class="field-label">主题皮肤（9 套）</span>
+            <div class="theme-swatches" id="themeSwatches"></div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="cardNoteInput">卡片附言 <span class="field-opt">可选</span></label>
+            <input type="text" id="cardNoteInput" class="input-box" maxlength="40" placeholder="如：带原邮出，包 Push 手续费" />
+          </div>
+
+          <div style="display:flex;gap:16px;flex-wrap:wrap;">
+            <label class="mini-switch">
+              <input type="checkbox" id="cardLiveToggle" checked />
+              <span class="switch-track"></span>
+              <span>动态标签</span>
+            </label>
+            <label class="mini-switch">
+              <input type="checkbox" id="cardSpecsToggle" checked />
+              <span class="switch-track"></span>
+              <span>显示配置徽章</span>
+            </label>
+          </div>
+
+          <div class="export-grid" style="margin-top:4px;">
+            <button class="btn-primary" id="downloadPngBtn" style="grid-column:1 / -1;">下载高清 PNG</button>
+            <button class="btn-ghost" id="downloadSvgBtn">下载 SVG</button>
+            <button class="btn-ghost" id="copyPngBtn">复制图片</button>
+            <button class="btn-ghost" id="copyShareUrlBtn" style="grid-column:1 / -1;">复制分享链接</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modalPostPane" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+          <div class="seg-group">
+            <button class="seg-btn is-active" data-postfmt="markdown" style="padding:5px 14px;">Markdown</button>
+            <button class="seg-btn" data-postfmt="bbcode" style="padding:5px 14px;">BBCode</button>
+            <button class="seg-btn" data-postfmt="text" style="padding:5px 14px;">纯文本</button>
+          </div>
+          <button class="btn-primary" id="copyPostBtn" style="flex:0 0 auto;height:36px;padding:0 18px;">一键复制内容</button>
+        </div>
+        <textarea class="post-textarea" id="postTextarea" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Guide Drawer -->
+  <div class="drawer-backdrop" id="guideDrawer" role="dialog" aria-modal="true">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:flex-end;">
+        <button class="icon-btn" id="closeGuideDrawer" aria-label="关闭指南">✕</button>
+      </div>
+      <div id="guideDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="js/app.bundle.js?v=6"></script>
+</body>
+</html>

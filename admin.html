@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark" data-intro>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管理后台 · Vbalance</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=6" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=6" />
+<link rel="stylesheet" href="styles/tokens.css?v=6" />
+  <link rel="stylesheet" href="styles/animations.css?v=6" />
+  <link rel="stylesheet" href="styles/components.css?v=6" />
+  <link rel="stylesheet" href="styles/admin.css?v=6" />
+</head>
+<body>
+  <header class="site-header" data-enter style="--enter:0">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <span class="brand-mark" style="background:none;box-shadow:none;width:36px;height:36px;"><img src="assets/logo.png?v=6" alt="Vbalance" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(240,146,58,0.35));transition:transform 0.25s var(--ease-spring);" /></span>
+        <span class="brand-title">Vbalance <span class="brand-sub">运维管理后台</span></span>
+      </a>
+
+      <div class="header-actions">
+        <a href="/" class="fx-pill" style="text-decoration:none;">
+          <span>← 返回计算器</span>
+        </a>
+        <button class="icon-btn" id="logoutBtn" style="display:none;width:auto;padding:0 12px;font-size:12.5px;" title="退出登录">退出</button>
+        <button class="icon-btn" id="themeToggle" aria-label="切换浅色/深色主题">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <!-- Login View -->
+    <section id="loginView" class="admin-login-wrap" style="display:none;">
+      <div class="login-card surface" id="loginCard" data-enter style="--enter:1">
+        <div class="login-badge">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+        </div>
+        <h1>Vbalance 运维后台</h1>
+        <p>一键拉取 Git 更新、实时日志追踪与一键部署</p>
+        <div id="setupNotice" class="setup-notice" style="display:none;">
+          <strong>尚未配置管理密码</strong><br />
+          请在服务器执行 <code>bash install.sh</code> 或在 <code>.env</code> 中设置 <code>ADMIN_PASSWORD</code> 后重启服务。
+        </div>
+        <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="password" id="passwordInput" class="input-box" placeholder="输入管理密码（ADMIN_PASSWORD）" autocomplete="current-password" required />
+          <div id="loginError" style="color:var(--loss);font-size:12.5px;min-height:18px;"></div>
+          <button type="submit" class="btn-primary" id="loginSubmitBtn">验证并进入后台</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section id="dashView" style="display:none;">
+      <div class="admin-tabs" data-enter style="--enter:0">
+        <button type="button" class="admin-tab is-active" data-admintab="ops" id="tabOps">
+          <span>运维与部署</span>
+        </button>
+        <button type="button" class="admin-tab" data-admintab="analytics" id="tabAnalytics">
+          <span>浏览量分析</span>
+          <span class="tab-pill" id="todayPvPill">今日 0</span>
+        </button>
+      </div>
+
+      <!-- Pane 1: Ops & Deploy -->
+      <div id="paneOps">
+      <div class="admin-stats-grid" data-enter style="--enter:1">
+        <div class="admin-stat-card surface">
+          <div class="stat-top"><span>服务状态</span><span class="led-dot" id="serviceLed"></span></div>
+          <div class="stat-main" id="serviceStateText">运行中</div>
+          <div class="stat-sub mono" id="uptimeText">已运行 0s</div>
+        </div>
+
+        <div class="admin-stat-card surface">
+          <div class="stat-top"><span>当前版本</span><span class="section-num" id="branchBadge">main</span></div>
+          <div class="stat-main mono" id="commitHashText">—</div>
+          <div class="stat-sub" id="commitMsgText">等待加载...</div>
+        </div>
+
+        <div class="admin-stat-card surface">
+          <div class="stat-top"><span>远端更新</span><span class="led-dot" id="updateLed"></span></div>
+          <div class="stat-main" id="updateStateText">检查中...</div>
+          <div class="stat-sub" id="updateSubText">—</div>
+        </div>
+
+        <div class="admin-stat-card surface">
+          <div class="stat-top"><span>最近部署</span><span id="lastDeployTag" class="status-tag mid">暂无</span></div>
+          <div class="stat-main mono" id="lastDeployHash">—</div>
+          <div class="stat-sub" id="lastDeployTime">尚未触发部署</div>
+        </div>
+      </div>
+
+      <div class="admin-main-grid">
+        <!-- Left: Action Buttons + Stepper + Live SSE Terminal -->
+        <div class="action-hero surface" data-enter style="--enter:2">
+          <div class="admin-stamp-slot" id="adminStampSlot"></div>
+          <div class="section-head" style="margin-bottom:14px;">
+            <div class="section-title">
+              <span class="section-num">OPS</span>
+              <span>一键更新与部署控制台</span>
+            </div>
+            <span class="field-hint" id="taskStatusBadge">空闲</span>
+          </div>
+
+          <div class="action-buttons-bar">
+            <button type="button" class="btn-ghost" id="checkUpdateBtn">
+              <span id="checkIcon">↻</span>
+              <span>检查更新</span>
+            </button>
+            <button type="button" class="btn-primary" id="pullBtn" style="flex:1;min-width:155px;">
+              <span>↓ 一键拉取更新</span>
+              <span class="count-pill" id="pendingCountPill" style="display:none;">0</span>
+            </button>
+            <button type="button" class="btn-deploy" id="deployBtn">
+              <span>⚡ 一键部署</span>
+            </button>
+          </div>
+
+          <!-- Pending commits banner when remote has new commits -->
+          <div id="pendingCommitsWrap" class="pending-list" style="display:none;"></div>
+
+          <!-- 4-Step Pipeline -->
+          <div class="pipeline" id="pipeline">
+            <div class="pipe-step" data-step="0"><div class="pipe-dot">1</div><span>准备检查</span></div>
+            <div class="pipe-step" data-step="1"><div class="pipe-dot">2</div><span>拉取/构建</span></div>
+            <div class="pipe-step" data-step="2"><div class="pipe-dot">3</div><span>校验/钩子</span></div>
+            <div class="pipe-step" data-step="3"><div class="pipe-dot">4</div><span>完成生效</span></div>
+          </div>
+
+          <!-- Streaming Terminal -->
+          <div class="terminal-box">
+            <div class="terminal-head">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="term-dots"><span></span><span></span><span></span></div>
+                <span class="mono" id="termTitle">vbalance-ops · idle</span>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="text-btn muted" id="copyLogBtn" style="padding:2px 6px;font-size:11.5px;">复制日志</button>
+                <button type="button" class="text-btn muted" id="clearLogBtn" style="padding:2px 6px;font-size:11.5px;">清空</button>
+              </div>
+            </div>
+            <div class="terminal-body" id="terminalBody">
+              <div class="term-line is-info">准备就绪。点击「一键拉取更新」或「一键部署」以实时查看执行日志。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Runtime Config & History Timeline -->
+        <div style="display:flex;flex-direction:column;gap:18px;" data-enter style="--enter:3">
+          <div class="panel-card surface">
+            <div class="section-head" style="margin-bottom:10px;">
+              <div class="section-title"><span class="section-num">CFG</span><span>运行配置</span></div>
+            </div>
+            <div id="configList"></div>
+          </div>
+
+          <div class="panel-card surface">
+            <div class="section-head" style="margin-bottom:10px;">
+              <div class="section-title"><span class="section-num">LOG</span><span>操作历史</span></div>
+              <span class="field-hint" id="historyCountHint">0 条</span>
+            </div>
+            <div class="history-list" id="historyList">
+              <div style="font-size:12.5px;color:var(--muted-foreground);">暂无记录</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Pane 2: Traffic Analytics -->
+      <div id="paneAnalytics" style="display:none;">
+        <div class="analytics-toolbar">
+          <div class="section-title">
+            <span class="section-num">PV/UV</span>
+            <span>浏览量与使用分析</span>
+            <span class="field-hint">· 本地零第三方追踪，IP 单向哈希去重</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="seg-group" style="padding:3px;">
+              <button type="button" class="seg-btn is-active" data-range="7" style="padding:5px 12px;font-size:12.5px;">7 天</button>
+              <button type="button" class="seg-btn" data-range="30" style="padding:5px 12px;font-size:12.5px;">30 天</button>
+              <button type="button" class="seg-btn" data-range="90" style="padding:5px 12px;font-size:12.5px;">90 天</button>
+            </div>
+            <button type="button" class="btn-ghost" id="refreshAnalyticsBtn" style="height:34px;padding:0 12px;font-size:12.5px;">↻ 刷新</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid">
+          <div class="admin-stat-card surface">
+            <div class="stat-top"><span>今日浏览量 (PV)</span><span class="led-dot"></span></div>
+            <div class="stat-main mono" id="kpiTodayPv">0</div>
+            <div class="stat-sub" id="kpiTodayUvSub">独立访客 UV 0</div>
+          </div>
+          <div class="admin-stat-card surface">
+            <div class="stat-top"><span id="kpiRangeLabel">近 7 天累计 PV</span></div>
+            <div class="stat-main mono" id="kpiTotalPv">0</div>
+            <div class="stat-sub" id="kpiTotalUvSub">累计 UV 0</div>
+          </div>
+          <div class="admin-stat-card surface">
+            <div class="stat-top"><span>估值计算次数</span></div>
+            <div class="stat-main mono" id="kpiCalcTotal">0</div>
+            <div class="stat-sub" id="kpiCalcRateSub">计算互动率 0%</div>
+          </div>
+          <div class="admin-stat-card surface">
+            <div class="stat-top"><span>交易卡片生成</span></div>
+            <div class="stat-main mono" id="kpiCardTotal">0</div>
+            <div class="stat-sub" id="kpiSplitSub">拼车分摊 0 次</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card surface">
+            <div class="section-head" style="margin-bottom:4px;">
+              <div class="section-title"><span>每日浏览趋势</span></div>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background:var(--primary);"></i>PV 浏览</span>
+                <span><i class="legend-dot" style="background:var(--tier-high);"></i>UV 访客</span>
+              </div>
+            </div>
+            <div class="trend-wrap" id="trendChartWrap">
+              <div class="chart-tooltip" id="trendTooltip"></div>
+            </div>
+          </div>
+
+          <div class="chart-card surface">
+            <div class="section-head" style="margin-bottom:4px;">
+              <div class="section-title"><span>今日 24h 分布</span></div>
+              <span class="field-hint" id="hourlyHoverHint">悬停查看时段</span>
+            </div>
+            <div class="hourly-bars" id="hourlyBars"></div>
+          </div>
+        </div>
+
+        <div class="breakdown-pair">
+          <div class="chart-card surface">
+            <div class="section-head" style="margin-bottom:4px;">
+              <div class="section-title"><span>来源域名排行</span></div>
+              <span class="field-hint">Top Referrers</span>
+            </div>
+            <div class="rank-list" id="referrerList"></div>
+          </div>
+
+          <div class="chart-card surface">
+            <div class="section-head" style="margin-bottom:4px;">
+              <div class="section-title"><span>热门交易卡片皮肤</span></div>
+              <span class="field-hint">9 套主题偏好</span>
+            </div>
+            <div class="rank-list" id="themeRankList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="js/admin.bundle.js?v=6"></script>
+</body>
+</html>

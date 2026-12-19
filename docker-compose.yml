@@ -1,0 +1,12 @@
+services:
+  vbalance:
+    build: .
+    container_name: vbalance
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
+    env_file:
+      - .env
+    volumes:
+      # 挂载项目目录，确保后台拉取更新、version.json 与历史记录持久化
+      - .:/app

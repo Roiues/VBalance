@@ -1,0 +1,6 @@
+.env
+.vbalance-data/
+version.json
+node_modules/
+*.log
+.DS_Store
