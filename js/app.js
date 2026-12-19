@@ -748,6 +748,74 @@ function renderTipBox(tips) {
   `;
 }
 
+
+let isLayoutReady = false;
+function transitionWorkspaceLayout(nextEmpty) {
+  const grid = $("#workspaceGrid");
+  const resale = $("#resaleSection");
+  const receiptCol = $(".receipt-col");
+  const banner = $("#storyBanner");
+  if (!grid || !resale) return;
+  const prevEmpty = grid.classList.contains("is-empty");
+  if (!isLayoutReady) {
+    grid.classList.toggle("is-empty", nextEmpty);
+    return;
+  }
+  if (prevEmpty === nextEmpty) return;
+
+  const skipAnim =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    window.innerWidth <= 960 ||
+    typeof resale.animate !== "function";
+
+  if (skipAnim) {
+    grid.classList.toggle("is-empty", nextEmpty);
+    return;
+  }
+
+  // Cancel any in-flight layout transitions
+  resale.getAnimations().forEach((a) => a.cancel());
+  banner?.getAnimations().forEach((a) => a.cancel());
+  receiptCol?.getAnimations().forEach((a) => a.cancel());
+
+  // FIRST
+  const firstResale = resale.getBoundingClientRect();
+  const firstBanner = banner?.getBoundingClientRect();
+
+  // Toggle grid state -> LAST
+  grid.classList.toggle("is-empty", nextEmpty);
+  const lastResale = resale.getBoundingClientRect();
+  const lastBanner = banner?.getBoundingClientRect();
+
+  const dx = firstResale.left - lastResale.left;
+  const dy = firstResale.top - lastResale.top;
+  const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const duration = 560;
+
+  // PLAY: animate true width so typography inside 02 never distorts/squishes!
+  resale.classList.add("is-morphing");
+  const anim = resale.animate(
+    [
+      { width: `${firstResale.width}px`, transform: `translate(${dx}px, ${dy}px)` },
+      { width: `${lastResale.width}px`, transform: "translate(0px, 0px)" },
+    ],
+    { duration, easing }
+  );
+  anim.onfinish = () => resale.classList.remove("is-morphing");
+  anim.oncancel = () => resale.classList.remove("is-morphing");
+
+  // Slide full-width factory banner smoothly if row height shifted
+  if (banner && firstBanner && lastBanner) {
+    const dyBanner = firstBanner.top - lastBanner.top;
+    if (Math.abs(dyBanner) > 1) {
+      banner.animate(
+        [{ transform: `translateY(${dyBanner}px)` }, { transform: "translateY(0px)" }],
+        { duration, easing }
+      );
+    }
+  }
+}
+
 function updateReceipt() {
   const card = $("#receiptCard");
   const calc = calculateBundle(state, state.rates);
@@ -764,6 +832,8 @@ function updateReceipt() {
   } else {
     formulaHint.textContent = "留空仅计算剩余价值";
   }
+
+  transitionWorkspaceLayout(calc.empty);
 
   // Empty State Receipt
   if (calc.empty) {
@@ -821,7 +891,7 @@ function updateReceipt() {
     trackEvent("calc");
   }
 
-  const tierLabel = calc.tier === "high" ? "剩余充足" : calc.tier === "mid" ? "剩余适中" : "即将到期";
+  const tierLabel = calc.isMultiCycle ? `跨 ${calc.avgRatio.toFixed(1)} 周期` : (calc.tier === "high" ? "剩余充足" : calc.tier === "mid" ? "剩余适中" : "即将到期");
   const tierColor = calc.tier === "high" ? "var(--tier-high)" : calc.tier === "mid" ? "var(--tier-mid)" : "var(--tier-low)";
   const circum = 2 * Math.PI * 32;
   const dashOffset = circum * (1 - Math.max(0, Math.min(1, calc.avgRatio)));
@@ -926,7 +996,7 @@ function updateReceipt() {
       bar.style.width = `${Math.max(2, Math.min(100, calc.avgPercent)).toFixed(1)}%`;
     }
   });
-  $("#elapsedMetaEl", card).textContent = `已用 ${Math.round(calc.elapsedDaysSum)} 天`;
+  $("#elapsedMetaEl", card).textContent = calc.extraDaysSum > 0.5 ? `含超期 +${Math.round(calc.extraDaysSum)} 天` : `已用 ${Math.round(calc.elapsedDaysSum)} 天`;
   $("#remainMetaEl", card).textContent = `剩余 ${Math.round(calc.remainingDaysSum)} 天`;
 
   $("#bdOrig", card).textContent = formatMoney(calc.totalOriginalTarget, state.targetCurrency);
@@ -944,7 +1014,7 @@ function updateReceipt() {
           ? `<div class="receipt-vps-row">
               <span>${r.item.name || `VPS #${i + 1}`} <small style="color:var(--muted-foreground);">剩 ${Math.round(r.remainingDays)}/${r.totalDays}天</small></span>
               <strong class="mono">${formatMoney(r.remainingTarget, state.targetCurrency)}</strong>
-              <span class="receipt-vps-bar" style="width:${r.percent.toFixed(1)}%;"></span>
+              <span class="receipt-vps-bar" style="width:${Math.min(100, r.percent).toFixed(1)}%;"></span>
             </div>`
           : `<div class="receipt-vps-row" style="opacity:0.65;">
               <span>${r.item.name || `VPS #${i + 1}`}</span>
@@ -1666,6 +1736,7 @@ function init() {
   initStaticSections();
   renderFormList();
   updateReceipt();
+  isLayoutReady = true;
   renderSplitView();
   loadRates(false);
   initAnalyticsProbe();

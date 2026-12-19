@@ -270,19 +270,38 @@
   animation: yz-enter 0.36s var(--ease-out);
 }
 
-/* Two-Column Calculator Workspace */
+/* Two-Column Calculator Workspace (02 Resale expands full row when empty, shrinks left when calculated) */
 .workspace-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.88fr);
-  gap: 22px;
+  grid-template-rows: auto auto;
+  gap: 18px 22px;
   align-items: start;
 }
 
-/* Left Panel Sections */
-.config-col {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+.server-section {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.resale-section {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  position: relative;
+  transition: box-shadow 0.35s var(--ease-out);
+}
+
+.workspace-grid.is-empty .resale-section {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.resale-section.is-morphing {
+  z-index: 6;
+  overflow: hidden;
+  box-shadow: var(--shadow-float), 0 0 0 1.5px rgba(255, 122, 20, 0.38);
 }
 
 .panel-card {
@@ -1085,8 +1104,16 @@
 
 /* Right Column: Sticky Live Receipt */
 .receipt-col {
+  grid-column: 2;
+  grid-row: 1 / span 2;
   position: sticky;
   top: 84px;
+  min-width: 0;
+}
+
+.workspace-grid.is-empty .receipt-col {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .receipt-card {
@@ -2083,7 +2110,9 @@ select.cselect-native {
   .modal-body-grid {
     grid-template-columns: 1fr;
   }
-  .receipt-col { position: static; }
+  .server-section { grid-column: 1 !important; grid-row: 1 !important; }
+  .resale-section { grid-column: 1 !important; grid-row: 2 !important; }
+  .receipt-col { grid-column: 1 !important; grid-row: 3 !important; position: static; }
   .guide-grid { grid-template-columns: repeat(2, 1fr); }
   .faq-grid { grid-template-columns: repeat(2, 1fr); }
   .mega-menu { width: 340px; grid-template-columns: 1fr 1fr; }

@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vbalance — VPS 剩余价值计算器</title>
   <meta name="description" content="高颜值动态 VPS 剩余价值与溢折价计算器，支持滚动数字动画、印章盖章特效、多台打包估值、拼车分摊、实时汇率与 9 套主题交易卡片生成。" />
-  <link rel="icon" type="image/png" href="assets/favicon.png?v=7" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=7" />
-<link rel="stylesheet" href="styles/tokens.css?v=7" />
-  <link rel="stylesheet" href="styles/animations.css?v=7" />
-  <link rel="stylesheet" href="styles/components.css?v=7" />
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=8" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=8" />
+<link rel="stylesheet" href="styles/tokens.css?v=8" />
+  <link rel="stylesheet" href="styles/animations.css?v=8" />
+  <link rel="stylesheet" href="styles/components.css?v=8" />
 </head>
 <body>
   <!-- Sticky Top Header -->
   <header class="site-header" data-enter style="--enter:0">
     <div class="header-inner">
       <a href="#calculator" class="brand" id="brandHome" aria-label="Vbalance 首页">
-        <span class="brand-mark" style="background:none;box-shadow:none;width:36px;height:36px;"><img src="assets/logo.png?v=7" alt="Vbalance" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(240,146,58,0.35));transition:transform 0.25s var(--ease-spring);" /></span>
+        <span class="brand-mark" style="background:none;box-shadow:none;width:36px;height:36px;"><img src="assets/logo.png?v=8" alt="Vbalance" width="34" height="34" style="display:block;width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(240,146,58,0.35));transition:transform 0.25s var(--ease-spring);" /></span>
         <span class="brand-title">
           Vbalance <span class="brand-sub">VPS 剩余价值计算器</span>
         </span>
@@ -77,80 +77,76 @@
 
     <!-- CALCULATOR VIEW -->
     <section class="view-panel is-active" id="viewCalculator">
-      <div class="workspace-grid">
-        <!-- Left Column: Parameters -->
-        <div class="config-col">
-          <!-- Section 01: Servers -->
-          <div class="panel-card surface" data-enter style="--enter:1">
-            <div class="section-head">
-              <div class="section-title">
-                <span class="section-num">01</span>
-                <span>服务器</span>
-                <span class="section-badge" id="serverCountBadge">1 台</span>
-              </div>
-              <div style="display:flex;gap:6px;align-items:center;">
-                <button class="text-btn muted" id="collapseAllBtn" style="display:none;">全部收起</button>
-                <button class="text-btn" id="addServerBtn">+ 添加一台</button>
-              </div>
+      <div class="workspace-grid is-empty" id="workspaceGrid">
+        <!-- Section 01: Servers -->
+        <div class="panel-card surface server-section" id="serverSection" data-enter style="--enter:1">
+          <div class="section-head">
+            <div class="section-title">
+              <span class="section-num">01</span>
+              <span>服务器</span>
+              <span class="section-badge" id="serverCountBadge">1 台</span>
             </div>
-            <div class="vps-list" id="vpsList"></div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="text-btn muted" id="collapseAllBtn" style="display:none;">全部收起</button>
+              <button class="text-btn" id="addServerBtn">+ 添加一台</button>
+            </div>
+          </div>
+          <div class="vps-list" id="vpsList"></div>
+        </div>
+
+        <!-- Section 02: Resale & Settlement (full row when empty, shrinks into left col when calculated) -->
+        <div class="panel-card surface resale-section" id="resaleSection" data-enter style="--enter:2">
+          <div class="section-head" style="margin-bottom:14px;">
+            <div class="section-title">
+              <span class="section-num">02</span>
+              <span>转卖与结算</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+              <span class="mono" style="color:var(--muted-foreground);" id="inlineFxReadout">参考 $1 = ¥6.7057</span>
+              <button class="text-btn" id="toggleCustomFxBtn" style="padding:2px 6px;">自定义汇率</button>
+            </div>
           </div>
 
-          <!-- Section 02: Resale & Settlement -->
-          <div class="panel-card surface" data-enter style="--enter:2">
-            <div class="section-head" style="margin-bottom:14px;">
-              <div class="section-title">
-                <span class="section-num">02</span>
-                <span>转卖与结算</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
-                <span class="mono" style="color:var(--muted-foreground);" id="inlineFxReadout">参考 $1 = ¥6.7057</span>
-                <button class="text-btn" id="toggleCustomFxBtn" style="padding:2px 6px;">自定义汇率</button>
-              </div>
-            </div>
-
-            <div id="customFxRow" style="display:none;margin-bottom:14px;">
-              <div class="field">
-                <label class="field-label" for="customFxInput">自定义汇率（1 外币 = ? 结算币）</label>
-                <div class="input-group">
-                  <input type="number" step="0.0001" min="0" id="customFxInput" class="input-box mono" placeholder="例如 6.8000" />
-                  <button class="btn-ghost" id="clearCustomFxBtn" style="height:40px;font-size:12.5px;">恢复自动</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="field-row-2">
-              <div class="field">
-                <div class="field-label-row">
-                  <span class="field-label" id="resaleLabel">整单一口价</span>
-                  <button class="text-btn" id="togglePriceInputMode" style="padding:0 4px;font-size:11.5px;">⇄ 按溢价填</button>
-                </div>
-                <div id="saleModeWrap" style="display:none;margin-bottom:6px;">
-                  <div class="seg-group">
-                    <button class="seg-btn is-active" data-salemode="bundle">整单一口价</button>
-                    <button class="seg-btn" data-salemode="each">逐台定价</button>
-                  </div>
-                </div>
-                <div class="input-with-meta" id="resaleInputWrap">
-                  <input type="number" step="any" id="resaleValueInput" class="input-box mono" placeholder="例如 349" />
-                  <div class="input-meta-right" id="premiumUnitWrap" style="display:none;">
-                    <div class="unit-toggle">
-                      <button type="button" class="is-active" data-punit="amt" id="pUnitAmt">¥</button>
-                      <button type="button" data-punit="pct" id="pUnitPct">%</button>
-                    </div>
-                  </div>
-                </div>
-                <div class="field-hint" id="resaleFormulaHint">留空仅计算剩余价值</div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="targetCurrencySelect">结算币种</label>
-                <select id="targetCurrencySelect" class="select-box" style="width:100%;"></select>
-                <div class="field-hint">所有金额与卡片将以此币种展示</div>
+          <div id="customFxRow" style="display:none;margin-bottom:14px;">
+            <div class="field">
+              <label class="field-label" for="customFxInput">自定义汇率（1 外币 = ? 结算币）</label>
+              <div class="input-group">
+                <input type="number" step="0.0001" min="0" id="customFxInput" class="input-box mono" placeholder="例如 6.8000" />
+                <button class="btn-ghost" id="clearCustomFxBtn" style="height:40px;font-size:12.5px;">恢复自动</button>
               </div>
             </div>
           </div>
 
+          <div class="field-row-2">
+            <div class="field">
+              <div class="field-label-row">
+                <span class="field-label" id="resaleLabel">整单一口价</span>
+                <button class="text-btn" id="togglePriceInputMode" style="padding:0 4px;font-size:11.5px;">⇄ 按溢价填</button>
+              </div>
+              <div id="saleModeWrap" style="display:none;margin-bottom:6px;">
+                <div class="seg-group">
+                  <button class="seg-btn is-active" data-salemode="bundle">整单一口价</button>
+                  <button class="seg-btn" data-salemode="each">逐台定价</button>
+                </div>
+              </div>
+              <div class="input-with-meta" id="resaleInputWrap">
+                <input type="number" step="any" id="resaleValueInput" class="input-box mono" placeholder="例如 349" />
+                <div class="input-meta-right" id="premiumUnitWrap" style="display:none;">
+                  <div class="unit-toggle">
+                    <button type="button" class="is-active" data-punit="amt" id="pUnitAmt">¥</button>
+                    <button type="button" data-punit="pct" id="pUnitPct">%</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field-hint" id="resaleFormulaHint">留空仅计算剩余价值</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="targetCurrencySelect">结算币种</label>
+              <select id="targetCurrencySelect" class="select-box" style="width:100%;"></select>
+              <div class="field-hint">所有金额与卡片将以此币种展示</div>
+            </div>
+          </div>
         </div>
 
         <!-- Right Column: Sticky Receipt -->
@@ -343,6 +339,6 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <script src="js/app.bundle.js?v=7"></script>
+  <script src="js/app.bundle.js?v=8"></script>
 </body>
 </html>

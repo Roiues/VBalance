@@ -87,7 +87,8 @@ export function generateCardSVG(calc, state, options = {}) {
   const expStr = formatDateISO(calc.primaryExpiry);
 
   const circum = 2 * Math.PI * 30;
-  const dashOffset = circum * (1 - Math.max(0, Math.min(1, calc.avgRatio)));
+  const clampedRatio = Math.max(0, Math.min(1, calc.avgRatio));
+  const dashOffset = circum * (1 - clampedRatio);
 
   const traits = [];
   if (showSpecs) {
@@ -165,12 +166,12 @@ export function generateCardSVG(calc, state, options = {}) {
     <circle r="30" fill="none" stroke="${theme.border}" stroke-width="7"/>
     <circle r="30" fill="none" stroke="${theme.accent}" stroke-width="7" stroke-linecap="round" class="card-ring"/>
   </g>
-  <text x="596" y="137" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="${theme.ink}">${Math.round(calc.avgPercent)}%</text>
-  <text x="596" y="152" text-anchor="middle" font-size="10" fill="${theme.muted}">剩余</text>
+  <text x="596" y="137" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="${theme.ink}">${calc.avgRatio > 1.005 ? `${calc.avgRatio.toFixed(1)}×` : `${Math.round(calc.avgPercent)}%`}</text>
+  <text x="596" y="152" text-anchor="middle" font-size="10" fill="${theme.muted}">${calc.avgRatio > 1.005 ? "多期" : "剩余"}</text>
 
   <!-- Progress Bar -->
   <rect x="36" y="210" width="608" height="8" rx="4" fill="${theme.panel}" stroke="${theme.border}" stroke-width="0.5"/>
-  <rect x="36" y="210" width="${Math.max(12, 608 * calc.avgRatio).toFixed(1)}" height="8" rx="4" fill="${theme.accent}"/>
+  <rect x="36" y="210" width="${Math.max(12, 608 * clampedRatio).toFixed(1)}" height="8" rx="4" fill="${theme.accent}"/>
 
   <!-- Traits / Specs Pills -->
   ${pillSVG}

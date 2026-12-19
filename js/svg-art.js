@@ -189,7 +189,7 @@ export function renderCitrusGaugeSVG(ratio = 0.58, tier = "high") {
     const fillAmount = Math.max(0, Math.min(1, litExact - i));
     const isLit = fillAmount > 0.05;
     const op = isLit ? (0.45 + 0.55 * fillAmount).toFixed(2) : "0.14";
-    segments += `<path d="${wedgePath(48, 50, 14, 34, start, end)}" fill="${isLit ? litColor : "var(--border)"}" opacity="${op}" class="citrus-seg ${isLit ? "is-lit" : ""}" style="--seg-i:${i};" stroke="${isLit ? "#fff4e0" : "none"}" stroke-width="${isLit ? "0.6" : "0"}"/>`;
+    segments += `<path d="${wedgePath(48, 50, 16.5, 34, start, end)}" fill="${isLit ? litColor : "var(--border)"}" opacity="${op}" class="citrus-seg ${isLit ? "is-lit" : ""}" style="--seg-i:${i};" stroke="${isLit ? "#fff4e0" : "none"}" stroke-width="${isLit ? "0.6" : "0"}"/>`;
   }
 
   return `
@@ -201,14 +201,14 @@ export function renderCitrusGaugeSVG(ratio = 0.58, tier = "high") {
       <!-- 8 Plump Citrus Segments -->
       <g transform="translate(0,2)">${segments}</g>
       <!-- Center Pith Core -->
-      <circle cx="48" cy="52" r="14.5" fill="var(--card)"/>
+      <circle cx="48" cy="52" r="16.8" fill="var(--card)"/>
       <!-- Cute Fresh Leaf Sprout -->
       <g class="citrus-leaf-sway">
         <path d="M48 12 C49 2 62 -1 67 6 C61 13 51 14 48 12 Z" fill="#22c55e"/>
         <path d="M48 12 L60 6" stroke="#ecfdf5" stroke-width="1.2" opacity="0.75" stroke-linecap="round"/>
       </g>
-      <text x="48" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="800" fill="var(--foreground)">${Math.round(clamped * 100)}%</text>
-      <text x="48" y="63" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--muted-foreground)">余瓣</text>
+      <text x="48" y="52.5" text-anchor="middle" font-family="var(--font-mono)" font-size="${ratio > 1.005 ? "9.8" : "11"}" font-weight="800" fill="var(--foreground)">${ratio > 1.005 ? `${ratio.toFixed(1)}×` : `${Math.round(clamped * 100)}%`}</text>
+      <text x="48" y="62.5" text-anchor="middle" font-size="7.2" font-weight="600" fill="var(--muted-foreground)">${ratio > 1.005 ? "多期" : "余瓣"}</text>
     </svg>
   `;
 }

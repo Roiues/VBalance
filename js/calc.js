@@ -104,8 +104,8 @@ export function calculateItem(item, targetCurrency, rates, fxMode = "ref", custo
     if (!Number.isFinite(d) || d < 0) {
       return { valid: false, missing: "剩余天数", item };
     }
-    remainingDays = Math.min(d, cycle.days * 2);
-    totalDays = Math.max(cycle.days, Math.ceil(remainingDays));
+    remainingDays = d;
+    totalDays = cycle.days;
     expiryDate = addDays(now, Math.round(remainingDays));
   } else {
     expiryDate = parseExpiryDate(item.expiryDate, item.expiryTime, item.useTime);
@@ -126,9 +126,10 @@ export function calculateItem(item, targetCurrency, rates, fxMode = "ref", custo
     }
   }
 
-  const clampedRemaining = Math.min(remainingDays, totalDays);
-  const ratio = totalDays > 0 ? clampedRemaining / totalDays : 0;
-  const elapsedDays = Math.max(0, totalDays - clampedRemaining);
+  // Calculate ALL remaining time without capping at a single billing cycle
+  const ratio = totalDays > 0 ? remainingDays / totalDays : 0;
+  const elapsedDays = Math.max(0, totalDays - remainingDays);
+  const extraDays = Math.max(0, remainingDays - totalDays);
 
   const fx = getRate(item.currency, targetCurrency, rates, fxMode, item.currency !== targetCurrency ? customRate : null);
   const originalTarget = price * fx;
@@ -146,7 +147,9 @@ export function calculateItem(item, targetCurrency, rates, fxMode = "ref", custo
     percent: ratio * 100,
     totalDays,
     elapsedDays,
-    remainingDays: clampedRemaining,
+    extraDays,
+    isMultiCycle: ratio > 1.005,
+    remainingDays,
     rawRemainingDays: remainingDays,
     expiryDate,
     expiryISO: formatDateISO(expiryDate),
@@ -232,6 +235,8 @@ export function calculateBundle(state, rates) {
     totalDaysSum,
     remainingDaysSum,
     elapsedDaysSum: Math.max(0, totalDaysSum - remainingDaysSum),
+    extraDaysSum: Math.max(0, remainingDaysSum - totalDaysSum),
+    isMultiCycle: avgRatio > 1.005,
     primaryExpiry,
     resalePrice,
     premium,

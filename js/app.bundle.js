@@ -208,8 +208,8 @@ function calculateItem(item, targetCurrency, rates, fxMode = "ref", customRate =
     if (!Number.isFinite(d) || d < 0) {
       return { valid: false, missing: "剩余天数", item };
     }
-    remainingDays = Math.min(d, cycle.days * 2);
-    totalDays = Math.max(cycle.days, Math.ceil(remainingDays));
+    remainingDays = d;
+    totalDays = cycle.days;
     expiryDate = addDays(now, Math.round(remainingDays));
   } else {
     expiryDate = parseExpiryDate(item.expiryDate, item.expiryTime, item.useTime);
@@ -230,9 +230,10 @@ function calculateItem(item, targetCurrency, rates, fxMode = "ref", customRate =
     }
   }
 
-  const clampedRemaining = Math.min(remainingDays, totalDays);
-  const ratio = totalDays > 0 ? clampedRemaining / totalDays : 0;
-  const elapsedDays = Math.max(0, totalDays - clampedRemaining);
+  // Calculate ALL remaining time without capping at a single billing cycle
+  const ratio = totalDays > 0 ? remainingDays / totalDays : 0;
+  const elapsedDays = Math.max(0, totalDays - remainingDays);
+  const extraDays = Math.max(0, remainingDays - totalDays);
 
   const fx = getRate(item.currency, targetCurrency, rates, fxMode, item.currency !== targetCurrency ? customRate : null);
   const originalTarget = price * fx;
@@ -250,7 +251,9 @@ function calculateItem(item, targetCurrency, rates, fxMode = "ref", customRate =
     percent: ratio * 100,
     totalDays,
     elapsedDays,
-    remainingDays: clampedRemaining,
+    extraDays,
+    isMultiCycle: ratio > 1.005,
+    remainingDays,
     rawRemainingDays: remainingDays,
     expiryDate,
     expiryISO: formatDateISO(expiryDate),
@@ -335,6 +338,8 @@ function calculateBundle(state, rates) {
     totalDaysSum,
     remainingDaysSum,
     elapsedDaysSum: Math.max(0, totalDaysSum - remainingDaysSum),
+    extraDaysSum: Math.max(0, remainingDaysSum - totalDaysSum),
+    isMultiCycle: avgRatio > 1.005,
     primaryExpiry,
     resalePrice,
     premium,
@@ -769,7 +774,7 @@ function renderCitrusGaugeSVG(ratio = 0.58, tier = "high") {
     const fillAmount = Math.max(0, Math.min(1, litExact - i));
     const isLit = fillAmount > 0.05;
     const op = isLit ? (0.45 + 0.55 * fillAmount).toFixed(2) : "0.14";
-    segments += `<path d="${wedgePath(48, 50, 14, 34, start, end)}" fill="${isLit ? litColor : "var(--border)"}" opacity="${op}" class="citrus-seg ${isLit ? "is-lit" : ""}" style="--seg-i:${i};" stroke="${isLit ? "#fff4e0" : "none"}" stroke-width="${isLit ? "0.6" : "0"}"/>`;
+    segments += `<path d="${wedgePath(48, 50, 16.5, 34, start, end)}" fill="${isLit ? litColor : "var(--border)"}" opacity="${op}" class="citrus-seg ${isLit ? "is-lit" : ""}" style="--seg-i:${i};" stroke="${isLit ? "#fff4e0" : "none"}" stroke-width="${isLit ? "0.6" : "0"}"/>`;
   }
 
   return `
@@ -781,14 +786,14 @@ function renderCitrusGaugeSVG(ratio = 0.58, tier = "high") {
       <!-- 8 Plump Citrus Segments -->
       <g transform="translate(0,2)">${segments}</g>
       <!-- Center Pith Core -->
-      <circle cx="48" cy="52" r="14.5" fill="var(--card)"/>
+      <circle cx="48" cy="52" r="16.8" fill="var(--card)"/>
       <!-- Cute Fresh Leaf Sprout -->
       <g class="citrus-leaf-sway">
         <path d="M48 12 C49 2 62 -1 67 6 C61 13 51 14 48 12 Z" fill="#22c55e"/>
         <path d="M48 12 L60 6" stroke="#ecfdf5" stroke-width="1.2" opacity="0.75" stroke-linecap="round"/>
       </g>
-      <text x="48" y="53" text-anchor="middle" font-family="var(--font-mono)" font-size="11.5" font-weight="800" fill="var(--foreground)">${Math.round(clamped * 100)}%</text>
-      <text x="48" y="63" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--muted-foreground)">余瓣</text>
+      <text x="48" y="52.5" text-anchor="middle" font-family="var(--font-mono)" font-size="${ratio > 1.005 ? "9.8" : "11"}" font-weight="800" fill="var(--foreground)">${ratio > 1.005 ? `${ratio.toFixed(1)}×` : `${Math.round(clamped * 100)}%`}</text>
+      <text x="48" y="62.5" text-anchor="middle" font-size="7.2" font-weight="600" fill="var(--muted-foreground)">${ratio > 1.005 ? "多期" : "余瓣"}</text>
     </svg>
   `;
 }
@@ -1324,7 +1329,8 @@ function generateCardSVG(calc, state, options = {}) {
   const expStr = formatDateISO(calc.primaryExpiry);
 
   const circum = 2 * Math.PI * 30;
-  const dashOffset = circum * (1 - Math.max(0, Math.min(1, calc.avgRatio)));
+  const clampedRatio = Math.max(0, Math.min(1, calc.avgRatio));
+  const dashOffset = circum * (1 - clampedRatio);
 
   const traits = [];
   if (showSpecs) {
@@ -1402,12 +1408,12 @@ function generateCardSVG(calc, state, options = {}) {
     <circle r="30" fill="none" stroke="${theme.border}" stroke-width="7"/>
     <circle r="30" fill="none" stroke="${theme.accent}" stroke-width="7" stroke-linecap="round" class="card-ring"/>
   </g>
-  <text x="596" y="137" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="${theme.ink}">${Math.round(calc.avgPercent)}%</text>
-  <text x="596" y="152" text-anchor="middle" font-size="10" fill="${theme.muted}">剩余</text>
+  <text x="596" y="137" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="${theme.ink}">${calc.avgRatio > 1.005 ? `${calc.avgRatio.toFixed(1)}×` : `${Math.round(calc.avgPercent)}%`}</text>
+  <text x="596" y="152" text-anchor="middle" font-size="10" fill="${theme.muted}">${calc.avgRatio > 1.005 ? "多期" : "剩余"}</text>
 
   <!-- Progress Bar -->
   <rect x="36" y="210" width="608" height="8" rx="4" fill="${theme.panel}" stroke="${theme.border}" stroke-width="0.5"/>
-  <rect x="36" y="210" width="${Math.max(12, 608 * calc.avgRatio).toFixed(1)}" height="8" rx="4" fill="${theme.accent}"/>
+  <rect x="36" y="210" width="${Math.max(12, 608 * clampedRatio).toFixed(1)}" height="8" rx="4" fill="${theme.accent}"/>
 
   <!-- Traits / Specs Pills -->
   ${pillSVG}
@@ -2588,6 +2594,74 @@ function renderTipBox(tips) {
   `;
 }
 
+
+let isLayoutReady = false;
+function transitionWorkspaceLayout(nextEmpty) {
+  const grid = $("#workspaceGrid");
+  const resale = $("#resaleSection");
+  const receiptCol = $(".receipt-col");
+  const banner = $("#storyBanner");
+  if (!grid || !resale) return;
+  const prevEmpty = grid.classList.contains("is-empty");
+  if (!isLayoutReady) {
+    grid.classList.toggle("is-empty", nextEmpty);
+    return;
+  }
+  if (prevEmpty === nextEmpty) return;
+
+  const skipAnim =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+    window.innerWidth <= 960 ||
+    typeof resale.animate !== "function";
+
+  if (skipAnim) {
+    grid.classList.toggle("is-empty", nextEmpty);
+    return;
+  }
+
+  // Cancel any in-flight layout transitions
+  resale.getAnimations().forEach((a) => a.cancel());
+  banner?.getAnimations().forEach((a) => a.cancel());
+  receiptCol?.getAnimations().forEach((a) => a.cancel());
+
+  // FIRST
+  const firstResale = resale.getBoundingClientRect();
+  const firstBanner = banner?.getBoundingClientRect();
+
+  // Toggle grid state -> LAST
+  grid.classList.toggle("is-empty", nextEmpty);
+  const lastResale = resale.getBoundingClientRect();
+  const lastBanner = banner?.getBoundingClientRect();
+
+  const dx = firstResale.left - lastResale.left;
+  const dy = firstResale.top - lastResale.top;
+  const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const duration = 560;
+
+  // PLAY: animate true width so typography inside 02 never distorts/squishes!
+  resale.classList.add("is-morphing");
+  const anim = resale.animate(
+    [
+      { width: `${firstResale.width}px`, transform: `translate(${dx}px, ${dy}px)` },
+      { width: `${lastResale.width}px`, transform: "translate(0px, 0px)" },
+    ],
+    { duration, easing }
+  );
+  anim.onfinish = () => resale.classList.remove("is-morphing");
+  anim.oncancel = () => resale.classList.remove("is-morphing");
+
+  // Slide full-width factory banner smoothly if row height shifted
+  if (banner && firstBanner && lastBanner) {
+    const dyBanner = firstBanner.top - lastBanner.top;
+    if (Math.abs(dyBanner) > 1) {
+      banner.animate(
+        [{ transform: `translateY(${dyBanner}px)` }, { transform: "translateY(0px)" }],
+        { duration, easing }
+      );
+    }
+  }
+}
+
 function updateReceipt() {
   const card = $("#receiptCard");
   const calc = calculateBundle(state, state.rates);
@@ -2604,6 +2678,8 @@ function updateReceipt() {
   } else {
     formulaHint.textContent = "留空仅计算剩余价值";
   }
+
+  transitionWorkspaceLayout(calc.empty);
 
   // Empty State Receipt
   if (calc.empty) {
@@ -2661,7 +2737,7 @@ function updateReceipt() {
     trackEvent("calc");
   }
 
-  const tierLabel = calc.tier === "high" ? "剩余充足" : calc.tier === "mid" ? "剩余适中" : "即将到期";
+  const tierLabel = calc.isMultiCycle ? `跨 ${calc.avgRatio.toFixed(1)} 周期` : (calc.tier === "high" ? "剩余充足" : calc.tier === "mid" ? "剩余适中" : "即将到期");
   const tierColor = calc.tier === "high" ? "var(--tier-high)" : calc.tier === "mid" ? "var(--tier-mid)" : "var(--tier-low)";
   const circum = 2 * Math.PI * 32;
   const dashOffset = circum * (1 - Math.max(0, Math.min(1, calc.avgRatio)));
@@ -2766,7 +2842,7 @@ function updateReceipt() {
       bar.style.width = `${Math.max(2, Math.min(100, calc.avgPercent)).toFixed(1)}%`;
     }
   });
-  $("#elapsedMetaEl", card).textContent = `已用 ${Math.round(calc.elapsedDaysSum)} 天`;
+  $("#elapsedMetaEl", card).textContent = calc.extraDaysSum > 0.5 ? `含超期 +${Math.round(calc.extraDaysSum)} 天` : `已用 ${Math.round(calc.elapsedDaysSum)} 天`;
   $("#remainMetaEl", card).textContent = `剩余 ${Math.round(calc.remainingDaysSum)} 天`;
 
   $("#bdOrig", card).textContent = formatMoney(calc.totalOriginalTarget, state.targetCurrency);
@@ -2784,7 +2860,7 @@ function updateReceipt() {
           ? `<div class="receipt-vps-row">
               <span>${r.item.name || `VPS #${i + 1}`} <small style="color:var(--muted-foreground);">剩 ${Math.round(r.remainingDays)}/${r.totalDays}天</small></span>
               <strong class="mono">${formatMoney(r.remainingTarget, state.targetCurrency)}</strong>
-              <span class="receipt-vps-bar" style="width:${r.percent.toFixed(1)}%;"></span>
+              <span class="receipt-vps-bar" style="width:${Math.min(100, r.percent).toFixed(1)}%;"></span>
             </div>`
           : `<div class="receipt-vps-row" style="opacity:0.65;">
               <span>${r.item.name || `VPS #${i + 1}`}</span>
@@ -3506,6 +3582,7 @@ function init() {
   initStaticSections();
   renderFormList();
   updateReceipt();
+  isLayoutReady = true;
   renderSplitView();
   loadRates(false);
   initAnalyticsProbe();
