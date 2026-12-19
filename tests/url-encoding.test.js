@@ -16,10 +16,12 @@ import {
 } from "../js/calc.js";
 import { DEFAULT_RATES } from "../js/rates.js";
 import {
+  CARD_THEMES,
   buildCardQuery,
   buildCardUrl,
   buildCardEmbeds,
   buildListingPost,
+  generateCardSVG,
 } from "../js/card-generator.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -290,5 +292,60 @@ test("live /card.svg endpoint parses %20, %2B, %7C, Chinese, special chars, and 
   } finally {
     child.kill("SIGTERM");
     await new Promise((resolve) => child.once("exit", resolve));
+  }
+});
+
+test("all 9 themes include rich CSS @keyframes in live mode, have no transform attribute conflicts, and omit animations on staticExport", () => {
+  const state = makeSampleState({
+    items: [
+      {
+        ...makeSampleState().items[0],
+        name: "搬瓦工 CN2 GIA",
+        traits: ["CN2 GIA", "三网优化"],
+      },
+    ],
+  });
+  const calc = calculateBundle(state, DEFAULT_RATES, new Date("2026-12-19T12:00:00Z"));
+  const requiredKeyframes = [
+    "@keyframes vb-cat-breathe",
+    "@keyframes vb-tail-wag",
+    "@keyframes vb-blink",
+    "@keyframes vb-seg-in",
+    "@keyframes vb-stamp-slam",
+    "@keyframes vb-live-ring",
+    "@keyframes vb-rise",
+    "@keyframes vb-price-pop",
+    "@keyframes vb-sheen",
+    "@keyframes vb-dash-march",
+  ];
+
+  for (const theme of CARD_THEMES) {
+    const liveSvg = generateCardSVG(calc, state, {
+      themeId: theme.id,
+      liveMode: true,
+      staticExport: false,
+      refDateISO: "2026-12-19",
+    });
+    assert.ok(liveSvg.includes("<style>"), `${theme.id} live SVG must contain <style>`);
+    for (const kf of requiredKeyframes) {
+      assert.ok(liveSvg.includes(kf), `${theme.id} live SVG missing ${kf}`);
+    }
+    // No element with a vb-* animation class may also carry an SVG transform="..." attribute
+    const conflictRe = /<[^>]*\bclass="vb-[^"]*"[^>]*\btransform="/g;
+    const conflictRe2 = /<[^>]*\btransform="[^"]*"[^>]*\bclass="vb-/g;
+    assert.equal(conflictRe.test(liveSvg), false, `${theme.id} has class+transform conflict`);
+    assert.equal(conflictRe2.test(liveSvg), false, `${theme.id} has transform+class conflict`);
+
+    const staticSvg = generateCardSVG(calc, state, {
+      themeId: theme.id,
+      liveMode: true,
+      staticExport: true,
+      refDateISO: "2026-12-19",
+    });
+    assert.equal(staticSvg.includes("<style>"), false, `${theme.id} static SVG must omit <style>`);
+    assert.equal(staticSvg.includes("@keyframes"), false, `${theme.id} static SVG must omit @keyframes`);
+    assert.equal(staticSvg.includes("animation-delay"), false, `${theme.id} static SVG must omit animation-delay`);
+    assert.equal(staticSvg.includes("vb-sheen"), false, `${theme.id} static SVG must omit sheen`);
+    assert.equal(staticSvg.includes("vb-live-ring"), false, `${theme.id} static SVG must omit live ring`);
   }
 });

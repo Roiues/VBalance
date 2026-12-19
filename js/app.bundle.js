@@ -1378,25 +1378,43 @@ function renderMochiCat({
   let eyesSVG = "";
   if (eyeStyle === "happy") {
     eyesSVG = `
-      <path d="M -36,-2 Q -28,-12 -20,-2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="M 20,-2 Q 28,-12 36,-2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>`;
+      <g transform="translate(0, -4)">
+        <g class="vb-happy-eye">
+          <path d="M -36,2 Q -28,-8 -20,2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M 20,2 Q 28,-8 36,2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+      </g>`;
   } else if (eyeStyle === "wink") {
     eyesSVG = `
-      <ellipse cx="-28" cy="-4" rx="5.8" ry="7" fill="${eyeFill}"/>
-      <circle cx="-30" cy="-6.5" r="2.2" fill="#FFFFFF"/>
-      <path d="M 20,-2 Q 28,-11 36,-2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>`;
+      <g transform="translate(0, -4)">
+        <g class="vb-blink">
+          <ellipse cx="-28" cy="0" rx="5.8" ry="7" fill="${eyeFill}"/>
+          <circle cx="-30" cy="-2.5" r="2.2" fill="#FFFFFF"/>
+        </g>
+        <g class="vb-happy-eye">
+          <path d="M 20,2 Q 28,-7 36,2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+      </g>`;
   } else {
     eyesSVG = `
-      <ellipse cx="-28" cy="-4" rx="5.8" ry="7" fill="${eyeFill}"/>
-      <circle cx="-30" cy="-6.5" r="2.2" fill="#FFFFFF"/>
-      <ellipse cx="28" cy="-4" rx="5.8" ry="7" fill="${eyeFill}"/>
-      <circle cx="26" cy="-6.5" r="2.2" fill="#FFFFFF"/>`;
+      <g transform="translate(0, -4)">
+        <g class="vb-blink">
+          <ellipse cx="-28" cy="0" rx="5.8" ry="7" fill="${eyeFill}"/>
+          <circle cx="-30" cy="-2.5" r="2.2" fill="#FFFFFF"/>
+          <ellipse cx="28" cy="0" rx="5.8" ry="7" fill="${eyeFill}"/>
+          <circle cx="26" cy="-2.5" r="2.2" fill="#FFFFFF"/>
+        </g>
+      </g>`;
   }
 
   return `
     <g transform="translate(562, 148)">
-      <g class="vb-cat-bob">
-        <path d="M 56,52 C 92,48 104,16 90,-4 C 82,-14 70,-8 74,4 C 78,16 74,34 56,38 Z" fill="${tailFill}" stroke="${inkStroke}" stroke-width="2.8" stroke-linejoin="round"/>
+      <g class="vb-cat-breathe">
+        <g transform="translate(56, 45)">
+          <g class="vb-tail-wag">
+            <path d="M 0,7 C 36,3 48,-29 34,-49 C 26,-59 14,-53 18,-41 C 22,-29 18,-11 0,-7 Z" fill="${tailFill}" stroke="${inkStroke}" stroke-width="2.8" stroke-linejoin="round"/>
+          </g>
+        </g>
         <g clip-path="url(#${clipId})">
           <path d="${CAT_SILHOUETTE}" fill="${bodyFill}"/>
           <path d="M -48,-40 C -50,-56 -44,-63 -36,-60 C -30,-58 -24,-50 -22,-46 Z" fill="${innerEarFill}"/>
@@ -1410,8 +1428,8 @@ function renderMochiCat({
         <ellipse cx="43" cy="6" rx="9" ry="4.8" fill="${blushFill}" fill-opacity="0.52"/>
         <path d="M -9,4 Q -4.5,11 0,5.5 Q 4.5,11 9,4" fill="none" stroke="${mouthCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
         <g stroke="${inkStroke}" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
-          <line x1="-58" y1="-2" x2="-69" y2="-4"/><line x1="-59" y1="6" x2="-70" y2="7"/>
-          <line x1="58" y1="-2" x2="69" y2="-4"/><line x1="59" y1="6" x2="70" y2="7"/>
+          <g transform="translate(-58, 2)"><g class="vb-whisker-l"><line x1="0" y1="-4" x2="-11" y2="-6"/><line x1="-1" y1="4" x2="-12" y2="5"/></g></g>
+          <g transform="translate(58, 2)"><g class="vb-whisker-r"><line x1="0" y1="-4" x2="11" y2="-6"/><line x1="1" y1="4" x2="12" y2="5"/></g></g>
         </g>
         ${props}
       </g>
@@ -1442,64 +1460,68 @@ const THEME_SPECS = {
     backdrop: `
       <g>
         <path d="M 426,0 L 720,0 L 720,282 L 426,282 Q 402,260 422,235 Q 396,210 416,184 Q 394,158 416,132 Q 396,106 418,80 Q 400,54 424,28 Q 408,10 426,0 Z" fill="url(#m1_gingham)"/>
-        <path class="vb-twinkle" d="M 454,38 C 454,30 464,28 468,35 C 472,28 482,30 482,38 C 482,47 468,55 468,55 C 468,55 454,47 454,38 Z" fill="#F26B5B" stroke="#5A2D0C" stroke-width="2" transform="rotate(-12 468 42)"/>
-        <path class="vb-twinkle" d="M 442,90 L 446,78 L 450,90 L 462,94 L 450,98 L 446,110 L 442,98 L 430,94 Z" fill="#FFD452" stroke="#5A2D0C" stroke-width="1.5"/>
-        <g transform="translate(674, 48) rotate(16)" fill="#FF9E5E" opacity="0.82">
+        <g transform="translate(468, 42) rotate(-12)"><g class="vb-heart"><path d="M -14,-4 C -14,-12 -4,-14 0,-7 C 4,-14 14,-12 14,-4 C 14,5 0,13 0,13 C 0,13 -14,5 -14,-4 Z" fill="#F26B5B" stroke="#5A2D0C" stroke-width="2"/></g></g>
+        <g transform="translate(446, 94)"><g class="vb-spark"><path d="M -4,-4 L 0,-16 L 4,-4 L 16,0 L 4,4 L 0,16 L -4,4 L -16,0 Z" fill="#FFD452" stroke="#5A2D0C" stroke-width="1.5"/></g></g>
+        <g transform="translate(674, 48) rotate(16)"><g class="vb-wiggle" fill="#FF9E5E" opacity="0.82">
           <ellipse cx="0" cy="4" rx="6.5" ry="5"/>
           <circle cx="-6.5" cy="-3" r="2.4"/><circle cx="-2" cy="-5.8" r="2.4"/><circle cx="2.8" cy="-5.5" r="2.4"/><circle cx="7" cy="-2" r="2.3"/>
-        </g>
+        </g></g>
       </g>`,
     mascot: `
-      <g class="vb-cat-bob">
-        <g transform="translate(550,144)">
-          <path d="M -2,-60 C -12,-88 -40,-88 -44,-70 C -30,-58 -14,-56 -2,-60 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M 2,-60 C 16,-90 44,-86 48,-68 C 32,-56 16,-56 2,-60 Z" fill="#7AD15B" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
-          <line x1="0" y1="-54" x2="0" y2="-68" stroke="#5A2D0C" stroke-width="3" stroke-linecap="round"/>
+      <g>
+        <g transform="translate(550,144)"><g class="vb-hug">
+          <g transform="translate(0,-58)"><g class="vb-leaf-sway">
+            <path d="M -2,-2 C -12,-30 -40,-30 -44,-12 C -30,0 -14,2 -2,-2 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M 2,-2 C 16,-32 44,-28 48,-10 C 32,2 16,2 2,-2 Z" fill="#7AD15B" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="0" y1="4" x2="0" y2="-10" stroke="#5A2D0C" stroke-width="3" stroke-linecap="round"/>
+          </g></g>
           <ellipse cx="0" cy="6" rx="70" ry="64" fill="url(#m1_orange_body)" stroke="#5A2D0C" stroke-width="3.2"/>
           <ellipse cx="-30" cy="-24" rx="14" ry="8" fill="#FFD78A" fill-opacity="0.65" transform="rotate(-28 -30 -24)"/>
-          <ellipse cx="-24" cy="4" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="-26" cy="1.5" r="2" fill="#FFFFFF"/>
-          <ellipse cx="24" cy="4" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="22" cy="1.5" r="2" fill="#FFFFFF"/>
+          <g transform="translate(0,4)"><g class="vb-blink">
+            <ellipse cx="-24" cy="0" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="-26" cy="-2.5" r="2" fill="#FFFFFF"/>
+            <ellipse cx="24" cy="0" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="22" cy="-2.5" r="2" fill="#FFFFFF"/>
+          </g></g>
           <ellipse cx="-40" cy="16" rx="9" ry="5" fill="#FF6B6B" fill-opacity="0.6"/>
           <ellipse cx="40" cy="16" rx="9" ry="5" fill="#FF6B6B" fill-opacity="0.6"/>
           <path d="M -11,14 Q 0,34 11,14 Z" fill="#8C2626" stroke="#5A2D0C" stroke-width="2.2" stroke-linejoin="round"/>
           <path d="M -6,21 Q 0,27 6,21 Z" fill="#FF7B7B"/>
-        </g>
-        <g transform="translate(460,176)">
+        </g></g>
+        <g transform="translate(460,176)"><g class="vb-hop">
           <path d="M -4,-32 C -8,-46 6,-48 8,-34 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.2"/>
           <circle cx="0" cy="0" r="32" fill="#FFA833" stroke="#5A2D0C" stroke-width="2.8"/>
           <circle cx="-10" cy="-2" r="3.4" fill="#5A2D0C"/>
           <path d="M 6,-4 Q 11,-9 16,-4" fill="none" stroke="#5A2D0C" stroke-width="2.4" stroke-linecap="round"/>
           <path d="M -4,7 Q 2,13 8,7" fill="none" stroke="#5A2D0C" stroke-width="2.2" stroke-linecap="round"/>
           <ellipse cx="-19" cy="6" rx="5" ry="3" fill="#FF7066" fill-opacity="0.55"/>
-        </g>
-        <g transform="translate(656,112) rotate(-20)">
+        </g></g>
+        <g transform="translate(656,112) rotate(-20)"><g class="vb-fly">
           <path d="M -34,0 A 34,34 0 0,0 34,0 Z" fill="#FF8C24" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M -27,0 A 27,27 0 0,0 27,0 Z" fill="#FFD369"/>
           <path d="M -11,10 Q -7,6 -3,10" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
           <path d="M 3,10 Q 7,6 11,10" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
           <path d="M -3,16 Q 0,19 3,16" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
-        </g>
-        <g transform="translate(646, 184)">
+        </g></g>
+        <g transform="translate(646, 184)"><g class="vb-peek">
           <path d="M -28,32 C -34,14 -32,-8 -22,-18 C -24,-32 -19,-38 -12,-35 C -8,-33 -4,-28 0,-28 C 4,-28 8,-33 12,-35 C 19,-38 24,-32 22,-18 C 32,-8 34,14 28,32 Z" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
-          <circle cx="-10" cy="-2" r="3" fill="#5A2D0C"/><circle cx="10" cy="-2" r="3" fill="#5A2D0C"/>
+          <g transform="translate(0,-2)"><g class="vb-blink-2"><circle cx="-10" cy="0" r="3" fill="#5A2D0C"/><circle cx="10" cy="0" r="3" fill="#5A2D0C"/></g></g>
           <ellipse cx="-17" cy="4" rx="4.5" ry="2.5" fill="#FF9EB5" fill-opacity="0.6"/>
           <ellipse cx="17" cy="4" rx="4.5" ry="2.5" fill="#FF9EB5" fill-opacity="0.6"/>
           <path d="M -5,2 Q -2.5,6 0,3 Q 2.5,6 5,2" fill="none" stroke="#5A2D0C" stroke-width="1.9" stroke-linecap="round"/>
-        </g>
+        </g></g>
       </g>`,
     paws: `
       <g>
-        <ellipse cx="496" cy="212" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/>
-        <ellipse cx="604" cy="212" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/>
-        <ellipse cx="646" cy="212" rx="9.5" ry="6.5" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.2"/>
+        <g transform="translate(496,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/></g></g>
+        <g transform="translate(604,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/></g></g>
+        <g transform="translate(646,212)"><g class="vb-paw-m"><ellipse cx="0" cy="0" rx="9.5" ry="6.5" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.2"/></g></g>
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#5A2D0C", meterStrokeW: "3",
     segFill: "#FF841F", segEmpty: "#F4E4CE", meterText: "#4A2711",
     brandIcon: `
-      <g transform="translate(32,26)">
-        <path d="M 0,14 A 15,15 0 0,0 28,14 Z" fill="#FF9626" stroke="#5A2D0C" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M 4,14 A 11,11 0 0,0 24,14 Z" fill="#FFD166"/>
-      </g>`,
+      <g transform="translate(46,40)"><g class="vb-wiggle">
+        <path d="M -14,0 A 15,15 0 0,0 14,0 Z" fill="#FF9626" stroke="#5A2D0C" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M -10,0 A 11,11 0 0,0 10,0 Z" fill="#FFD166"/>
+      </g></g>`,
     brandFill: "#5A2D0C",
     badgeBg: "#E9F5D8", badgeStroke: "#84B859", badgeDot: "#52A832", badgeText: "#3C6E25",
     snapBg: "#FFF0C2", snapStroke: "#E8B95B", snapDot: "#FF9626", snapText: "#7A4815",
@@ -1535,9 +1557,9 @@ const THEME_SPECS = {
       </radialGradient>`,
     backdrop: `
       <g>
-        <circle cx="562" cy="130" r="140" fill="url(#m2_sun_glow)"/>
-        <circle cx="448" cy="58" r="10" fill="#FFB35C" fill-opacity="0.35"/>
-        <path class="vb-twinkle" d="M 656,52 L 660,40 L 664,52 L 676,56 L 664,60 L 660,72 L 656,60 L 644,56 Z" fill="#FFFFFF" fill-opacity="0.9"/>
+        <g transform="translate(562,130)"><g class="vb-aura-pulse"><circle cx="0" cy="0" r="140" fill="url(#m2_sun_glow)"/></g></g>
+        <g transform="translate(448,58)"><g class="vb-float-slow"><circle cx="0" cy="0" r="10" fill="#FFB35C" fill-opacity="0.35"/></g></g>
+        <g transform="translate(660,56)"><g class="vb-spark"><path d="M -4,-4 L 0,-16 L 4,-4 L 16,0 L 4,4 L 0,16 L -4,4 L -16,0 Z" fill="#FFFFFF" fill-opacity="0.9"/></g></g>
       </g>`,
     mascot: renderMochiCat({
       clipId: "m2_cat_clip",
@@ -1551,22 +1573,24 @@ const THEME_SPECS = {
         <rect x="-2.5" y="-58" width="5" height="20" rx="2.5" fill="#E67A22"/>
         <rect x="9" y="-58" width="5" height="17" rx="2.5" fill="#E67A22"/>`,
       props: `
-        <g transform="translate(0, -68)">
+        <g transform="translate(0, -68)"><g class="vb-prop-wobble">
           <ellipse cx="0" cy="0" rx="16" ry="13.5" fill="#FF8C24" stroke="#662C0D" stroke-width="2.4"/>
           <path d="M 0,-13 C 4,-22 14,-20 12,-12 Z" fill="#63B848" stroke="#662C0D" stroke-width="1.8"/>
-        </g>`,
+        </g></g>`,
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFBA6B" stroke="#662C0D" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFBA6B" stroke="#662C0D" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFBA6B" stroke="#662C0D" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFBA6B" stroke="#662C0D" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#E58B4B", meterStrokeW: "2.4",
     segFill: "url(#m2_price_grad)", segEmpty: "#FDE8D4", meterText: "#C94A08",
     brandIcon: `
       <g transform="translate(34,26)">
         <circle cx="13" cy="13" r="10" fill="url(#m2_price_grad)"/>
-        <circle cx="13" cy="13" r="14" fill="none" stroke="#FF8C38" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <g transform="translate(13,13)"><g class="vb-spin-slow">
+          <circle cx="0" cy="0" r="14" fill="none" stroke="#FF8C38" stroke-width="1.5" stroke-dasharray="3 3"/>
+        </g></g>
         <circle cx="13" cy="13" r="4" fill="#FFF7EB"/>
       </g>`,
     brandFill: "#C94A08",
@@ -1604,12 +1628,16 @@ const THEME_SPECS = {
       </radialGradient>`,
     backdrop: `
       <g>
-        <circle cx="562" cy="132" r="126" fill="url(#m3_moon_aura)"/>
-        <g class="vb-twinkle" fill="#FFE2B0">
-          <circle cx="446" cy="54" r="2.2"/><circle cx="478" cy="36" r="1.8"/><circle cx="662" cy="48" r="2.4"/>
-          <circle cx="684" cy="96" r="1.8"/><circle cx="438" cy="144" r="1.7"/>
+        <g transform="translate(562,132)"><g class="vb-aura-pulse"><circle cx="0" cy="0" r="126" fill="url(#m3_moon_aura)"/></g></g>
+        <g class="vb-twinkle-1" fill="#FFE2B0">
+          <circle cx="446" cy="54" r="2.2"/><circle cx="662" cy="48" r="2.4"/><circle cx="438" cy="144" r="1.7"/>
         </g>
-        <path d="M 464,46 A 18,18 0 1,0 464,80 A 13.5,13.5 0 1,1 464,46 Z" fill="#FFD28E" opacity="0.9"/>
+        <g class="vb-twinkle-2" fill="#FFE2B0">
+          <circle cx="478" cy="36" r="1.8"/><circle cx="684" cy="96" r="1.8"/>
+        </g>
+        <g transform="translate(464,63)"><g class="vb-float-slow">
+          <path d="M 0,-17 A 18,18 0 1,0 0,17 A 13.5,13.5 0 1,1 0,-17 Z" fill="#FFD28E" opacity="0.9"/>
+        </g></g>
       </g>`,
     mascot: renderMochiCat({
       clipId: "m3_cat_clip",
@@ -1622,20 +1650,20 @@ const THEME_SPECS = {
       blushFill: "#F2994A",
       mouthStroke: "#FFD466",
       furMarkings: `<path d="M 3,-38 A 7.5,7.5 0 1,0 3,-24 A 5.8,5.8 0 1,1 3,-38 Z" fill="#FFD466"/>`,
-      props: `<path class="vb-twinkle" d="M 52,-56 L 55,-64 L 58,-56 L 66,-53 L 58,-50 L 55,-42 L 52,-50 L 44,-53 Z" fill="#FFE09E"/>`,
+      props: `<g transform="translate(55,-53)"><g class="vb-spark"><path d="M -3,-3 L 0,-11 L 3,-3 L 11,0 L 3,3 L 0,11 L -3,3 L -11,0 Z" fill="#FFE09E"/></g></g>`,
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#2A2F4A" stroke="#0A0C14" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#2A2F4A" stroke="#0A0C14" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#2A2F4A" stroke="#0A0C14" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#2A2F4A" stroke="#0A0C14" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#181B28", meterStroke: "#6B563E", meterStrokeW: "2.2",
     segFill: "url(#m3_gold_grad)", segEmpty: "#2A2F45", meterText: "#FFD28E",
     brandIcon: `
-      <g transform="translate(34,26)">
-        <circle cx="13" cy="13" r="12" fill="#23273A" stroke="#F2994A" stroke-width="1.5"/>
-        <path d="M 16,6 A 7.5,7.5 0 1,0 16,20 A 5.8,5.8 0 1,1 16,6 Z" fill="#FFD28E"/>
-      </g>`,
+      <g transform="translate(47,39)"><g class="vb-wiggle">
+        <circle cx="0" cy="0" r="12" fill="#23273A" stroke="#F2994A" stroke-width="1.5"/>
+        <path d="M 3,-7 A 7.5,7.5 0 1,0 3,7 A 5.8,5.8 0 1,1 3,-7 Z" fill="#FFD28E"/>
+      </g></g>`,
     brandFill: "#F7C57E",
     badgeBg: "#232638", badgeStroke: "#574836", badgeDot: "#F2994A", badgeText: "#F5C484",
     snapBg: "#262B40", snapStroke: "#626A8C", snapDot: "#B8C0E0", snapText: "#D2D7EE",
@@ -1675,9 +1703,9 @@ const THEME_SPECS = {
     backdrop: `
       <g clip-path="url(#m4_arch)">
         <rect x="404" y="0" width="316" height="282" fill="url(#m4_sky)"/>
-        <circle cx="562" cy="136" r="64" fill="#FFE49E" fill-opacity="0.9"/>
-        <path d="M 432,58 Q 456,44 484,56 Q 502,50 516,62 Z" fill="#FFC4A8" fill-opacity="0.55"/>
-        <path d="M 624,52 Q 648,40 672,50 Q 688,46 702,58 Z" fill="#F7A8B0" fill-opacity="0.5"/>
+        <g transform="translate(562,136)"><g class="vb-aura-pulse"><circle cx="0" cy="0" r="64" fill="#FFE49E" fill-opacity="0.9"/></g></g>
+        <g class="vb-cloud-l"><path d="M 432,58 Q 456,44 484,56 Q 502,50 516,62 Z" fill="#FFC4A8" fill-opacity="0.55"/></g>
+        <g class="vb-cloud-r"><path d="M 624,52 Q 648,40 672,50 Q 688,46 702,58 Z" fill="#F7A8B0" fill-opacity="0.5"/></g>
         <rect x="404" y="180" width="316" height="102" fill="#5A3768" fill-opacity="0.82"/>
       </g>`,
     mascot: renderMochiCat({
@@ -1693,17 +1721,17 @@ const THEME_SPECS = {
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFF9F4" stroke="#4A2033" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFF9F4" stroke="#4A2033" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFF9F4" stroke="#4A2033" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFF9F4" stroke="#4A2033" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#E38B82", meterStrokeW: "2.4",
     segFill: "url(#m4_price_grad)", segEmpty: "#FBE2DC", meterText: "#8C2E47",
     brandIcon: `
-      <g transform="translate(34,26)">
-        <circle cx="13" cy="13" r="11" fill="url(#m4_price_grad)"/>
-        <rect x="2" y="15" width="22" height="2" rx="1" fill="#FFF7F4"/>
-        <rect x="5" y="19" width="16" height="2" rx="1" fill="#FFF7F4"/>
-      </g>`,
+      <g transform="translate(47,39)"><g class="vb-wiggle">
+        <circle cx="0" cy="0" r="11" fill="url(#m4_price_grad)"/>
+        <rect x="-11" y="2" width="22" height="2" rx="1" fill="#FFF7F4"/>
+        <rect x="-8" y="6" width="16" height="2" rx="1" fill="#FFF7F4"/>
+      </g></g>`,
     brandFill: "#A63A48",
     badgeBg: "#FFEAE5", badgeStroke: "#F59C8C", badgeDot: "#FF7E67", badgeText: "#A63A48",
     snapBg: "#F6E8F2", snapStroke: "#C895B8", snapDot: "#9A487A", snapText: "#75325B",
@@ -1739,10 +1767,14 @@ const THEME_SPECS = {
       </linearGradient>`,
     backdrop: `
       <g>
-        <path d="M 412,118 C 472,22 552,138 624,42 C 660,-4 698,28 720,14 L 720,148 C 674,116 618,172 552,140 C 488,108 446,178 412,172 Z" fill="url(#m5_ribbon)"/>
-        <g class="vb-twinkle" fill="#D8FFF9" opacity="0.88">
-          <circle cx="446" cy="36" r="2"/><circle cx="492" cy="24" r="2.2"/><circle cx="648" cy="34" r="2.4"/>
-          <circle cx="686" cy="84" r="1.8"/><circle cx="436" cy="116" r="1.6"/>
+        <g class="vb-aurora-wave">
+          <path d="M 412,118 C 472,22 552,138 624,42 C 660,-4 698,28 720,14 L 720,148 C 674,116 618,172 552,140 C 488,108 446,178 412,172 Z" fill="url(#m5_ribbon)"/>
+        </g>
+        <g class="vb-twinkle-1" fill="#D8FFF9" opacity="0.88">
+          <circle cx="446" cy="36" r="2"/><circle cx="648" cy="34" r="2.4"/><circle cx="436" cy="116" r="1.6"/>
+        </g>
+        <g class="vb-twinkle-2" fill="#D8FFF9" opacity="0.88">
+          <circle cx="492" cy="24" r="2.2"/><circle cx="686" cy="84" r="1.8"/>
         </g>
       </g>`,
     mascot: renderMochiCat({
@@ -1753,20 +1785,20 @@ const THEME_SPECS = {
       inkStroke: "#163554",
       eyeStyle: "open",
       blushFill: "#7DD3FC",
-      props: `<path class="vb-twinkle" d="M 0,-76 L 4,-66 L 14,-62 L 4,-58 L 0,-48 L -4,-58 L -14,-62 L -4,-66 Z" fill="#7DF9EC" stroke="#163554" stroke-width="1.8" stroke-linejoin="round"/>`,
+      props: `<g transform="translate(0,-62)"><g class="vb-spark"><path d="M 0,-14 L 4,-4 L 14,0 L 4,4 L 0,14 L -4,4 L -14,0 L -4,-4 Z" fill="#7DF9EC" stroke="#163554" stroke-width="1.8" stroke-linejoin="round"/></g></g>`,
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#F2FCFF" stroke="#163554" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#F2FCFF" stroke="#163554" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#F2FCFF" stroke="#163554" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#F2FCFF" stroke="#163554" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#0B1B2E", meterStroke: "#2C7B85", meterStrokeW: "2.2",
     segFill: "url(#m5_price_grad)", segEmpty: "#1A3552", meterText: "#7DF9EC",
     brandIcon: `
-      <g transform="translate(34,26)">
+      <g transform="translate(34,26)"><g class="vb-float-slow-2">
         <path d="M 2,20 Q 9,4 16,13 T 26,6" fill="none" stroke="#3CE5D3" stroke-width="3" stroke-linecap="round"/>
         <path d="M 4,24 Q 11,10 18,18 T 27,12" fill="none" stroke="#818CF8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-      </g>`,
+      </g></g>`,
     brandFill: "#7CF5E8",
     badgeBg: "#112D42", badgeStroke: "#2C7E82", badgeDot: "#3CE5D3", badgeText: "#8FF5EA",
     snapBg: "#1B2848", snapStroke: "#5D6FD4", snapDot: "#818CF8", snapText: "#C7D2FE",
@@ -1791,14 +1823,24 @@ const THEME_SPECS = {
     outerBorder: "#22C55E",
     defs: `
       <clipPath id="m6_cat_clip"><path d="${CAT_SILHOUETTE}"/></clipPath>
+      <clipPath id="m6_term_clip"><rect x="418" y="22" width="260" height="176" rx="10"/></clipPath>
+      <linearGradient id="m6_scan_grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#22C55E" stop-opacity="0"/>
+        <stop offset="50%" stop-color="#4ADE80" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+      </linearGradient>
       <pattern id="m6_grid" width="24" height="24" patternUnits="userSpaceOnUse">
         <path d="M 24,0 L 0,0 0,24" fill="none" stroke="#22C55E" stroke-width="0.6" stroke-opacity="0.16"/>
       </pattern>`,
     backdrop: `
       <g>
         <rect x="418" y="22" width="260" height="176" rx="10" fill="#060D08" stroke="#1E6B3A" stroke-width="1.4" stroke-dasharray="4 3"/>
+        <g clip-path="url(#m6_term_clip)">
+          <rect class="vb-scanline" x="418" y="0" width="260" height="30" fill="url(#m6_scan_grad)"/>
+        </g>
         <text x="430" y="42" font-family="monospace" font-size="10.5" fill="#22C55E" opacity="0.8">$ cat /proc/vps</text>
-        <text x="668" y="42" text-anchor="end" font-family="monospace" font-size="10.5" fill="#4ADE80" opacity="0.8">[MEOW]</text>
+        <rect class="vb-cursor-blink" x="530" y="33" width="6" height="11" rx="1" fill="#4ADE80"/>
+        <text class="vb-twinkle-1" x="668" y="42" text-anchor="end" font-family="monospace" font-size="10.5" fill="#4ADE80" opacity="0.8">[MEOW]</text>
       </g>`,
     mascot: renderMochiCat({
       clipId: "m6_cat_clip",
@@ -1811,13 +1853,15 @@ const THEME_SPECS = {
       blushFill: "#22C55E",
       mouthStroke: "#4ADE80",
       props: `
-        <path d="M 0,28 L -11,22 L -11,34 Z M 0,28 L 11,22 L 11,34 Z" fill="#22C55E"/>
-        <circle cx="0" cy="28" r="3" fill="#86EFAC"/>`,
+        <g transform="translate(0,28)"><g class="vb-prop-wobble">
+          <path d="M 0,0 L -11,-6 L -11,6 Z M 0,0 L 11,-6 L 11,6 Z" fill="#22C55E"/>
+          <circle cx="0" cy="0" r="3" fill="#86EFAC"/>
+        </g></g>`,
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#0E1F15" stroke="#22C55E" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#0E1F15" stroke="#22C55E" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#0E1F15" stroke="#22C55E" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#0E1F15" stroke="#22C55E" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#0B1910", meterStroke: "#22C55E", meterStrokeW: "2",
     segFill: "#22C55E", segEmpty: "#153622", meterText: "#4ADE80",
@@ -1825,7 +1869,7 @@ const THEME_SPECS = {
       <g transform="translate(34,26)">
         <rect x="0" y="2" width="26" height="22" rx="4" fill="#0E2417" stroke="#22C55E" stroke-width="1.6"/>
         <polyline points="6,9 11,13 6,17" fill="none" stroke="#4ADE80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <line x1="14" y1="17" x2="20" y2="17" stroke="#4ADE80" stroke-width="2" stroke-linecap="round"/>
+        <line class="vb-cursor-blink" x1="14" y1="17" x2="20" y2="17" stroke="#4ADE80" stroke-width="2" stroke-linecap="round"/>
       </g>`,
     brandFill: "#4ADE80",
     badgeBg: "#0E2417", badgeStroke: "#22C55E", badgeDot: "#22C55E", badgeText: "#86EFAC",
@@ -1857,8 +1901,8 @@ const THEME_SPECS = {
     backdrop: `
       <g>
         <path d="M 432,140 A 130,130 0 0,1 692,140 L 692,260 L 432,260 Z" fill="url(#m7_arch_bg)"/>
-        <path d="M 454,78 C 460,64 474,64 478,74 C 468,82 458,84 454,78 Z" fill="#7D9E72"/>
-        <path d="M 652,66 C 664,56 676,62 676,74 C 664,78 654,74 652,66 Z" fill="#89AD7B"/>
+        <g transform="translate(466,74)"><g class="vb-float-slow"><path d="M -12,4 C -6,-10 8,-10 12,0 C 2,8 -8,10 -12,4 Z" fill="#7D9E72"/></g></g>
+        <g transform="translate(664,66)"><g class="vb-float-slow-2"><path d="M -12,0 C 0,-10 12,-4 12,8 C 0,12 -10,8 -12,0 Z" fill="#89AD7B"/></g></g>
       </g>`,
     mascot: renderMochiCat({
       clipId: "m7_cat_clip",
@@ -1869,23 +1913,27 @@ const THEME_SPECS = {
       eyeStyle: "wink",
       furMarkings: `<circle cx="-38" cy="-42" r="26" fill="#8BA87F"/>`,
       props: `
-        <path d="M 0,-56 C -4,-74 -20,-74 -20,-62 C -10,-57 -4,-56 0,-56 Z" fill="#6D8C63" stroke="#2C3D28" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M 0,-56 C 6,-74 20,-72 20,-60 C 10,-55 4,-56 0,-56 Z" fill="#8AB07D" stroke="#2C3D28" stroke-width="2" stroke-linejoin="round"/>
+        <g transform="translate(0,-56)"><g class="vb-leaf-sway">
+          <path d="M 0,0 C -4,-18 -20,-18 -20,-6 C -10,-1 -4,0 0,0 Z" fill="#6D8C63" stroke="#2C3D28" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M 0,0 C 6,-18 20,-16 20,-4 C 10,1 4,0 0,0 Z" fill="#8AB07D" stroke="#2C3D28" stroke-width="2" stroke-linejoin="round"/>
+        </g></g>
         <path d="M -36,30 Q 0,44 36,30" fill="none" stroke="#C84B31" stroke-width="6.5" stroke-linecap="round"/>
-        <circle cx="0" cy="40" r="7.5" fill="#F5D061" stroke="#2C3D28" stroke-width="2"/>`,
+        <g transform="translate(0,34)"><g class="vb-bell-swing">
+          <circle cx="0" cy="6" r="7.5" fill="#F5D061" stroke="#2C3D28" stroke-width="2"/>
+        </g></g>`,
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFFDF7" stroke="#2C3D28" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFFDF7" stroke="#2C3D28" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFFDF7" stroke="#2C3D28" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFFDF7" stroke="#2C3D28" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#88A67D", meterStrokeW: "2.4",
     segFill: "#6D8C63", segEmpty: "#E5EDE0", meterText: "#3C5736",
     brandIcon: `
-      <g transform="translate(34,26)">
-        <path d="M 4,20 C 4,6 20,2 25,6 C 23,18 14,24 4,20 Z" fill="#6D8C63"/>
-        <path d="M 5,19 Q 14,13 22,8" fill="none" stroke="#F6F8F1" stroke-width="1.6" stroke-linecap="round"/>
-      </g>`,
+      <g transform="translate(47,39)"><g class="vb-wiggle">
+        <path d="M -9,7 C -9,-7 7,-11 12,-7 C 10,5 1,11 -9,7 Z" fill="#6D8C63"/>
+        <path d="M -8,6 Q 1,0 9,-5" fill="none" stroke="#F6F8F1" stroke-width="1.6" stroke-linecap="round"/>
+      </g></g>`,
     brandFill: "#3C5736",
     badgeBg: "#E4EFE0", badgeStroke: "#92B086", badgeDot: "#5C8550", badgeText: "#3C5736",
     snapBg: "#F4EFE0", snapStroke: "#C4B488", snapDot: "#B88A2E", snapText: "#6E5520",
@@ -1918,18 +1966,18 @@ const THEME_SPECS = {
       </linearGradient>`,
     backdrop: `
       <g>
-        <circle cx="562" cy="130" r="118" fill="#BCE3FF" fill-opacity="0.5"/>
+        <g transform="translate(562,130)"><g class="vb-aura-pulse"><circle cx="0" cy="0" r="118" fill="#BCE3FF" fill-opacity="0.5"/></g></g>
         <polygon points="424,254 484,126 534,254" fill="#CBEAFF" fill-opacity="0.7"/>
         <polygon points="598,254 662,118 718,254" fill="#A6DBFF" fill-opacity="0.65"/>
-        <g class="vb-twinkle" stroke="#28A0F0" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
-          <g transform="translate(454,58)">
+        <g stroke="#28A0F0" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
+          <g transform="translate(454,58)"><g class="vb-snow-1">
             <line x1="-10" y1="0" x2="10" y2="0"/><line x1="0" y1="-10" x2="0" y2="10"/>
             <line x1="-7" y1="-7" x2="7" y2="7"/><line x1="-7" y1="7" x2="7" y2="-7"/>
-          </g>
-          <g transform="translate(668,62) scale(0.85)">
+          </g></g>
+          <g transform="translate(668,62) scale(0.85)"><g class="vb-snow-2">
             <line x1="-10" y1="0" x2="10" y2="0"/><line x1="0" y1="-10" x2="0" y2="10"/>
             <line x1="-7" y1="-7" x2="7" y2="7"/><line x1="-7" y1="7" x2="7" y2="-7"/>
-          </g>
+          </g></g>
         </g>
       </g>`,
     mascot: renderMochiCat({
@@ -1945,16 +1993,16 @@ const THEME_SPECS = {
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#DCF0FF" stroke="#144270" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#DCF0FF" stroke="#144270" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#DCF0FF" stroke="#144270" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#DCF0FF" stroke="#144270" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#7CC5F7", meterStrokeW: "2.4",
     segFill: "url(#m8_price_grad)", segEmpty: "#DDF0FC", meterText: "#0F6AB8",
     brandIcon: `
-      <g transform="translate(34,26)">
+      <g transform="translate(34,26)"><g class="vb-float-slow">
         <polygon points="13,1 24,13 13,25 2,13" fill="url(#m8_price_grad)"/>
         <polygon points="13,1 24,13 13,13" fill="#B5E3FF" fill-opacity="0.7"/>
-      </g>`,
+      </g></g>`,
     brandFill: "#0F6AB8",
     badgeBg: "#E0F3FF", badgeStroke: "#6EC0F7", badgeDot: "#28A0F0", badgeText: "#0E62AB",
     snapBg: "#EEF2FF", snapStroke: "#93A8F4", snapDot: "#4F6FE0", snapText: "#354DB8",
@@ -1990,12 +2038,12 @@ const THEME_SPECS = {
       </radialGradient>`,
     backdrop: `
       <g>
-        <circle cx="562" cy="130" r="118" fill="url(#m9_blush)"/>
+        <g transform="translate(562,130)"><g class="vb-aura-pulse"><circle cx="0" cy="0" r="118" fill="url(#m9_blush)"/></g></g>
         <path d="M 720,38 C 674,52 632,74 596,82" fill="none" stroke="#8C4A5E" stroke-width="3.5" stroke-linecap="round"/>
-        <path class="vb-twinkle" d="M 448,66 C 440,54 450,46 456,58 C 458,64 452,70 448,66 Z" fill="#F79BB9" opacity="0.88" transform="rotate(24 450 58)"/>
-        <path class="vb-twinkle" d="M 672,118 C 664,106 674,98 680,110 C 682,116 676,122 672,118 Z" fill="#F285A8" opacity="0.85" transform="rotate(-26 674 110)"/>
-        <path class="vb-twinkle" d="M 442,158 C 436,148 444,142 448,152 C 450,156 446,162 442,158 Z" fill="#FFB3CC" opacity="0.9" transform="rotate(38 444 152)"/>
-        <path class="vb-twinkle" d="M 656,54 C 650,44 658,38 662,48 C 664,52 660,58 656,54 Z" fill="#F79BB9" opacity="0.85" transform="rotate(-14 658 48)"/>
+        <g transform="translate(450,58) rotate(24)"><g class="vb-petal-1"><path d="M -2,8 C -10,-4 0,-12 6,0 C 8,6 2,12 -2,8 Z" fill="#F79BB9" opacity="0.88"/></g></g>
+        <g transform="translate(674,110) rotate(-26)"><g class="vb-petal-2"><path d="M -2,8 C -10,-4 0,-12 6,0 C 8,6 2,12 -2,8 Z" fill="#F285A8" opacity="0.85"/></g></g>
+        <g transform="translate(444,152) rotate(38)"><g class="vb-petal-3"><path d="M -2,6 C -8,-4 0,-10 4,0 C 6,4 2,10 -2,6 Z" fill="#FFB3CC" opacity="0.9"/></g></g>
+        <g transform="translate(658,48) rotate(-14)"><g class="vb-petal-4"><path d="M -2,6 C -8,-4 0,-10 4,0 C 6,4 2,10 -2,6 Z" fill="#F79BB9" opacity="0.85"/></g></g>
       </g>`,
     mascot: renderMochiCat({
       clipId: "m9_cat_clip",
@@ -2005,7 +2053,7 @@ const THEME_SPECS = {
       inkStroke: "#59223B",
       eyeStyle: "open",
       props: `
-        <g transform="translate(0,-60) scale(0.68)">
+        <g transform="translate(0,-60) scale(0.68)"><g class="vb-prop-wobble">
           <g fill="#FFB8D0" stroke="#59223B" stroke-width="2">
             <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(0)"/>
             <path d="M 0,-4 C -10,-22 -4,-34 0,-28 C 4,-34 10,-22 0,-4 Z" transform="rotate(72)"/>
@@ -2015,17 +2063,17 @@ const THEME_SPECS = {
           </g>
           <circle cx="0" cy="0" r="5" fill="#F25C8A"/>
           <circle cx="0" cy="0" r="2.2" fill="#FFE082"/>
-        </g>`,
+        </g></g>`,
     }),
     paws: `
       <g>
-        <ellipse cx="504" cy="212" rx="13" ry="8.5" fill="#FFF5F8" stroke="#59223B" stroke-width="2.6"/>
-        <ellipse cx="620" cy="212" rx="13" ry="8.5" fill="#FFF5F8" stroke="#59223B" stroke-width="2.6"/>
+        <g transform="translate(504,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFF5F8" stroke="#59223B" stroke-width="2.6"/></g></g>
+        <g transform="translate(620,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FFF5F8" stroke="#59223B" stroke-width="2.6"/></g></g>
       </g>`,
     meterBg: "#FFFFFF", meterStroke: "#EE9AB6", meterStrokeW: "2.4",
     segFill: "url(#m9_price_grad)", segEmpty: "#FCE4EC", meterText: "#B83D6B",
     brandIcon: `
-      <g transform="translate(47,39)">
+      <g transform="translate(47,39)"><g class="vb-spin-slow">
         <g fill="#E87EA1">
           <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(0)"/>
           <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(72)"/>
@@ -2034,7 +2082,7 @@ const THEME_SPECS = {
           <ellipse cx="0" cy="-7" rx="4" ry="6.5" transform="rotate(288)"/>
         </g>
         <circle cx="0" cy="0" r="3" fill="#FFD166"/>
-      </g>`,
+      </g></g>`,
     brandFill: "#B83D6B",
     badgeBg: "#FFEAF1", badgeStroke: "#F29BB8", badgeDot: "#E87EA1", badgeText: "#B03A66",
     snapBg: "#F7EDF5", snapStroke: "#CCA3C2", snapDot: "#9E5C8E", snapText: "#7A3D6B",
@@ -2051,17 +2099,23 @@ const THEME_SPECS = {
   },
 };
 
-function renderProgressSegments(spec, clampedRatio) {
+function renderProgressSegments(spec, clampedRatio, staticExport = false) {
   const filledUnits = clampedRatio * 10;
   let out = "";
   for (let i = 0; i < 10; i++) {
     const x = (430 + i * 13.7).toFixed(1);
+    const delay = (0.08 + i * 0.055).toFixed(3);
+    const segAnim = staticExport ? "" : ` class="vb-seg" style="animation-delay:${delay}s"`;
     if (filledUnits >= i + 0.999) {
-      out += `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segFill}"/>`;
+      out += staticExport
+        ? `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segFill}"/>`
+        : `<g transform="translate(${x},233)"><rect${segAnim} x="0" y="-10" width="9.5" height="20" rx="4" fill="${spec.segFill}"/></g>`;
     } else if (filledUnits > i + 0.02) {
       const partW = Math.max(2.6, Math.min(9.5, (filledUnits - i) * 9.5)).toFixed(1);
       out += `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segEmpty}"/>`;
-      out += `<rect x="${x}" y="223" width="${partW}" height="20" rx="3.5" fill="${spec.segFill}"/>`;
+      out += staticExport
+        ? `<rect x="${x}" y="223" width="${partW}" height="20" rx="3.5" fill="${spec.segFill}"/>`
+        : `<g transform="translate(${x},233)"><rect${segAnim} x="0" y="-10" width="${partW}" height="20" rx="3.5" fill="${spec.segFill}"/></g>`;
     } else {
       out += `<rect x="${x}" y="223" width="9.5" height="20" rx="4" fill="${spec.segEmpty}"/>`;
     }
@@ -2069,46 +2123,57 @@ function renderProgressSegments(spec, clampedRatio) {
   return out;
 }
 
-function renderStamp(spec, verdict, deltaStr) {
+function renderStamp(spec, verdict, deltaStr, staticExport = false) {
   if (verdict === "none") return "";
   const label = verdict === "profit" ? "溢价" : verdict === "discount" ? "折价" : "平价";
   const palette = verdict === "profit" ? spec.stampProfit : verdict === "discount" ? spec.stampDiscount : spec.stampFlat;
   const deltaSize = deltaStr.length > 9 ? "10" : deltaStr.length > 7 ? "11.2" : "12.5";
 
+  const wrap = (cx, cy, deg, inner) =>
+    staticExport
+      ? `<g transform="translate(${cx},${cy}) rotate(${deg})"><g transform="translate(${-cx},${-cy})">${inner}</g></g>`
+      : `<g transform="translate(${cx},${cy}) rotate(${deg})"><g class="vb-stamp-slam"><g transform="translate(${-cx},${-cy})">${inner}</g></g></g>`;
+
   if (spec.stampStyle === "terminal") {
-    return `
-    <g class="vb-stamp-pop" transform="rotate(-8 622 344)">
-      <rect x="556" y="306" width="132" height="72" rx="6" fill="${palette.fill}" fill-opacity="0.16" stroke="${palette.stroke}" stroke-width="2" stroke-dasharray="5 3"/>
+    return wrap(
+      622,
+      344,
+      -8,
+      `<rect x="556" y="306" width="132" height="72" rx="6" fill="${palette.fill}" fill-opacity="0.16" stroke="${palette.stroke}" stroke-width="2" stroke-dasharray="5 3"/>
       <rect x="562" y="312" width="120" height="60" rx="4" fill="none" stroke="${palette.stroke}" stroke-width="1" stroke-opacity="0.7"/>
       <text x="622" y="336" text-anchor="middle" font-family="${spec.font}" font-size="16" font-weight="800" fill="${palette.text}">[ ${label} ]</text>
-      <text x="622" y="360" text-anchor="middle" font-family="${spec.font}" font-size="${deltaStr.length > 9 ? "12" : "14"}" font-weight="700" fill="${palette.pillText}">${esc(deltaStr)}</text>
-    </g>`;
+      <text x="622" y="360" text-anchor="middle" font-family="${spec.font}" font-size="${deltaStr.length > 9 ? "12" : "14"}" font-weight="700" fill="${palette.pillText}">${esc(deltaStr)}</text>`
+    );
   }
 
   if (spec.stampStyle === "matcha") {
     const pillW = deltaStr.length > 8 ? 76 : 68;
     const pillX = (624 - pillW / 2).toFixed(1);
-    return `
-    <g class="vb-stamp-pop" transform="rotate(-10 624 344)">
-      <rect x="576" y="298" width="96" height="92" rx="14" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="2.5"/>
+    return wrap(
+      624,
+      344,
+      -10,
+      `<rect x="576" y="298" width="96" height="92" rx="14" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="2.5"/>
       <rect x="583" y="305" width="82" height="78" rx="9" fill="none" stroke="${palette.dash}" stroke-width="1.5" stroke-dasharray="3 2"/>
       <text x="624" y="340" text-anchor="middle" font-family="${spec.font}" font-size="23" font-weight="800" fill="${palette.text}">${label}</text>
       <rect x="${pillX}" y="351" width="${pillW}" height="22" rx="11" fill="${palette.pillBg}"/>
-      <text x="624" y="366.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>
-    </g>`;
+      <text x="624" y="366.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>`
+    );
   }
 
   const pillW = deltaStr.length > 8 ? 80 : 72;
   const pillX = (622 - pillW / 2).toFixed(1);
-  return `
-    <g class="vb-stamp-pop" transform="rotate(-11 622 344)">
-      <path d="${SCALLOPED_STAMP_PATH}" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="1.5"/>
-      <circle cx="622" cy="344" r="42" fill="none" stroke="${palette.dash}" stroke-width="1.4" stroke-dasharray="3 3"/>
-      <text x="622" y="321" text-anchor="middle" font-family="${spec.font}" font-size="9" fill="${palette.text}" opacity="0.9">★  ★  ★</text>
-      <text x="622" y="348" text-anchor="middle" font-family="${spec.font}" font-size="22" font-weight="800" fill="${palette.text}">${label}</text>
-      <rect x="${pillX}" y="356" width="${pillW}" height="21" rx="10.5" fill="${palette.pillBg}"/>
-      <text x="622" y="370.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>
-    </g>`;
+  return wrap(
+    622,
+    344,
+    -11,
+    `<path d="${SCALLOPED_STAMP_PATH}" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="1.5"/>
+    <circle cx="622" cy="344" r="42" fill="none" stroke="${palette.dash}" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <text x="622" y="321" text-anchor="middle" font-family="${spec.font}" font-size="9" fill="${palette.text}" opacity="0.9">★  ★  ★</text>
+    <text x="622" y="348" text-anchor="middle" font-family="${spec.font}" font-size="22" font-weight="800" fill="${palette.text}">${label}</text>
+    <rect x="${pillX}" y="356" width="${pillW}" height="21" rx="10.5" fill="${palette.pillBg}"/>
+    <text x="622" y="370.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>`
+  );
 }
 function generateCardSVG(calc, state, options = {}) {
   const themeId = Object.hasOwn(THEME_SPECS, options.themeId) ? options.themeId : "squad";
@@ -2163,18 +2228,21 @@ function generateCardSVG(calc, state, options = {}) {
   }
   let pillX = 34;
   const pillSVGs = [];
-  for (const item of pillItems) {
+  pillItems.forEach((item, idx) => {
     const w = Math.max(40, approxWidth(item.t, 12) + 18);
-    if (pillX + w > 396) break;
+    if (pillX + w > 396) return;
     const bg = item.isTrait ? spec.traitBg : spec.pillBg;
     const st = item.isTrait ? spec.traitStroke : spec.pillStroke;
     const tx = item.isTrait ? spec.traitText : spec.pillText;
+    const pillAnim = staticExport ? "" : ` class="vb-rise" style="animation-delay:${(0.18 + idx * 0.05).toFixed(2)}s"`;
     pillSVGs.push(
+      `<g${pillAnim}>` +
       `<rect x="${pillX.toFixed(1)}" y="241" width="${w.toFixed(1)}" height="24" rx="12" fill="${bg}" stroke="${st}" stroke-width="1.2"/>` +
-      `<text x="${(pillX + w / 2).toFixed(1)}" y="257" text-anchor="middle" font-family="${spec.font}" font-size="12" font-weight="700" fill="${tx}">${esc(item.t)}</text>`
+      `<text x="${(pillX + w / 2).toFixed(1)}" y="257" text-anchor="middle" font-family="${spec.font}" font-size="12" font-weight="700" fill="${tx}">${esc(item.t)}</text>` +
+      `</g>`
     );
     pillX += w + 8;
-  }
+  });
 
   // Status badge (live daily vs locked snapshot)
   const badgeBg = liveMode ? spec.badgeBg : spec.snapBg;
@@ -2190,17 +2258,117 @@ function generateCardSVG(calc, state, options = {}) {
 
   // Stamp
   const deltaStr = calc.premium !== null ? formatMoney(calc.premium, state.targetCurrency, true) : "";
-  const stampSVG = renderStamp(spec, calc.verdict, deltaStr);
+  const stampSVG = renderStamp(spec, calc.verdict, deltaStr, staticExport);
 
-  // Subtle animations omitted on staticExport so PNG rasterization always captures crisp settled state
+  // Rich pure-CSS animations (omitted on staticExport so PNG rasterization always captures crisp settled state)
   const motionCSS = staticExport ? "" : `
-    @keyframes vb-bob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
-    @keyframes vb-twinkle { 0%, 100% { opacity: 0.92; } 50% { opacity: 0.45; } }
-    @keyframes vb-pop { 0% { opacity: 0; transform: scale(1.22); } 55% { opacity: 1; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
-    .vb-cat-bob { animation: vb-bob 4.2s ease-in-out infinite; }
-    .vb-twinkle { animation: vb-twinkle 2.8s ease-in-out infinite; }
-    .vb-stamp-pop { transform-box: fill-box; transform-origin: center; animation: vb-pop 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both; }
-    @media (prefers-reduced-motion: reduce) { .vb-cat-bob, .vb-twinkle, .vb-stamp-pop { animation: none !important; } }`;
+    @keyframes vb-cat-breathe { 0%, 100% { transform: translateY(0px) scale(1, 1); } 50% { transform: translateY(-4px) scale(1.018, 0.985); } }
+    @keyframes vb-tail-wag { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(10deg); } }
+    @keyframes vb-blink { 0%, 42%, 46%, 88%, 92%, 100% { transform: scaleY(1); } 44%, 90% { transform: scaleY(0.08); } }
+    @keyframes vb-blink-2 { 0%, 28%, 32%, 72%, 76%, 100% { transform: scaleY(1); } 30%, 74% { transform: scaleY(0.1); } }
+    @keyframes vb-happy-eye { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-1.6px); } }
+    @keyframes vb-whisker-l { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
+    @keyframes vb-whisker-r { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(4deg); } 70% { transform: rotate(-3deg); } }
+    @keyframes vb-hug { 0%, 100% { transform: translateY(0px) rotate(-1.2deg) scale(1, 1); } 25% { transform: translateY(-4px) rotate(1.6deg) scale(1.015, 0.99); } 50% { transform: translateY(0px) rotate(-1deg) scale(1, 1); } 75% { transform: translateY(-3px) rotate(-2.2deg) scale(0.99, 1.015); } }
+    @keyframes vb-hop { 0%, 34%, 64%, 82%, 100% { transform: translateY(0px) scale(1, 1) rotate(0deg); } 8% { transform: translateY(2px) scale(1.06, 0.93) rotate(0deg); } 17% { transform: translateY(-10px) scale(0.97, 1.05) rotate(-7deg); } 26% { transform: translateY(1px) scale(1.04, 0.96) rotate(2deg); } 73% { transform: translateY(-5px) scale(0.99, 1.02) rotate(4deg); } }
+    @keyframes vb-fly { 0%, 100% { transform: translate(0px, 0px) rotate(-3deg); } 25% { transform: translate(2px, -8px) rotate(6deg); } 50% { transform: translate(0px, -1px) rotate(-2deg); } 75% { transform: translate(-3px, -6px) rotate(-7deg); } }
+    @keyframes vb-peek { 0%, 40%, 100% { transform: translateY(0px); } 18% { transform: translateY(-6px); } 65% { transform: translateY(-2px); } }
+    @keyframes vb-leaf-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
+    @keyframes vb-heart { 0%, 100% { transform: translateY(0px) scale(1); } 22% { transform: translateY(-4px) scale(1.14); } 48% { transform: translateY(0px) scale(0.98); } 70% { transform: translateY(-2px) scale(1.06); } }
+    @keyframes vb-spark { 0%, 100% { transform: scale(0.76) rotate(-10deg); opacity: 0.72; } 50% { transform: scale(1.16) rotate(12deg); opacity: 1; } }
+    @keyframes vb-wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+    @keyframes vb-paw-l { 0%, 100% { transform: translateY(0px); } 20% { transform: translateY(-3px); } 40% { transform: translateY(0px); } }
+    @keyframes vb-paw-r { 0%, 50%, 100% { transform: translateY(0px); } 70% { transform: translateY(-3px); } 90% { transform: translateY(0px); } }
+    @keyframes vb-paw-m { 0%, 30%, 100% { transform: translateY(0px); } 45% { transform: translateY(-2.5px); } 60% { transform: translateY(0px); } }
+    @keyframes vb-aura-pulse { 0%, 100% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.07); opacity: 1; } }
+    @keyframes vb-float-slow { 0%, 100% { transform: translate(0px, 0px) rotate(-3deg); } 50% { transform: translate(2px, -6px) rotate(4deg); } }
+    @keyframes vb-float-slow-2 { 0%, 100% { transform: translate(0px, 0px) rotate(3deg); } 50% { transform: translate(-2px, -5px) rotate(-4deg); } }
+    @keyframes vb-spin-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes vb-twinkle-1 { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.25; } }
+    @keyframes vb-twinkle-2 { 0%, 100% { opacity: 0.28; } 50% { opacity: 0.96; } }
+    @keyframes vb-cloud-l { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(10px); } }
+    @keyframes vb-cloud-r { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-10px); } }
+    @keyframes vb-aurora-wave { 0%, 100% { transform: translate(0px, 0px); opacity: 0.88; } 50% { transform: translate(-8px, -5px); opacity: 1; } }
+    @keyframes vb-cursor-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes vb-scanline { 0% { transform: translateY(-20px); } 100% { transform: translateY(205px); } }
+    @keyframes vb-prop-wobble { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes vb-bell-swing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+    @keyframes vb-snow-1 { 0% { transform: translateY(-3px) rotate(0deg); } 50% { transform: translateY(3px) rotate(180deg); } 100% { transform: translateY(-3px) rotate(360deg); } }
+    @keyframes vb-snow-2 { 0% { transform: translateY(3px) rotate(360deg); } 50% { transform: translateY(-3px) rotate(180deg); } 100% { transform: translateY(3px) rotate(0deg); } }
+    @keyframes vb-petal-1 { 0%, 100% { transform: translate(0px, 0px) rotate(-10deg); } 50% { transform: translate(-5px, 6px) rotate(14deg); } }
+    @keyframes vb-petal-2 { 0%, 100% { transform: translate(0px, 0px) rotate(8deg); } 50% { transform: translate(-6px, 7px) rotate(-12deg); } }
+    @keyframes vb-petal-3 { 0%, 100% { transform: translate(0px, 0px) rotate(-6deg); } 50% { transform: translate(5px, -5px) rotate(16deg); } }
+    @keyframes vb-petal-4 { 0%, 100% { transform: translate(0px, 0px) rotate(10deg); } 50% { transform: translate(-4px, 6px) rotate(-14deg); } }
+    @keyframes vb-seg-in { 0% { opacity: 0; transform: scaleY(0.15); } 65% { opacity: 1; transform: scaleY(1.12); } 100% { opacity: 1; transform: scaleY(1); } }
+    @keyframes vb-stamp-slam { 0% { opacity: 0; transform: scale(1.48); } 55% { opacity: 1; transform: scale(0.92); } 78% { transform: scale(1.04); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes vb-live-ring { 0% { transform: scale(0.8); opacity: 0.9; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+    @keyframes vb-live-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+    @keyframes vb-rise { 0% { opacity: 0; transform: translateY(9px); } 100% { opacity: 1; transform: translateY(0px); } }
+    @keyframes vb-price-pop { 0% { opacity: 0; transform: translateY(8px) scale(0.92); } 65% { opacity: 1; transform: translateY(-2px) scale(1.03); } 100% { opacity: 1; transform: translateY(0px) scale(1); } }
+    @keyframes vb-sheen { 0%, 62% { transform: translateX(-260px); opacity: 0; } 68% { opacity: 0.42; } 88% { opacity: 0.42; } 96%, 100% { transform: translateX(980px); opacity: 0; } }
+    @keyframes vb-dash-march { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    .vb-cat-breathe { animation: vb-cat-breathe 3.6s ease-in-out infinite; }
+    .vb-tail-wag { animation: vb-tail-wag 2.2s ease-in-out infinite; }
+    .vb-blink { animation: vb-blink 4.2s ease-in-out infinite; }
+    .vb-blink-2 { animation: vb-blink-2 4.8s ease-in-out infinite; }
+    .vb-happy-eye { animation: vb-happy-eye 2.8s ease-in-out infinite; }
+    .vb-whisker-l { animation: vb-whisker-l 3.4s ease-in-out infinite; }
+    .vb-whisker-r { animation: vb-whisker-r 3.4s ease-in-out infinite; }
+    .vb-hug { animation: vb-hug 4s ease-in-out infinite; }
+    .vb-hop { animation: vb-hop 3.8s ease-in-out infinite; }
+    .vb-fly { animation: vb-fly 3.6s ease-in-out infinite; }
+    .vb-peek { animation: vb-peek 4.4s ease-in-out infinite; }
+    .vb-leaf-sway { animation: vb-leaf-sway 2.8s ease-in-out infinite; }
+    .vb-heart { animation: vb-heart 2.4s ease-in-out infinite; }
+    .vb-spark { animation: vb-spark 2.2s ease-in-out infinite; }
+    .vb-wiggle { animation: vb-wiggle 3.2s ease-in-out infinite; }
+    .vb-paw-l { animation: vb-paw-l 2.8s ease-in-out infinite; }
+    .vb-paw-r { animation: vb-paw-r 2.8s ease-in-out infinite; }
+    .vb-paw-m { animation: vb-paw-m 3.2s ease-in-out infinite; }
+    .vb-aura-pulse { animation: vb-aura-pulse 4.6s ease-in-out infinite; }
+    .vb-float-slow { animation: vb-float-slow 4.2s ease-in-out infinite; }
+    .vb-float-slow-2 { animation: vb-float-slow-2 4.8s ease-in-out infinite; }
+    .vb-spin-slow { animation: vb-spin-slow 16s linear infinite; }
+    .vb-twinkle-1 { animation: vb-twinkle-1 2.4s ease-in-out infinite; }
+    .vb-twinkle-2 { animation: vb-twinkle-2 2.9s ease-in-out infinite; }
+    .vb-cloud-l { animation: vb-cloud-l 8s ease-in-out infinite; }
+    .vb-cloud-r { animation: vb-cloud-r 9s ease-in-out infinite; }
+    .vb-aurora-wave { animation: vb-aurora-wave 6.5s ease-in-out infinite; }
+    .vb-cursor-blink { animation: vb-cursor-blink 1s step-end infinite; }
+    .vb-scanline { animation: vb-scanline 3.8s linear infinite; }
+    .vb-prop-wobble { animation: vb-prop-wobble 3s ease-in-out infinite; }
+    .vb-bell-swing { animation: vb-bell-swing 2.1s ease-in-out infinite; }
+    .vb-snow-1 { animation: vb-snow-1 9s linear infinite; }
+    .vb-snow-2 { animation: vb-snow-2 11s linear infinite; }
+    .vb-petal-1 { animation: vb-petal-1 4.2s ease-in-out infinite; }
+    .vb-petal-2 { animation: vb-petal-2 4.8s ease-in-out -1s infinite; }
+    .vb-petal-3 { animation: vb-petal-3 3.9s ease-in-out -0.6s infinite; }
+    .vb-petal-4 { animation: vb-petal-4 4.5s ease-in-out -1.8s infinite; }
+    .vb-seg { animation: vb-seg-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .vb-stamp-slam { animation: vb-stamp-slam 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both; }
+    .vb-live-ring { animation: vb-live-ring 2s ease-out infinite; }
+    .vb-live-dot { animation: vb-live-dot 2s ease-in-out infinite; }
+    .vb-rise { animation: vb-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .vb-price-pop { animation: vb-price-pop 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+    .vb-sheen { animation: vb-sheen 6.5s ease-in-out infinite; }
+    .vb-dash-march { animation: vb-dash-march 2.4s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      svg * { animation: none !important; }
+    }`;
+
+  const sheenDefs = staticExport ? "" : `
+    <linearGradient id="${spec.prefix}_sheen_grad" x1="0" y1="0" x2="1" y2="0.25">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>`;
+
+  const liveRingSVG = (liveMode && !staticExport)
+    ? `<g transform="translate(208,39)"><circle class="vb-live-ring" cx="0" cy="0" r="4.2" fill="none" stroke="${badgeDot}" stroke-width="1.6"/></g>`
+    : "";
+  const liveDotSVG = (liveMode && !staticExport)
+    ? `<g transform="translate(208,39)"><circle class="vb-live-dot" cx="0" cy="0" r="4.2" fill="${badgeDot}"/></g>`
+    : `<circle cx="208" cy="39" r="4.2" fill="${badgeDot}"/>`;
 
   const priceStrokeAttr = spec.priceStroke
     ? `stroke="${spec.priceStroke}" stroke-width="${spec.priceStrokeW}" paint-order="stroke fill" stroke-linejoin="round"`
@@ -2214,6 +2382,7 @@ function generateCardSVG(calc, state, options = {}) {
   <defs>
     <clipPath id="${spec.prefix}_ticket_clip"><path d="${TICKET_PATH}"/></clipPath>
     ${spec.defs}
+    ${sheenDefs}
     ${motionCSS ? `<style>${motionCSS}</style>` : ""}
   </defs>
 
@@ -2226,34 +2395,37 @@ function generateCardSVG(calc, state, options = {}) {
     <!-- Progress Pill + Mochi Paws -->
     <g>
       <rect x="414" y="210" width="266" height="46" rx="23" fill="${spec.meterBg}" stroke="${spec.meterStroke}" stroke-width="${spec.meterStrokeW}"/>
-      ${renderProgressSegments(spec, clampedRatio)}
+      ${renderProgressSegments(spec, clampedRatio, staticExport)}
       <text x="664" y="239" text-anchor="end" font-family="${spec.font}" font-size="${meterFontSize}" font-weight="800" fill="${spec.meterText}">${esc(meterText)}</text>
     </g>
     ${spec.paws}
 
     <!-- Header: Brand + Badge -->
-    <g>
+    <g${staticExport ? "" : ` class="vb-rise" style="animation-delay:0s"`}>
       ${spec.brandIcon}
       <text x="68" y="47" font-family="${spec.font}" font-size="22" font-weight="800" fill="${spec.brandFill}">Vbalance</text>
       <rect x="192" y="25" width="96" height="28" rx="14" fill="${badgeBg}" stroke="${badgeStroke}" stroke-width="1.4"/>
-      <circle cx="208" cy="39" r="4.2" fill="${badgeDot}"/>
+      ${liveRingSVG}
+      ${liveDotSVG}
       <text x="219" y="43.5" font-family="${spec.font}" font-size="12.5" font-weight="700" fill="${badgeTextColor}">${badgeLabel}</text>
     </g>
 
     <!-- VPS Plan Title & Value -->
-    <text x="34" y="92" font-family="${spec.font}" font-size="${titleSize.toFixed(1)}" font-weight="800" fill="${spec.titleFill}">${esc(displayTitle)}</text>
-    <text x="34" y="122" font-family="${spec.font}" font-size="13.5" font-weight="600" fill="${spec.mutedFill}">剩余价值（${esc(currName)}）</text>
-    <text x="34" y="195" font-family="${spec.font}" font-size="${priceSize}" font-weight="900" letter-spacing="-1.5" fill="${spec.priceFill}" ${priceStrokeAttr}>${esc(mainVal)}</text>
-    <text x="34" y="226" font-family="${spec.font}" font-size="14" font-weight="600" fill="${spec.mutedFill}">原价 <tspan font-weight="800" fill="${spec.strongFill}">${esc(origVal)}</tspan>  ·  日均 <tspan font-weight="800" fill="${spec.strongFill}">${esc(dailyVal)}</tspan></text>
+    <text${staticExport ? "" : ` class="vb-rise" style="animation-delay:0.06s"`} x="34" y="92" font-family="${spec.font}" font-size="${titleSize.toFixed(1)}" font-weight="800" fill="${spec.titleFill}">${esc(displayTitle)}</text>
+    <text${staticExport ? "" : ` class="vb-rise" style="animation-delay:0.08s"`} x="34" y="122" font-family="${spec.font}" font-size="13.5" font-weight="600" fill="${spec.mutedFill}">剩余价值（${esc(currName)}）</text>
+    <g transform="translate(34,175)">
+      <text${staticExport ? "" : ` class="vb-price-pop"`} x="0" y="20" font-family="${spec.font}" font-size="${priceSize}" font-weight="900" letter-spacing="-1.5" fill="${spec.priceFill}" ${priceStrokeAttr}>${esc(mainVal)}</text>
+    </g>
+    <text${staticExport ? "" : ` class="vb-rise" style="animation-delay:0.16s"`} x="34" y="226" font-family="${spec.font}" font-size="14" font-weight="600" fill="${spec.mutedFill}">原价 <tspan font-weight="800" fill="${spec.strongFill}">${esc(origVal)}</tspan>  ·  日均 <tspan font-weight="800" fill="${spec.strongFill}">${esc(dailyVal)}</tspan></text>
 
     <!-- Spec & Trait Pills -->
     <g>${pillSVGs.join("")}</g>
 
     <!-- Ticket Perforation Line -->
-    <line x1="16" y1="282" x2="704" y2="282" stroke="${spec.perfStroke}" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
+    <line${staticExport ? "" : ` class="vb-dash-march"`} x1="16" y1="282" x2="704" y2="282" stroke="${spec.perfStroke}" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>
 
     <!-- Bottom Metrics Row -->
-    <g>
+    <g${staticExport ? "" : ` class="vb-rise" style="animation-delay:0.22s"`}>
       <rect x="34" y="307" width="14" height="14" rx="3" fill="none" stroke="${spec.iconStroke}" stroke-width="1.5"/>
       <line x1="34" y1="312" x2="48" y2="312" stroke="${spec.iconStroke}" stroke-width="1.4"/>
       <line x1="38" y1="305" x2="38" y2="309" stroke="${spec.iconStroke}" stroke-width="1.5" stroke-linecap="round"/>
@@ -2282,6 +2454,7 @@ function generateCardSVG(calc, state, options = {}) {
     <text x="544" y="396" text-anchor="end" font-family="${spec.font}" font-size="12" font-weight="700" fill="${spec.footerFill}">${todayDot}</text>
 
     ${stampSVG}
+    ${staticExport ? "" : `<g class="vb-sheen" pointer-events="none"><rect x="0" y="-20" width="140" height="460" fill="url(#${spec.prefix}_sheen_grad)" transform="skewX(-18)"/></g>`}
   </g>
 
   <path d="${TICKET_PATH}" fill="none" stroke="${spec.outerBorder}" stroke-width="2"/>
