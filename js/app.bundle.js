@@ -687,9 +687,95 @@ function kitten(id, position, color = "#FFBB72", eyeStyle = "open", props = "") 
 }
 
 
-// === js/svg-art.js ===
+// === js/starlight.js ===
+// SVG fragments shared by the calculator, train and standalone trade card.
+// Inline the motion rules so an exported SVG needs no scripts or external styles.
+const stationMotion = `
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes star-breathe { 50% { transform:translateY(-3px) scale(1.015,1.025) } }
+  @keyframes star-blink { 0%,38%,44%,78%,84%,100% { transform:scaleY(1) } 41%,81% { transform:scaleY(.08) } }
+  @keyframes star-tail { 50% { transform:rotate(18deg) } }
+  @keyframes star-tilt { 0%,55%,100% { transform:rotate(-3deg) } 68%,84% { transform:rotate(8deg) } }
+  @keyframes star-pulse { 50% { transform:scale(1.14); opacity:.64 } }
+  @keyframes star-flash { 50% { transform:scale(.44) rotate(45deg); opacity:.42 } }
+  @keyframes star-meteor {
+    0%,14%,34%,100% { opacity:0 }
+    14% { transform:none }
+    18%,28% { opacity:1 }
+    34%,100% { transform:translate(-175px,83px) }
+  }
+  @keyframes star-drift { to { transform:translateX(-22px) } }
+  .star-breathe { transform-origin:0 74px;animation:star-breathe 3s ease-in-out infinite }
+  .star-blink { transform-origin:0 2px;animation:star-blink 4.7s ease-in-out infinite }
+  .star-tail { transform-origin:48px 57px;animation:star-tail 2.5s ease-in-out infinite }
+  .star-tilt { transform-origin:0 28px;animation:star-tilt 6s ease-in-out infinite }
+  .star-pulse { animation:star-pulse 2s ease-in-out infinite }
+  .star-flash { animation:star-flash 2.5s ease-in-out infinite }
+  .star-meteor { animation:star-meteor 6s linear infinite }
+  .star-drift { animation:star-drift 9s ease-in-out infinite alternate }
+}`;
+function starField(width, height, staticExport = false) {
+  return Array.from({length: Math.ceil(width/12)}, (_,i) => {
+    const x = (19 + i*137) % width;
+    const y = 9 + (i*37 + i*i*7) % (height-18);
+    return i%4 ? `<circle cx="${x}" cy="${y}" r="${i%3 === 0 ? 1.7 : 1}" fill="#FFF1DE" opacity=".72"/>`
+      : `<g transform="translate(${x} ${y})"><path class="star-flash"${staticExport ? "" : ` style="animation-delay:-${i%7*.35}s"`} d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#FFE5A1"/></g>`;
+  }).join("");
+}
+function fallingStar(x,y) {
+  return `<g transform="translate(${x} ${y})"><g class="star-meteor" fill="#FFF4CA" opacity="0">
+    <path d="M-1-1L70-33 1 2Z"/><circle r="3"/>
+  </g></g>`;
+}
+function crescent(x, y, scale = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    <circle r="44" fill="#FFDC97" opacity=".09"/><circle r="34" fill="#FFF3AD" opacity=".13"/>
+    <path d="M6-25A26 26 0 1 0 25 7A22 22 0 0 1 6-25" fill="#FFE7A0"/>
+  </g>`;
+}
+function stationCat(fur = "#FFF5DB", conductor = true) {
+  const edge = "#392745";
+  return `<g stroke="${edge}" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
+    <g class="star-tail">
+      <path d="M31 49Q77 62 72 26C66 10 92 5 94 27Q97 77 40 71" fill="#FFA865"/>
+      <path d="M74 32l18 1m-21 11 17 7" stroke="#C86B42" stroke-width="6"/>
+    </g>
+    <g class="star-breathe">
+      <path d="M-48 38Q-64 77-30 78H35Q64 76 48 36Q10-14-48 38Z" fill="${fur}"/>
+      <path d="M-45 30L-71 49l16 1-3 12 30-23" fill="#F9717D"/>
+      <path d="M-48 28Q0 51 48 28L42 45Q0 61-42 45Z" fill="#F9717D"/>
+      <g class="star-tilt">
+        <path d="M-60-9Q-62-61-51-57Q-40-56-23-37Q0-43 23-37Q42-57 51-57Q62-58 60-9C83 54-81 54-60-9Z" fill="${fur}"/>
+        <path d="M-59-10Q-60-58-51-55Q-38-51-25-36Q-33-12-59-10" fill="#FFAA61" stroke="none"/>
+        <path d="M24-36Q48-59 53-55Q59-49 58-10Q29-8 24-36" fill="#695572" stroke="none"/>
+        <path d="M-51-23L-50-45L-35-32ZM51-23L50-45L35-32Z" fill="#FE998F" stroke="none"/>
+        <g class="star-blink" stroke="none" fill="${edge}">
+          <ellipse cx="-25" cy="1" rx="6.8" ry="8.6"/><ellipse cx="25" cy="1" rx="6.8" ry="8.6"/>
+          <circle cx="-27" cy="-2" r="2.8" fill="white"/><circle cx="23" cy="-2" r="2.8" fill="white"/>
+        </g>
+        <path d="M-9 9Q-4 16 0 9Q4 16 9 9M-2 5H2L0 7Z" stroke-width="2.8" fill="none"/>
+        <path d="M-49 6l-19-3m20 10-17 5m114-12 19-3m-20 10 17 5" stroke-width="2"/>
+        <path d="M-41 10h8m66 0h8" stroke="#FE9E9F" stroke-width="7"/>
+        ${conductor ? `<g transform="rotate(-9 0 -43)">
+          <path d="M-31-40L-41-62Q-48-76 0-82Q46-78 41-62L31-40Z" fill="#53528C"/>
+          <path d="M-34-49Q0-55 34-49L32-41H-32Z" fill="#FFC359" stroke-width="2"/>
+          <path d="M-34-40Q0-46 34-40Q5-20-34-40Z" fill="#30274E"/>
+          <path d="M0-75L4-68L13-67L7-61L8-53L0-57L-8-53L-7-61L-13-67L-4-68Z" fill="#FFDB77" stroke-width="2"/>
+        </g>` : ""}
+      </g>
+      <g transform="translate(0 56)">
+        <circle class="star-pulse" r="35" fill="#FFCF55" stroke="none" opacity=".18"/>
+        <path d="M-6-21Q0-34 6-21L11-11L24-9Q35-7 26 2L17 10L19 22Q20 32 10 27L0 21L-10 27Q-20 32-19 22L-17 10L-26 2Q-35-7-24-9L-11-11Z" fill="#FFCD55" stroke="#944F36" stroke-width="2.7"/>
+        <path d="M-6-11L-1-20" stroke="#FFF4BC" stroke-width="4"/>
+        <path d="M-6 1v2m12-2v2" stroke-width="3"/>
+      </g>
+      <path d="M-44 49C-26 35-11 45-18 59C-27 73-49 68-44 49ZM44 49C26 35 11 45 18 59C27 73 49 68 44 49Z" fill="${fur}"/>
+    </g>
+  </g>`;
+}
 
-// Vbalance — Original Tangerine Citrus SVG Artwork, Segment Gauge, Wax Seal & Juice Splash FX
+
+// === js/svg-art.js ===
 const FAQ_ITEMS = [
   {
     no: "No.01",
@@ -871,19 +957,24 @@ function renderPawGaugeSVG(ratio = 0.58, tier = "high") {
   const tint = { low: "#FF9888", mid: "#FFC279", high: "#F89BBE" }[tier] || "#F89BBE";
   const pad = "M18 62C25 55 27 38 50 38S75 55 82 62C100 84 80 99 61 92Q50 88 39 92C20 99 0 84 18 62Z";
   const toes = [[13,39,-24],[36,19,-10],[64,19,10],[87,39,24]];
-  return `<svg viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="剩余价值 ${label}">
-    <defs><clipPath id="paw-pad"><path d="${pad}"/></clipPath></defs>
-    <g fill="${tint}" stroke="#8D4B70" stroke-width="2.2">
+  return `<svg viewBox="-8 -5 116 118" width="100%" height="100%" role="img" aria-label="剩余价值 ${label}">
+    <defs>
+      <linearGradient id="bean-light" x2="0" y2="1">
+        <stop stop-color="#FFF1E7"/><stop offset="1" stop-color="${tint}"/>
+      </linearGradient>
+      <clipPath id="paw-pad"><path d="${pad}"/></clipPath></defs>
+    <path d="M17 57C-10 55-12 13 12 19L19 21C19-7 45-5 50 8C57-6 81-6 81 21C108 9 114 54 84 57C110 88 86 110 67 103Q50 98 33 103C9 110-8 85 17 57Z" fill="#FFF6E7" stroke="#996377" stroke-width="2.6"/>
+    <g fill="url(#bean-light)" stroke="#B7667A" stroke-width="2">
       ${toes.map(([x,y,a],i) => `<g transform="translate(${x} ${y}) rotate(${a})">
         <g class="paw-toe" style="--toe:${i}">
-          <ellipse rx="10" ry="14"/><ellipse cx="-3" cy="-6" rx="3" ry="4" fill="white" opacity=".62" stroke="none"/>
+          <ellipse rx="9" ry="12"/><ellipse cx="-3" cy="-6" rx="3" ry="4" fill="white" opacity=".62" stroke="none"/>
         </g></g>`).join("")}
     </g>
-    <path d="${pad}" fill="#FFE9F1"/>
+    <path d="${pad}" fill="#FFE5EB"/>
     <g clip-path="url(#paw-pad)">
       <rect class="paw-level" x="8" y="${94 - fraction * 56}" width="84" height="${fraction * 56}" fill="${tint}"/>
     </g>
-    <path d="${pad}" fill="none" stroke="#8D4B70" stroke-width="2.6"/>
+    <path d="${pad}" fill="none" stroke="#B7667A" stroke-width="2"/>
     <g text-anchor="middle" fill="#47203E" font-weight="800">
       <text x="50" y="67" font-family="var(--font-mono)" font-size="${Math.min(20,88/label.length)}">${label}</text>
       <text x="50" y="82" font-size="10">${multi ? "多期" : "剩余"}</text>
@@ -919,50 +1010,107 @@ function renderSplitCitrusSVG(shares, colors) {
     </svg>
   `;
 }
-
-function yarnBall() {
-  return `<g class="yarn-spin">
-    <circle r="23" fill="#FF8894" stroke="#783D40" stroke-width="3"/>
-    <path d="M-20 10Q-2 5 9 -20 M-15 16Q6 8 15 -16 M-20 -9Q-9 -6 -5 1 M-14 -16L1 -6 M0 20L19 1 M10 18L20 9" fill="none" stroke="#FFD6C7" stroke-width="3" stroke-linecap="round"/>
-  </g>`;
-}
-
-function sparkle(x, y, delay) {
-  return `<g transform="translate(${x} ${y})"><path class="es-twinkle" style="animation-delay:${delay}s" fill="#FFBB46" d="M0 -13Q2 -2 12 0Q2 2 0 13Q-2 2 -12 0Q-2 -2 0 -13"/></g>`;
-}
 function renderEmptySceneSVG() {
-  return `<svg class="mochi-scene" viewBox="0 0 280 126" width="260" height="118" aria-hidden="true" style="display:block;max-width:100%;margin:0 auto 10px">
-    <ellipse cx="140" cy="110" rx="86" ry="7" fill="var(--border)" opacity=".6"/>
-    ${sparkle(64,46,0)}${sparkle(202,31,-1)}
-    ${kitten("empty-kitten", "translate(133 64) scale(.67)", "#FFBE77", "wink")}
-    <g transform="translate(186 94) scale(.76)">${yarnBall()}</g>
+  return `<svg class="station-welcome" viewBox="0 0 400 180" aria-hidden="true">
+    <defs>
+      <linearGradient id="welcome-sky" x2="0" y2="1">
+        <stop stop-color="#292553"/><stop offset=".62" stop-color="#7767BB"/><stop offset="1" stop-color="#FFBAA9"/>
+      </linearGradient>
+    </defs>
+    <style>${stationMotion}</style>
+    <rect width="400" height="180" fill="url(#welcome-sky)"/>
+    ${starField(400,135)}${crescent(310,44,.78)}${fallingStar(176,8)}
+    <g class="star-drift" fill="#F7CEF1" opacity=".48">
+      <path d="M-20 123Q7 91 40 104Q65 67 95 105Q130 91 153 123Z"/>
+      <path d="M250 145Q262 101 305 116Q321 83 353 99Q400 60 446 98V166Z"/>
+    </g>
+    <path d="M0 128Q38 100 79 137Q108 126 145 146H264Q287 115 320 134Q347 100 400 115V180H0" fill="#E9DAFF"/>
+    <g transform="translate(194 91) scale(.91)">${stationCat()}</g>
+    <path fill="var(--card)" d="M0 135Q27 120 67 143Q95 124 120 154Q147 145 164 168Q196 158 219 169Q250 147 280 156Q305 124 342 145Q372 114 400 128V180H0Z"/>
   </svg>`;
 }
+
+// Repeat one skyline and one rail period so every layer loops without a seam.
+function skylineLayer() {
+  const towers = [39,54,23,46,74,58,32,45,21,66,33,57,38,51,75,27,64,43,35];
+  return towers.map((h,i) => {
+    const lights = Array.from({length:Math.floor(h/11)}, (_,j) =>
+      `<path d="M${j%2 ? 5 : 10} ${7+j*10}h4m4 0h4" stroke="${(i+j)%3 ? "#B5A4E1" : "#FFD595"}" stroke-width="3"/>`).join("");
+    return `<g transform="translate(${i*30} ${165-h})">
+      <rect width="31" height="${h}" fill="${i%2 ? "#51457C" : "#433B72"}"/>
+      ${i%4 === 1 ? '<path d="M6 0v-8h8v8m5 0v-17" fill="#433B72" stroke="#433B72" stroke-width="3"/>' : ""}
+      ${lights}</g>`;
+  }).join("");
+}
+
+function trainWheels(x, y, radius) {
+  return `<g transform="translate(${x} ${y})"><g class="rail-wheel">
+    <circle r="${radius}" fill="#774663" stroke="#271E46" stroke-width="4"/>
+    <path d="M-${radius-2} 0H${radius-2}M0 -${radius-2}V${radius-2}" stroke="#F2B679" stroke-width="3"/>
+    <circle r="4" fill="#FFF2CD"/>
+  </g></g>`;
+}
 function renderHandoverSVG() {
-  const paw = `<g class="bat-paw" stroke="#593328" stroke-width="3" stroke-linecap="round">
-    <ellipse cx="69" cy="48" rx="21" ry="15" fill="#FFF2DF"/>
-    <path d="M81 44l7 -1 M82 51h6" fill="none" stroke-width="2"/>
+  const skyline = skylineLayer();
+  const carriage = (x, fur) => `<g transform="translate(${x} 0)">
+    <g class="rail-bob">
+      <g transform="translate(49 101) scale(.54)">${stationCat(fur,false)}</g>
+      <rect x="3" y="115" width="93" height="36" rx="8" fill="#B5A6FF"/>
+      <rect x="0" y="112" width="99" height="9" rx="4" fill="#F5E1FF"/>
+      <path d="M8 140H90" stroke="#7163AD" stroke-width="5"/>
+      <ellipse cx="30" cy="114" rx="9" ry="6" fill="${fur}"/><ellipse cx="67" cy="114" rx="9" ry="6" fill="${fur}"/>
+      <path d="M50 143C24 129 44 120 50 131C58 120 74 129 50 143" fill="#FF838D" stroke-width="2"/>
+    </g>
+    ${trainWheels(22,152,11)}${trainWheels(78,152,11)}
   </g>`;
-  return `<svg class="mochi-scene" viewBox="0 0 720 164" aria-hidden="true">
-    <ellipse cx="360" cy="139" rx="308" ry="11" fill="#EF9563" opacity=".14"/>
-    <path d="M215 133 C266 147 304 123 287 111 S248 147 359 136 S440 109 428 116 S447 144 504 132" fill="none" stroke="#FF8894" stroke-width="3" stroke-linecap="round"/>
-    ${sparkle(43,78,0)}${sparkle(242,42,-1)}${sparkle(485,60,-.4)}${sparkle(670,88,-1.7)}
-    <g class="play-heart"><path d="M360 46C323 21 351 7 360 22C369 7 397 21 360 46" fill="#FF8291"/></g>
-    ${[false,true].map(right => `<g class="${right ? "playmate" : "player"}">
-      <g class="play-cat">${right
-        ? kitten("right-kitten", "translate(573 80) scale(-.84 .84)", "#FFF0D6", "happy", paw)
-        : kitten("left-kitten", "translate(147 80) scale(.84)", "#FFBB72", "open", paw)}</g>
-      <g transform="translate(${right ? 492 : 228} 110)">
-        <path class="paw-impact" d="M-9-17l-5-11M4-19l3-14M-7 16l-7 9M6 17l5 8" stroke="#FFB440" stroke-linecap="round" stroke-width="4"/>
+  return `<svg viewBox="0 0 1140 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <clipPath id="rail-cab"><rect x="600" y="0" width="100" height="109"/></clipPath>
+      <linearGradient id="rail-sky" x2="0" y2="1">
+        <stop stop-color="#211F4E"/><stop offset=".5" stop-color="#7862B2"/>
+        <stop offset=".8" stop-color="#FFAC9B"/>
+      </linearGradient>
+      <linearGradient id="rail-beam"><stop stop-color="#FFE997" stop-opacity=".85"/><stop offset="1" stop-color="#FFE997" stop-opacity="0"/></linearGradient>
+      <pattern id="rail-ties" width="42" height="21" patternUnits="userSpaceOnUse"><path d="M8 0L0 21H13L21 0Z" fill="#564471"/></pattern>
+    </defs>
+    <style>${stationMotion}</style>
+    <rect width="1140" height="204" fill="url(#rail-sky)"/>
+    ${starField(1140,100)}${crescent(743,43,.86)}${fallingStar(572,2)}${fallingStar(1010,18)}
+    <g class="rail-hills" fill="#9475BC">
+      ${[0,570,1140].map(x=>`<path transform="translate(${x} 0)" d="M0 94Q54 129 142 84T304 95T453 81Q504 58 570 94V168H0Z"/>`).join("")}
+    </g>
+    <g class="rail-city">${skyline}<g transform="translate(570)">${skyline}</g><g transform="translate(1140)">${skyline}</g></g>
+    <g class="rail-poles" stroke="#312854" stroke-width="5">
+      ${[0,380,760,1140].map(x=>`<g transform="translate(${x} 0)"><path d="M0 165V50M-16 67H16M-12 57H12"/><path d="M0 57Q190 121 380 57M0 67Q190 112 380 67" stroke-width="1.5" fill="none"/></g>`).join("")}
+    </g>
+    <rect y="165" width="1140" height="40" fill="#241E44"/>
+    <path d="M0 165H1140" stroke="#FFC481" stroke-width="4"/>
+    <rect class="rail-ties" y="169" width="1182" height="13" fill="url(#rail-ties)"/>
+    <g stroke="#31203E" stroke-width="3" stroke-linejoin="round">
+      <path d="M423 144H702" stroke-width="8"/>
+      ${carriage(389,"#FFBC7C")}${carriage(494,"#E1D2FF")}
+      <g class="rail-bob">
+        <g clip-path="url(#rail-cab)"><g transform="translate(647 85) scale(.76)">${stationCat()}</g></g>
+        <rect x="603" y="109" width="88" height="42" rx="8" fill="#F67182"/>
+        <rect x="600" y="105" width="94" height="10" rx="4" fill="#FFCE80"/>
+        <ellipse cx="625" cy="106" rx="10" ry="6" fill="#FFF5DB"/><ellipse cx="669" cy="106" rx="10" ry="6" fill="#FFF5DB"/>
+        <path d="M711 119L707 91H729L725 119" fill="#68497B"/>
+        <rect x="702" y="86" width="32" height="10" rx="4" fill="#FFCB75"/>
+        <rect x="681" y="111" width="71" height="38" rx="14" fill="#F9878C"/>
+        <path d="M700 113V146M729 113V146" stroke="#FFD590" stroke-width="6"/>
+        <path d="M601 148H754L766 159H732" fill="#FFB462"/>
+        <path d="M752 124L871 90V159L752 136Z" stroke="none" fill="url(#rail-beam)"/>
+        <ellipse cx="752" cy="130" rx="7" ry="10" fill="#FFF7C6"/>
+        <path d="M643 118l4 6 8 1-6 6 2 7-8-4-7 4 1-7-6-6 8-1Z" fill="#FFF09E" stroke-width="2"/>
       </g>
-      <g transform="translate(${right ? 653 : 67} 53)">
-        <path class="play-note" fill="#FA81A3" d="M0 10C-28-9-5-17 0-6C5-17 28-9 0 10"/>
-      </g>
-    </g>`).join("")}
-    <g transform="translate(252 114)"><g class="yarn-roll">
-      <ellipse class="yarn-shadow" cy="25" rx="24" ry="4" fill="#854158" opacity=".25"/>
-      <g class="yarn-hop">${yarnBall()}</g>
-    </g></g>
+      ${trainWheels(618,149,14)}${trainWheels(674,149,14)}${trainWheels(718,152,11)}
+    </g>
+    <g transform="translate(718 83)">
+      ${[0,1,2,3].map(i=>`<path class="rail-steam" style="animation-delay:-${i*.6}s" fill="${i%2?"#FFDBE6":"#FFF5E7"}" d="M0 8C-21-5-7-14 0-5C7-14 21-5 0 8"/>`).join("")}
+    </g>
+    <g class="rail-burst" transform="translate(563 56)" opacity="0">
+      ${Array.from({length:10},(_,i)=>`<g transform="rotate(${i*36})"><path d="M0 21V36" stroke="#FFE79D" stroke-width="4" stroke-linecap="round"/></g>`).join("")}
+    </g>
   </svg>`;
 }
 
@@ -1089,6 +1237,7 @@ function renderSparkDots(color) {
 
 
 // === js/card-generator.js ===
+
 // 9-Theme Mochi Cat Dynamic SVG Trade Card Generator, Live Daily /card.svg URL Builder, PNG Exporter & Forum Post Builder
 
 
@@ -1107,7 +1256,7 @@ function renderBrandIcon(staticExport = false) {
     : `<g transform="translate(48,39)"><g class="vb-wiggle">${img}</g></g>`;
 }
 const CARD_THEMES = [
-  { id: "squad", name: "窗边小憩", dot: "#8969C4", bgPreview: "#EEE5FF", dark: false },
+  { id: "squad", name: "星夜列车", dot: "#FFCD76", bgPreview: "#393063", dark: true },
   { id: "tangerine", name: "暖阳猫", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
   { id: "obsidian", name: "墨夜", dot: "#F2994A", bgPreview: "#181C2B", dark: true },
   { id: "sunset", name: "落日", dot: "#EE5B66", bgPreview: "#FFEFE9", dark: false },
@@ -1782,8 +1931,8 @@ function renderStamp(spec, verdict, deltaStr, staticExport = false) {
   );
 }
 
-// The window card has its own canvas, illustration and motion, independent of the ticket skins.
-function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName, expStr, todayDot,
+// The station card has its own canvas, illustration and motion, independent of the ticket skins.
+function renderStationCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName, expStr, todayDot,
   meterText, clampedRatio, pillItems, note, liveMode, staticExport, currency }) {
   const ink = "#29263F", muted = "#69647C";
   function caption(x, y, value, size, width, weight = 500, color = ink) {
@@ -1811,156 +1960,85 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
     [quoted ? "转让报价" : "购买原价", quoted ? formatMoney(calc.resalePrice, currency) : origVal],
     [quoted ? verdict : "日均成本", quoted ? formatMoney(calc.premium, currency, true) : dailyVal],
   ];
-  const motion = staticExport ? "" : `<style>
+  const motion = staticExport ? "" : `<style>${stationMotion}
     @media (prefers-reduced-motion: no-preference) {
-      @keyframes sill-night { 0%,14%,100% { opacity:0 } 42%,76% { opacity:1 } }
-      @keyframes sill-set { 0%,14%,100% { transform:none } 42%,76% { transform:translateY(132px) } }
-      @keyframes sill-moon { 0%,22%,97%,100% { transform:translateY(106px) } 48%,73% { transform:none } }
-      @keyframes sill-twinkle { 50% { opacity:.28; transform:scale(.6) } }
-      @keyframes sill-meteor {
-        0%,51%,60%,100% { opacity:0 }
-        51% { transform:translate(0,0) }
-        53%,57% { opacity:1 }
-        60%,100% { transform:translate(-170px,76px) }
-      }
-      @keyframes sill-dream {
-        0%,100% { opacity:0 }
-        22%,60% { opacity:1 }
-        from { transform:translate(472px,156px) scale(.5) }
-        to { transform:translate(443px,87px) scale(1.3) rotate(-12deg) }
-      }
-      @keyframes sill-sleep { 0%,76%,98%,100% { opacity:1 } 80%,94% { opacity:0 } }
-      @keyframes sill-wake { 0%,80%,83%,90%,93%,100% { opacity:0 } 81%,82%,84%,89%,91%,92% { opacity:1 } }
-      @keyframes sill-glint { 0% { transform:translateX(-84px) } 60%,100% { transform:translateX(560px) } }
-      .sill-night { animation:sill-night 14s ease-in-out infinite }
-      .sill-sun { animation:sill-set 14s ease-in-out infinite }
-      .sill-moon { animation:sill-moon 14s ease-in-out infinite }
-      .sill-star { animation:sill-twinkle 2s ease-in-out infinite }
-      .sill-meteor { animation:sill-meteor 14s linear infinite }
-      .sill-dream { animation:sill-dream 3.6s linear infinite }
-      .sill-sleep { animation:sill-sleep 14s linear infinite }
-      .sill-wake { animation:sill-wake 14s linear infinite }
-      .sill-glint { animation:sill-glint 4s ease-in-out infinite }
-      @keyframes sill-breathe { 50% { transform:scaleY(1.055) } }
-      @keyframes sill-ear { 42%,51% { transform:rotate(0) } 46% { transform:rotate(-12deg) } }
-      @keyframes sill-cloud { to { transform:translateX(22px) } }
-      @keyframes sill-tail { 50% { transform:rotate(9deg) } }
-      .sill-back { transform-origin:560px 233px; animation:sill-breathe 3.8s ease-in-out infinite }
-      .sill-ear { transform-origin:456px 185px; animation:sill-ear 5s infinite }
-      .sill-cloud { animation:sill-cloud 12s ease-in-out infinite alternate }
-      .sill-tail { transform-origin:651px 218px; animation:sill-tail 4.2s ease-in-out infinite }
+      @keyframes rail-dawn { 0%,32%,100% { opacity:0 } 55%,75% { opacity:1 } }
+      @keyframes rail-moon { 0%,32%,100% {transform:none} 55%,75% {transform:translateY(240px)} }
+      @keyframes rail-wink { 0%,90%,100% {transform:none} 95% {transform:scale(1.25)} }
+      @keyframes rail-glint { 0% { transform:translateX(-104px) } 60%,100% { transform:translateX(560px) } }
+      .rail-dawn { animation:rail-dawn 18s ease-in-out infinite }
+      .rail-moon { animation:rail-moon 18s ease-in-out infinite }
+      .rail-stop { animation:rail-wink 4s ease-in-out infinite }
+      .rail-glint { animation:rail-glint 5s ease-in-out infinite }
     }
   </style>`;
-  const stars = [[454,48,4],[525,85,3],[564,43,5],[493,64,3],[676,49,4],[647,97,5],[478,106,4],[535,34,2],[591,89,3]];
-  const night = staticExport ? "" : `<g class="sill-night" opacity="0">
-    <rect x="423" y="24" width="271" height="210" fill="url(#sill-nightfall)"/>
-    ${stars.map(([x,y,r], i) => `<g transform="translate(${x} ${y}) scale(${r/5})">
-      <path class="sill-star" style="animation-delay:-${i*.3}s" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7" fill="#FFF6C5"/>
-    </g>`).join("")}
-    <g class="sill-moon">
-      <circle cx="613" cy="68" r="32" fill="#FFF4CC" opacity=".13"/>
-      <path d="M618 46A23 23 0 1 0 635 75A20 20 0 0 1 618 46" fill="#FFF4CC"/>
-    </g>
-    <g class="sill-meteor" opacity="0" fill="#FFFBE5">
-      <path d="M639 37l59-24-56 28Z"/><circle cx="641" cy="39" r="3"/>
-    </g>
-  </g>`;
-  const skyline = [62,39,48,30,44,67,54,34,59,42,72,48].map((h,i) =>
-    `<path d="M${414+i*25} 212v-${h}h26v${h}" fill="#9B89B8"/>`).join("");
+  const lineEnd = 39 + 536*clampedRatio;
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="420" viewBox="0 0 720 420" role="img">
     <title>Vbalance · ${esc(rawTitle)} · ${esc(mainVal)}</title>
-    <desc>窗边小憩 · 剩余价值占原价 ${meterText}，到期日期 ${esc(expStr)}</desc>
+    <desc>星夜列车 · 剩余价值占原价 ${meterText}，到期日期 ${esc(expStr)}</desc>
     <defs>
-      <linearGradient id="sill-sky" x2="0" y2="1">
-        <stop stop-color="#9389D7"/><stop offset=".54" stop-color="#FFC2AD"/><stop offset="1" stop-color="#FFF1C9"/>
+      <linearGradient id="pass-sky" x1="0" x2="1" y1=".15" y2=".5">
+        <stop stop-color="#211F45"/><stop offset=".52" stop-color="#393063"/><stop offset="1" stop-color="#8272CB"/>
       </linearGradient>
-      <linearGradient id="sill-nightfall" x2="0" y2="1">
-        <stop stop-color="#272451"/><stop offset="1" stop-color="#B18BCE"/>
+      <linearGradient id="pass-dawn" x2="1" y2=".22">
+        <stop stop-color="#40284E"/><stop offset=".53" stop-color="#66386F"/><stop offset="1" stop-color="#FFB780"/>
       </linearGradient>
-      <clipPath id="sill-meter"><rect x="34" y="283" width="${556*clampedRatio}" height="8" rx="4"/></clipPath>
-      <clipPath id="sill-frame"><rect x="423" y="24" width="271" height="207" rx="22"/></clipPath>
+      <linearGradient id="pass-progress">
+        <stop stop-color="#775AD0"/><stop offset="1" stop-color="#D475A7"/>
+      </linearGradient>
+      <clipPath id="pass-horizon"><rect width="720" height="236"/></clipPath>
+      <clipPath id="pass-frame"><rect width="720" height="420" rx="26"/></clipPath>
+      <clipPath id="pass-meter"><rect x="39" y="268" width="${536*clampedRatio}" height="8" rx="4"/></clipPath>
     </defs>
     ${motion}
-    <rect x="1" y="1" width="718" height="418" rx="26" fill="#FFFCF8" stroke="#E5DFEB" stroke-width="2"/>
-    <g clip-path="url(#sill-frame)">
-      <rect x="423" y="24" width="271" height="210" fill="url(#sill-sky)"/>
-      <g class="sill-sun">
-      <circle cx="613" cy="94" r="44" fill="#FFF6C5" opacity=".23"/>
-      <circle cx="613" cy="94" r="32" fill="#FFF3C7"/>
-      </g>
-      ${night}
-      <g class="sill-cloud" fill="#FFF9F1" opacity=".66">
-        <path d="M408 93Q424 74 447 80C455 51 501 48 513 79Q535 74 550 93Z"/>
-        <path d="M592 122Q607 109 627 113Q650 76 683 108Q700 101 722 122Z"/>
-      </g>
-      <path d="M410 157Q468 109 528 145T715 117V224H410Z" fill="#C68EA3" opacity=".48"/>
-      ${skyline}
-      <path d="M443 162h9m65-5h7m101 6h8m42-10h8m-8 9h8" stroke="#FFE4A9" stroke-width="4"/>
-      ${staticExport ? "" : `<g class="sill-night" opacity="0">
-        <path d="M423 123H695V227H423Z" fill="#282049" opacity=".35"/>
-        <path d="M430 157h7m5 0h7m37 15h6m35 8h6m127-20h7m8 0h7m-22 8h7m-7 8h7m8-8h7" stroke="#FFDB84" stroke-width="4"/>
+    <g clip-path="url(#pass-frame)" font-family="${FONT_SANS}">
+      <rect width="720" height="420" fill="#FCFAFF"/>
+      <rect width="720" height="236" fill="url(#pass-sky)"/>
+      ${staticExport ? "" : `<g class="rail-dawn" opacity="0">
+        <rect width="720" height="236" fill="url(#pass-dawn)"/>
+        <circle cx="664" cy="106" r="52" fill="#FFE9AB" opacity=".17"/>
+        <circle cx="664" cy="106" r="34" fill="#FFF2AE"/>
       </g>`}
-      <path d="M509 24V226M423 123H695" stroke="#FFF6ED" stroke-width="7"/>
-      <path d="M542 71q7-3 11 4q3-8 11-7m0-14q5-1 8 4q1-5 7-5" fill="none" stroke="#61557B" stroke-width="2" stroke-linecap="round"/>
-    </g>
-    <rect x="407" y="227" width="295" height="13" rx="6.5" fill="#D6B7A8"/>
-    <rect x="407" y="225" width="295" height="9" rx="4.5" fill="#F4D6BF"/>
-    <ellipse cx="550" cy="231" rx="110" ry="6" fill="#916456" opacity=".21"/>
-    <!-- Sleeping calico -->
-    <g stroke="#493644" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-      <g class="sill-back">
-        <path d="M495 222C500 135 622 119 654 190Q672 232 633 232H494Z" fill="#FFF6E6"/>
-        <path d="M540 159Q553 201 592 182L612 151Q577 142 540 159" fill="#EFA469" stroke="none"/>
-        <path d="M598 149Q591 189 655 202Q649 162 598 149" fill="#62546A" stroke="none"/>
+      <g transform="translate(397 0)">
+        ${starField(316,202,staticExport)}
+        ${staticExport ? "" : fallingStar(178,4)}
       </g>
-      <path class="sill-tail" d="M644 207Q673 204 673 230C673 259 650 267 628 261C615 258 618 242 630 243Q654 247 650 230" fill="#EFA469"/>
-      <g class="sill-ear">
-      <path d="M444 191Q437 142 450 147L481 167" fill="#EFA469"/>
-      <path d="M449 184L447 156L468 171" fill="#FFB1AC" stroke="none"/>
+      <g clip-path="url(#pass-horizon)"><g class="rail-moon">${crescent(665,52,.9)}</g></g>
+      <g class="star-drift">
+        <path d="M383 224Q390 170 436 181Q465 151 513 195H614Q629 135 670 162Q700 112 754 143V236H383Z" fill="#D9B6F0" opacity=".63"/>
+        <path d="M375 236Q408 187 444 209Q473 175 521 211H610Q635 173 667 188Q709 153 752 177V236Z" fill="#FAD8DF"/>
       </g>
-      <path d="M444 182C463 162 490 157 509 167L531 148Q542 143 538 183C558 217 529 235 488 235C438 235 423 207 444 182Z" fill="#FFF6E6"/>
-      <path d="M444 183Q457 168 479 167Q478 188 461 192L437 198Q437 191 444 183" fill="#EFA469" stroke="none"/>
-      <path d="M509 169L532 150Q540 150 536 185Q513 196 509 169" fill="#62546A" stroke="none"/>
-      <path d="M519 171L532 158L531 176Z" fill="#FFBAB3" stroke="none"/>
-      <path d="M459 201q7 8 15 0m27 0q8 8 15 0M482 212q3 5 7 0q4 5 7 0" fill="none"/>
-      ${staticExport ? "" : `<g class="sill-wake" opacity="0" stroke="none">
-        ${[467,509].map(x => `<ellipse cx="${x}" cy="202" rx="10" ry="6" fill="#FFF6E6"/>
-          <ellipse cx="${x}" cy="201" rx="5" ry="7" fill="#493644"/>
-          <circle cx="${x-1.5}" cy="198" r="1.8" fill="white"/>`).join("")}
-      </g>`}
-      <path d="M486 209h6l-3 3Z" fill="#493644"/>
-      <path d="M450 207l-22-3m23 10-20 4m93-12 21-4m-21 11 20 3" stroke-width="1.7"/>
-      <path d="M459 211h6m45 0h6" stroke="#F6AEA5" stroke-width="5"/>
-      <path d="M453 234C449 218 480 217 481 234Q468 240 453 234ZM504 234C501 217 531 217 533 233Q523 240 504 234Z" fill="#FFF6E6"/>
-    </g>
-    ${staticExport ? "" : `<g class="sill-sleep" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      ${[0,1.2,2.4].map(delay => `<g class="sill-dream" opacity="0" style="animation-delay:-${delay}s">
-        <path stroke="#FFFCF8" stroke-width="5" d="M-5-5H5L-5 5H5"/>
-        <path stroke="#664681" stroke-width="2.5" d="M-5-5H5L-5 5H5"/>
-      </g>`).join("")}
-    </g>`}
-    <g font-family="${FONT_SANS}">
+      <g transform="translate(554 125) scale(1.14)">${stationCat()}</g>
+      <path d="M371 236Q407 215 435 224Q466 196 505 217Q531 207 571 229Q599 194 628 212Q660 173 688 196Q702 180 720 181V238H371Z" fill="#FCFAFF"/>
       ${renderBrandIcon(true)}
-      ${caption(69,46,"Vbalance",21,130,800)}
-      <circle cx="207" cy="39" r="4" fill="${liveMode ? "#238867" : "#8774B2"}"/>
-      ${caption(218,44,liveMode ? "动态估值" : "锁定快照",13,100,600,muted)}
-      ${caption(34,93,rawTitle,24,355,750)}
-      <text x="34" y="119" font-size="14" fill="${muted}">${specs.join(" · ")}</text>
-      ${caption(34,164,`剩余价值（${currName}）`,15,350,600,muted)}
-      ${caption(30,226,mainVal,68,362,800)}
-      ${caption(34,258,quoted ? `原价 ${origVal}    ·    日均 ${dailyVal}` : "按剩余天数折算",14,360,500,muted)}
-      <rect x="34" y="283" width="556" height="8" rx="4" fill="#EBE5F3"/>
-      <rect x="34" y="283" width="${556*clampedRatio}" height="8" rx="4" fill="#8969C4"/>
-      ${staticExport ? "" : `<g clip-path="url(#sill-meter)">
-        <path class="sill-glint" d="M36 291l6-8h16l-6 8Zm22 0 6-8h5l-6 8Z" fill="white" opacity=".42"/>
+      ${caption(69,46,"Vbalance",21,130,800,"#FFF9FF")}
+      <rect x="190" y="25" width="98" height="28" rx="14" fill="#FFFFFF" opacity=".12"/>
+      <circle cx="206" cy="39" r="4" fill="${liveMode ? "#82EDC2" : "#FFD07D"}"/>
+      ${caption(218,44,liveMode ? "动态估值" : "锁定快照",13,70,600,"#F6EFFF")}
+      ${caption(34,90,rawTitle,23,362,750,"#FFFFFF")}
+      <text x="34" y="114" font-size="14" fill="#DBCFF3">${specs.join(" · ")}</text>
+      ${caption(34,151,`剩余价值（${currName}）`,14,350,600,"#E5DAFF")}
+      ${caption(30,213,mainVal,62,351,800,"#FFE29B")}
+      <rect x="39" y="268" width="536" height="8" rx="4" fill="#E8E2F8"/>
+      <rect x="39" y="268" width="${536*clampedRatio}" height="8" rx="4" fill="url(#pass-progress)"/>
+      ${staticExport ? "" : `<g clip-path="url(#pass-meter)">
+        <path class="rail-glint" d="M36 276l6-8h16l-6 8Zm22 0 6-8h5l-6 8Z" fill="white" opacity=".46"/>
       </g>`}
-      <text x="686" y="293" text-anchor="end" fill="#68469D" font-size="17" font-weight="750">${meterText}</text>
-      ${metrics.map(([label,value],i)=> caption(34+i*167,325,label,13,150,500,muted) +
-        caption(34+i*167,354,value,21,152,750,i===3 && quoted ? (calc.verdict==="discount" ? "#15745A" : "#AD4060") : ink)).join("")}
-      <path d="M34 375H686" stroke="#E7E1EC"/>
-      ${caption(34,401,note || "VPS 剩余价值计算器",13,508,500,muted)}
-      <text x="686" y="401" text-anchor="end" fill="${muted}" font-size="13">${esc(todayDot)}</text>
+      <g transform="translate(${lineEnd} 272)">
+        <g class="rail-stop">
+          <circle r="11" fill="#794BB3" stroke="#FCFAFF" stroke-width="2"/>
+          <path d="M0-7L2-2L7-2L3 1L4 6L0 3L-4 6L-3 1L-7-2L-2-2Z" fill="#FFE2A3"/>
+        </g>
+      </g>
+      <text x="686" y="279" text-anchor="end" fill="#663F9B" font-size="19" font-weight="750">${meterText}</text>
+      ${metrics.map(([label,value],i)=> caption(34+i*167,316,label,14,150,500,muted) +
+        caption(34+i*167,347,value,21,152,750,i===3 && quoted ? (calc.verdict==="discount" ? "#15745A" : "#AD4060") : ink)).join("")}
+      <path d="M34 369H686" stroke="#E4DEF1"/>
+      ${caption(34,note ? 389 : 398,quoted ? `原价 ${origVal} · 日均 ${dailyVal}` : "VPS 剩余价值计算器",13,514,500,muted)}
+      ${note ? caption(34,407,note,13,534,500,muted) : ""}
+      <text x="686" y="398" text-anchor="end" fill="${muted}" font-size="13">${esc(todayDot)}</text>
     </g>
+    <rect x=".75" y=".75" width="718.5" height="418.5" rx="26" fill="none" stroke="#8774BE" stroke-opacity=".42" stroke-width="1.5"/>
   </svg>`;
 }
 function generateCardSVG(calc, state, options = {}) {
@@ -2015,7 +2093,7 @@ function generateCardSVG(calc, state, options = {}) {
     (first.item.traits || []).slice(0, 4).forEach((t) => pillItems.push({ t, isTrait: true }));
   }
   if (themeId === "squad") {
-    return renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName, expStr, todayDot,
+    return renderStationCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName, expStr, todayDot,
       meterText, clampedRatio, pillItems, note, liveMode, staticExport, currency: state.targetCurrency });
   }
   const spec = THEME_SPECS[themeId];
@@ -3489,6 +3567,7 @@ function updateReceipt() {
 
   // Empty State Receipt
   if (calc.empty) {
+    if ($("#fillDemoBtn", card)) return;
     state.wasEmpty = true;
     state.lastVerdict = null;
     heroRoller = null;
@@ -3498,39 +3577,20 @@ function updateReceipt() {
         <span class="status-tag mid">等待输入</span>
       </div>
       ${renderEmptySceneSVG()}
-      <div class="empty-paper">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <div style="display:flex;flex-direction:column;gap:8px;width:62%;">
-            <div class="skel-line" style="height:18px;width:85%;"></div>
-            <div class="skel-line" style="width:60%;"></div>
-          </div>
-          <div class="ep-stamp-mini" style="width:46px;height:46px;border:2px solid var(--stamp-red);border-radius:50%;display:grid;place-items:center;color:var(--stamp-red);font-family:var(--font-stamp);font-size:13px;font-weight:700;">待盖章</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div class="skel-line" style="width:100%;height:7px;"></div>
-          <div style="display:flex;gap:10px;">
-            <div class="skel-line" style="flex:1;height:12px;"></div>
-            <div class="skel-line" style="flex:1;height:12px;"></div>
-          </div>
-        </div>
+      <div class="station-prompt">
+        <strong>这台 VPS 还值多少？</strong>
+        <p>输入购买价格和到期时间，即可查看剩余价值。</p>
       </div>
       <div style="margin-top:16px;">${renderTipBox(TIPS_EMPTY)}</div>
       <div class="action-row">
         <button class="btn-primary" id="fillDemoBtn">
-          <span class="wand-icon">🐾</span>
+          <span class="wand-icon" aria-hidden="true">✦</span>
           <span>填入示例看看</span>
         </button>
         <button class="btn-ghost" id="resetBtn">重置</button>
       </div>
     `;
     bindReceiptActions(card, calc);
-    $("#citrusGaugeWrap", card)?.addEventListener("click", (ev) => {
-      const g = ev.currentTarget;
-      g.classList.remove("is-squeezed");
-      void g.offsetWidth;
-      g.classList.add("is-squeezed");
-      spawnJuiceBurst(ev.clientX, ev.clientY, 10);
-    });
     return;
   }
 
@@ -3543,8 +3603,6 @@ function updateReceipt() {
 
   const tierLabel = calc.isMultiCycle ? `跨 ${calc.avgRatio.toFixed(1)} 周期` : (calc.tier === "high" ? "剩余充足" : calc.tier === "mid" ? "剩余适中" : "即将到期");
   const tierColor = calc.tier === "high" ? "var(--tier-high)" : calc.tier === "mid" ? "var(--tier-mid)" : "var(--tier-low)";
-  const circum = 2 * Math.PI * 32;
-  const dashOffset = circum * (1 - Math.max(0, Math.min(1, calc.avgRatio)));
   const meta = CURRENCIES[state.targetCurrency] || CURRENCIES.CNY;
   const parts = splitMoneyParts(calc.totalRemainingTarget, meta.decimals);
   const verdictChanged = calc.verdict !== state.lastVerdict;
@@ -3595,7 +3653,7 @@ function updateReceipt() {
 
       <div class="action-row">
         <button class="btn-primary" id="openCardBtn">
-          <span>🐾</span>
+          <span aria-hidden="true">✦</span>
           <span id="openCardLabel">生成交易卡片</span>
         </button>
         <button class="btn-ghost" id="resetBtn">重置</button>
@@ -3614,7 +3672,8 @@ function updateReceipt() {
       g.classList.remove("is-squeezed");
       void g.offsetWidth;
       g.classList.add("is-squeezed");
-      spawnJuiceBurst(ev.clientX, ev.clientY, 10);
+      const rect = g.getBoundingClientRect();
+      spawnJuiceBurst(rect.left + rect.width/2, rect.top + rect.height/2, 10);
     });
   } else {
     // Subtle pulse feedback on value edits
@@ -3624,6 +3683,7 @@ function updateReceipt() {
   }
 
   // Update live rolling numbers & visuals smoothly
+  heroRoller.el.style.setProperty("--amount-size", `${145 / (parts.text.length + meta.symbol.length + 0.6)}cqi`);
   heroRoller.set(parts.text, { prefix: `${parts.sign}${meta.symbol}`, animate: true });
   const first = calc.validItems[0];
   const origHint =
@@ -3879,32 +3939,49 @@ function renderCardSwatches() {
   });
 }
 
-// --- Playful kittens ---
 function initShowcaseBanner() {
   const art = $("#handoverArt");
-  if (art) art.innerHTML = renderHandoverSVG();
-  const banner = $("#storyBanner");
-  if (!banner || !art) return;
-  banner.addEventListener("click", (e) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = art.getBoundingClientRect();
-    spawnJuiceBurst(e.detail ? e.clientX : rect.left + rect.width / 2,
-      e.detail ? e.clientY : rect.top + rect.height / 2, 16);
-    for (const [i, cat] of $$(".play-cat", art).entries()) {
-      cat.animate([
-        { transform: "translateY(0)" },
-        { transform: `translateY(-15px) rotate(${i ? 7 : -7}deg)`, offset: .4 },
-        { transform: "scale(1.08,.88)", offset: .8 },
-        { transform: "none" },
-      ], { duration: 540, delay: i * 95, easing: "ease-out" });
+  if (!art) return;
+  art.innerHTML = renderHandoverSVG();
+  const pause = $("#railPause");
+  const boost = $("#railBoost");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = false;
+  let timer;
+  function setSpeed(rate) {
+    for (const animation of art.getAnimations?.({ subtree: true }) || []) {
+      if (animation.animationName?.startsWith("rail-")) animation.updatePlaybackRate?.(rate);
     }
+  }
+  function updateControls() {
+    clearTimeout(timer);
+    setSpeed(1);
+    art.classList.toggle("is-paused", paused || reduced.matches);
+    pause.hidden = boost.hidden = reduced.matches;
+    pause.setAttribute("aria-label", paused ? "继续列车动画" : "暂停列车动画");
+    pause.classList.toggle("paused", paused);
+    boost.disabled = paused;
+    boost.textContent = "列车加速";
+  }
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    updateControls();
   });
-  banner.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      if (!e.repeat) banner.click();
-    }
-  });
+  reduced.addEventListener("change", updateControls);
+  function accelerate() {
+    if (paused || reduced.matches) return;
+    clearTimeout(timer);
+    setSpeed(2.6);
+    boost.textContent = "加速中…";
+    $(".rail-burst", art).animate([
+      { opacity:1, transform:"translate(563px,56px) scale(.3)" },
+      { opacity:0, transform:"translate(563px,56px) scale(1.7)" },
+    ], { duration:650, easing:"ease-out" });
+    timer = setTimeout(updateControls, 3200);
+  }
+  boost.addEventListener("click", accelerate);
+  art.addEventListener("click", accelerate);
+  updateControls();
 }
 
 // --- Bootstrap & Global Event Wiring ---

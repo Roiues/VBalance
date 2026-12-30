@@ -123,18 +123,14 @@
         </aside>
       </div>
 
-      <!-- Full-Width Dynamic Mochi Cats -->
-      <div class="story-banner surface" data-enter style="--enter:3" data-observe-anim id="storyBanner" role="button" tabindex="0" aria-label="逗逗两只小猫">
-        <div class="story-side">
-          <h4>猫咪估价</h4>
-          <p>按剩余天数折算价值</p>
-        </div>
+      <section class="story-banner surface" data-enter style="--enter:3" data-observe-anim id="storyBanner" aria-label="星夜列车">
         <div id="handoverArt" class="story-art-slot"></div>
-        <div class="story-side story-side-right">
-          <h4>一键分享</h4>
-          <p>生成团子猫动态卡与论坛帖</p>
+        <div class="rail-controls">
+          <strong>星夜列车</strong>
+          <button type="button" id="railBoost">列车加速</button>
+          <button type="button" id="railPause" aria-label="暂停列车动画"></button>
         </div>
-      </div>
+      </section>
     </section>
 
     <footer class="site-footer">
@@ -158,14 +154,18 @@
             <button class="seg-btn" data-mTab="post" style="padding:5px 14px;font-size:12.5px;">交易帖</button>
           </div>
         </div>
-        <button class="icon-btn" id="closeCardModal" aria-label="关闭弹窗">✕</button>
+        <button class="icon-btn" id="closeCardModal" aria-label="关闭弹窗">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
 
       <div id="modalCardPane" class="modal-body-grid">
         <div class="card-stage" id="cardStage">
           <div class="card-tilt" id="cardTilt"></div>
           <div class="stage-bar">
-            <span class="stage-meta mono">720 × 420 SVG · 团子猫系列</span>
+            <span class="stage-meta mono">720 × 420 SVG<span class="stage-series"> · 团子猫系列</span></span>
             <button class="text-btn muted" id="replayCardBtn">↻ 重播动效</button>
           </div>
         </div>

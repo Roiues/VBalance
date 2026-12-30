@@ -97,7 +97,7 @@ function showLogin(configured = true) {
 
 // --- Traffic Analytics (PV/UV Trend SVG, 24h Bars, Breakdowns) ---
 const THEME_META = {
-  squad: { name: "窗边小憩", dot: "#8969C4" },
+  squad: { name: "星夜列车", dot: "#8969C4" },
   tangerine: { name: "暖阳猫", dot: "#ff7a14" },
   obsidian: { name: "墨夜", dot: "#f0923a" },
   sunset: { name: "落日", dot: "#ff7e5f" },

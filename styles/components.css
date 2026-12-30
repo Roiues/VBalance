@@ -1202,7 +1202,7 @@
 .status-tag.mid { color: var(--flat); background: var(--flat-bg); }
 .status-tag.low { color: var(--loss); background: var(--loss-bg); }
 
-/* Hero Value + Radial Ring */
+/* Hero value and paw gauge */
 .receipt-hero {
   display: flex;
   align-items: center;
@@ -1213,6 +1213,7 @@
 
 .hero-amount {
   font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-size: min(44px, var(--amount-size, 19cqi));
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -1225,54 +1226,24 @@
   line-height: 1.45;
 }
 
-.ring-wrap {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  flex-shrink: 0;
+.station-welcome { width:100%; display:block; border-radius:16px; }
+.station-prompt { text-align:center; margin-top:10px; }
+.station-prompt strong { font-size:19px; }
+.station-prompt p { font-size:13px; color:var(--muted-foreground); margin-top:5px; }
+.receipt-card .receipt-header { margin-bottom:16px; }
+.receipt-card .receipt-label { font-size:15px; }
+.receipt-card .receipt-hero {
+  padding:12px 14px;
+  background:linear-gradient(115deg,var(--secondary),var(--primary-soft));
+  border-radius:16px;
+  gap:6px;
 }
+.receipt-hero > div { container-type:inline-size; flex:1; }
 
-.ring-wrap svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.ring-track {
-  fill: none;
-  stroke: var(--secondary);
-  stroke-width: 7;
-}
-
-.ring-fill {
-  fill: none;
-  stroke: var(--tier-high);
-  stroke-width: 7;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
-}
-
-.ring-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-family: var(--font-mono);
-}
-
-.ring-center strong {
-  font-size: 13.5px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.ring-center span {
-  font-size: 10px;
-  color: var(--muted-foreground);
-  margin-top: 2px;
+.breakdown-cell .v { overflow-wrap:anywhere; }
+@media (max-width:480px) {
+  .receipt-hero .citrus-gauge-wrap { width:76px; height:78px; }
+  .station-prompt p { font-size:12px; }
 }
 
 /* Linear Usage Bar */
@@ -1542,46 +1513,48 @@
 .btn-ghost:hover { border-color: var(--muted-foreground); }
 .btn-ghost:active { transform: scale(0.96); }
 
-/* Narrative Conveyor Banner */
+/* Star train panorama */
 .story-banner {
-  background-image: linear-gradient(110deg, var(--bg-aura-1), transparent 45%, var(--bg-aura-2));
-  margin-top: 22px;
-  padding: 18px 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: box-shadow 0.3s ease, transform 0.3s var(--ease-out);
+  position:relative;
+  margin-top:22px;
+  overflow:hidden;
+  color:#fff;
+  background:#262142;
 }
-
-.story-banner:hover {
-  box-shadow: var(--shadow-float);
+.story-art-slot svg { display:block; width:100%; height:clamp(170px,17vw,204px); }
+.rail-controls {
+  position:absolute;
+  left:24px;
+  top:20px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:6px;
+  border-radius:24px;
+  background:#211A49D9;
+  box-shadow:0 0 0 1px #ffffff38;
 }
-
-.story-art-slot {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
+.rail-controls strong { font-size:14px; padding:0 6px 0 10px; }
+.rail-controls button {
+  color:white;
+  height:32px;
+  font-size:12px;
+  font-weight:650;
+  background:#FFFFFF24;
+  border-radius:20px;
+  padding:0 12px;
 }
-
-.story-banner svg {
-  width: 100%;
-  max-width: 780px;
-  height: auto;
-  display: block;
+.rail-controls button:hover { background:#FFFFFF42; }
+.rail-controls button:focus-visible { outline-color:white; }
+.rail-controls button:disabled { opacity:.5; cursor:default; }
+#railPause { width:32px; padding:0; }
+#railPause::before { content:""; display:block; width:10px; height:12px; margin:auto; border-inline:3px solid; }
+#railPause.paused::before { width:0; height:0; border:7px solid transparent; border-left:11px solid; margin-left:12px; }
+@media (max-width: 860px) {
+  .story-art-slot svg { height:clamp(134px, 30vw, 194px); }
+  .rail-controls { position:static; padding:7px 12px 12px; box-shadow:none; border-radius:0; background:#241E44; }
+  .rail-controls strong { margin-right:auto; padding:0; }
 }
-
-.story-side {
-  flex-shrink: 0;
-  width: 148px;
-}
-
-.story-side-right { text-align: right; }
-.story-side h4 { font-size: 15.5px; font-weight: 800; color: var(--foreground); letter-spacing: -0.01em; }
-.story-side p { font-size: 12.2px; color: var(--muted-foreground); margin-top: 4px; line-height: 1.45; }
 
 /* Custom Animated Tangerine Select Dropdown (replaces ugly native OS menu) */
 .cselect {
@@ -2303,8 +2276,18 @@ select.cselect-native {
   .card-stage { padding: 16px 14px 12px; min-height: 240px; }
   .field-row-2 { grid-template-columns: 1fr; }
   .specs-grid { grid-template-columns: repeat(2, 1fr); }
-  .story-banner { flex-direction: column; text-align: center; }
-  .story-art-slot { width: 100%; flex: none; }
-  .story-side-right { text-align: center; }
   .ticket-divider { margin: 16px -16px; }
+}
+
+@media (max-width: 420px) {
+  .modal-backdrop { padding: 8px; }
+  .modal-shell { padding: 14px; max-height: 95dvh; }
+  .modal-head { margin-bottom: 12px; }
+  .modal-head-left { gap: 6px; }
+  .modal-head-left h2 { font-size: 15px; }
+  .card-stage { min-height: 0; padding: 10px 8px; gap: 10px; }
+  .stage-series { display: none; }
+  .theme-swatch { font-size: 12px; padding: 10px 5px; gap: 4px; }
+  .swatch-dot { width: 15px; height: 15px; }
+  .export-grid .btn-ghost { font-size: 12px; padding: 0 4px; }
 }

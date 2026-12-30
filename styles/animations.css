@@ -372,159 +372,29 @@ html[data-intro] [data-enter] {
   50% { opacity: 0.3; }
 }
 
-/* 9. Empty State Receipt Skeleton */
-.empty-paper {
-  position: relative;
-  background: var(--input-bg);
-  border-radius: 14px 14px 0 0;
-  padding: 18px 18px 26px;
-  border-top: 3px solid var(--primary);
-  clip-path: inset(0 0 0 0);
-  animation: ep-feed 0.85s var(--ease-out) both;
+/* Each scrolling layer travels one complete repeat period. */
+@media (prefers-reduced-motion: no-preference) {
+  .rail-city { animation:rail-scroll 19s linear infinite; }
+  .rail-hills { animation:rail-scroll 45s linear infinite; }
+  .rail-poles { animation:rail-poles 4.5s linear infinite; }
+  .rail-ties { animation:rail-ties .24s linear infinite; }
+  .rail-wheel { animation:rail-wheel .5s linear infinite; }
+  .rail-bob { animation:rail-bob .7s ease-in-out infinite alternate; }
+  .rail-steam { animation:rail-steam 2.4s linear infinite; }
+  .story-art-slot:not(.is-paused) { cursor:pointer; }
 }
-
-.empty-paper::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 10px;
-  background:
-    radial-gradient(circle at 7px 10px, transparent 5px, var(--input-bg) 5.5px) 0 0 / 14px 10px repeat-x;
-}
-
-@keyframes ep-feed {
-  from { clip-path: inset(0 0 100% 0); opacity: 0.5; }
-  to { clip-path: inset(0 0 0 0); opacity: 1; }
-}
-
-.skel-line {
-  position: relative;
-  height: 9px;
-  border-radius: 99px;
-  background: var(--border);
-  overflow: hidden;
-}
-.skel-line::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, var(--sheen-color), transparent);
-  animation: shimmer-x 2.3s linear infinite;
-}
-@keyframes shimmer-x {
-  0% { transform: translateX(-100%); }
-  65%, 100% { transform: translateX(180%); }
-}
-
-.ep-stamp-mini {
-  animation: ep-thump 6.5s var(--ease-spring) infinite;
-}
-@keyframes ep-thump {
-  0%, 10%, 100% { transform: rotate(-14deg) scale(1); opacity: 0.78; }
-  14% { transform: rotate(-24deg) scale(1.32); opacity: 0.96; }
-  18% { transform: rotate(-11deg) scale(0.92); opacity: 1; }
-  22% { transform: rotate(-14deg) scale(1); opacity: 0.82; }
-}
-
-/* 10. Original Tangerine Narrative SVGs */
-.es-bob { animation: svg-bob 3.6s ease-in-out infinite; transform-origin: center; }
-.es-orbit { animation: orbit-spin 9s linear infinite; transform-origin: 140px 62px; }
-.es-twinkle { animation: svg-twinkle 2.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.es-drop { animation: es-drop 0.65s var(--ease-spring) both; transform-origin: center bottom; }
-.es-led { animation: led-blink 1.8s ease-in-out infinite; }
-@keyframes svg-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-@keyframes orbit-spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes svg-twinkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.7); }
-  50% { opacity: 1; transform: scale(1.18); }
-}
-@keyframes es-drop {
-  from { opacity: 0; transform: translateY(-22px) scaleY(1.1); }
-  to { opacity: 1; transform: translateY(0) scaleY(1); }
-}
-
-/* Two kittens pass a ball of yarn across the banner. */
-.mochi-scene .vb-cat-breathe {
-  transform-origin: 0 68px;
-  animation: kitten-breathe 3s ease-in-out infinite;
-}
-.mochi-scene .vb-tail-wag { animation: kitten-tail 2.4s ease-in-out infinite alternate; }
-.mochi-scene .vb-blink { animation: kitten-blink 4.3s ease-in-out infinite; }
-.bat-paw { animation: kitten-bat 4s ease-in-out infinite; }
-.mochi-scene .playmate .bat-paw { animation-delay: -2s; }
-.mochi-scene .playmate .vb-cat-breathe { animation-delay: -1s; }
-.yarn-roll { animation: yarn-roll 2s linear infinite alternate; }
-.yarn-spin { animation: yarn-spin 2s linear infinite alternate; }
-@keyframes kitten-breathe {
-  50% { transform: scale(1.015,.96); }
-}
-@keyframes kitten-tail {
-  from { transform: rotate(-12deg); }
-  to { transform: rotate(15deg); }
-}
-@keyframes kitten-blink {
-  0%, 44%, 49%, 100% { transform: scaleY(1); }
-  46% { transform: scaleY(.08); }
-}
-@keyframes kitten-bat {
-  0%, 100% { transform: translate(11px,-5px); }
-  6%, 91% { transform: translate(0,0); }
-  96% { transform: translate(-4px,-12px); }
-}
-@keyframes yarn-roll {
-  to { transform: translateX(216px); }
-}
-@keyframes yarn-spin {
-  to { transform: rotate(538deg); }
-}
-
-/* Each pass lasts two seconds. The receiving kitten reacts half a cycle later. */
-.yarn-hop { animation: yarn-hop 2s infinite; }
-.yarn-shadow { animation: yarn-shadow 2s infinite; transform-origin: 0 25px; }
-.play-cat { animation: play-pounce 4s infinite; transform-origin: 147px 137px; }
-.playmate .play-cat { transform-origin: 573px 137px; animation-delay: -2s; }
-.paw-impact { animation: paw-impact 4s ease-out infinite; }
-.playmate .paw-impact { animation-delay: -2s; }
-.play-heart { animation: play-heart 2s ease-in-out infinite; transform-origin: 360px 30px; }
-.play-note { opacity: 0; animation: play-note 4s ease-out infinite; }
-.playmate .play-note { animation-delay: -2s; }
-@keyframes yarn-hop {
-  0%, 74%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
-  37% { transform: translateY(-50px); animation-timing-function: ease-in; }
-  87% { transform: translateY(-10px); animation-timing-function: ease-in; }
-}
-@keyframes yarn-shadow {
-  37% { transform: scale(.54); opacity: .35; }
-  74% { transform: scale(1.1); }
-}
-@keyframes play-pounce {
-  0%, 100% { transform: scale(1.05,.93); }
-  7% { transform: translateY(-11px) scale(.96,1.04); }
-  14%, 86% { transform: none; }
-  94% { transform: scale(1.04,.93); }
-}
-@keyframes paw-impact {
-  0% { opacity: 1; transform: scale(.35); }
-  12%,100% { opacity: 0; transform: scale(1.35); }
-}
-@keyframes play-heart {
-  0%, 75%, 100% { transform: scale(.83); }
-  36% { transform: translateY(-6px) scale(1.18); }
-  47% { transform: scale(.95); }
-  55% { transform: scale(1.06); }
-}
-@keyframes play-note {
-  0%, 42%, 100% { opacity: 0; }
-  6% { opacity: 1; }
-  0% { transform: translateY(12px) scale(.6); }
-  42%, 100% { transform: translateY(-26px) scale(1.25) rotate(15deg); }
+.rail-steam { opacity:0; }
+.story-art-slot.is-paused * { animation-play-state:paused !important; }
+@keyframes rail-scroll { to { transform:translateX(-570px); } }
+@keyframes rail-poles { to { transform:translateX(-380px); } }
+@keyframes rail-ties { to { transform:translateX(-42px); } }
+@keyframes rail-wheel { to { transform:rotate(360deg); } }
+@keyframes rail-bob { to { transform:translateY(-2.5px); } }
+@keyframes rail-steam {
+  0% { opacity:0; transform:translateY(0) scale(.3); }
+  13% { opacity:.96; }
+  45% { opacity:.8; transform:translate(-29px,-31px) scale(1); }
+  100% { opacity:0; transform:translate(-124px,-65px) scale(1.5); }
 }
 
 /* Orchard Balance Scale */

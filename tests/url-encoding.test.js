@@ -290,8 +290,11 @@ test("live /card.svg endpoint parses %20, %2B, %7C, Chinese, special chars, and 
     const legacySvg = await legacyRes.text();
     assert.ok(legacySvg.includes("RN New York 2025 黑五"));
   } finally {
-    child.kill("SIGTERM");
-    await new Promise((resolve) => child.once("exit", resolve));
+    if (child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((resolve) => child.once("exit", resolve));
+      child.kill("SIGTERM");
+      await exited;
+    }
   }
 });
 
@@ -332,13 +335,16 @@ test("all 9 themes include rich CSS @keyframes in live mode, have no transform a
       `${theme.id} live SVG missing embedded logo image`
     );
     assert.ok(liveSvg.includes("<style>"), `${theme.id} live SVG must contain <style>`);
-    const windowCard = theme.id === "squad";
-    if (windowCard) {
-      assert.match(liveSvg, /窗边小憩/);
+    const stationCard = theme.id === "squad";
+    if (stationCard) {
+      assert.match(liveSvg, /星夜列车/);
       assert.doesNotMatch(liveSvg, /ticket_clip|vb-stamp-slam/);
     }
-    const windowFrames = ["breathe", "tail", "ear", "cloud", "night", "moon", "meteor", "wake", "dream", "glint"].map(part => "@keyframes sill-" + part);
-    for (const kf of windowCard ? windowFrames : requiredKeyframes) {
+    const stationFrames = [
+      "star-breathe", "star-tail", "star-blink", "star-tilt", "star-meteor",
+      "star-flash", "star-drift", "rail-dawn", "rail-moon", "rail-glint",
+    ].map(part => "@keyframes " + part);
+    for (const kf of stationCard ? stationFrames : requiredKeyframes) {
       assert.ok(liveSvg.includes(kf), `${theme.id} live SVG missing ${kf}`);
     }
     // No element with a vb-* animation class may also carry an SVG transform="..." attribute

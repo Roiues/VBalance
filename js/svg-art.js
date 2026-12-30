@@ -1,5 +1,5 @@
 import { kitten } from "./mochi.js";
-// Vbalance — Original Tangerine Citrus SVG Artwork, Segment Gauge, Wax Seal & Juice Splash FX
+import { stationCat, stationMotion, starField, fallingStar, crescent } from "./starlight.js";
 
 export const FAQ_ITEMS = [
   {
@@ -183,19 +183,24 @@ export function renderPawGaugeSVG(ratio = 0.58, tier = "high") {
   const tint = { low: "#FF9888", mid: "#FFC279", high: "#F89BBE" }[tier] || "#F89BBE";
   const pad = "M18 62C25 55 27 38 50 38S75 55 82 62C100 84 80 99 61 92Q50 88 39 92C20 99 0 84 18 62Z";
   const toes = [[13,39,-24],[36,19,-10],[64,19,10],[87,39,24]];
-  return `<svg viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="剩余价值 ${label}">
-    <defs><clipPath id="paw-pad"><path d="${pad}"/></clipPath></defs>
-    <g fill="${tint}" stroke="#8D4B70" stroke-width="2.2">
+  return `<svg viewBox="-8 -5 116 118" width="100%" height="100%" role="img" aria-label="剩余价值 ${label}">
+    <defs>
+      <linearGradient id="bean-light" x2="0" y2="1">
+        <stop stop-color="#FFF1E7"/><stop offset="1" stop-color="${tint}"/>
+      </linearGradient>
+      <clipPath id="paw-pad"><path d="${pad}"/></clipPath></defs>
+    <path d="M17 57C-10 55-12 13 12 19L19 21C19-7 45-5 50 8C57-6 81-6 81 21C108 9 114 54 84 57C110 88 86 110 67 103Q50 98 33 103C9 110-8 85 17 57Z" fill="#FFF6E7" stroke="#996377" stroke-width="2.6"/>
+    <g fill="url(#bean-light)" stroke="#B7667A" stroke-width="2">
       ${toes.map(([x,y,a],i) => `<g transform="translate(${x} ${y}) rotate(${a})">
         <g class="paw-toe" style="--toe:${i}">
-          <ellipse rx="10" ry="14"/><ellipse cx="-3" cy="-6" rx="3" ry="4" fill="white" opacity=".62" stroke="none"/>
+          <ellipse rx="9" ry="12"/><ellipse cx="-3" cy="-6" rx="3" ry="4" fill="white" opacity=".62" stroke="none"/>
         </g></g>`).join("")}
     </g>
-    <path d="${pad}" fill="#FFE9F1"/>
+    <path d="${pad}" fill="#FFE5EB"/>
     <g clip-path="url(#paw-pad)">
       <rect class="paw-level" x="8" y="${94 - fraction * 56}" width="84" height="${fraction * 56}" fill="${tint}"/>
     </g>
-    <path d="${pad}" fill="none" stroke="#8D4B70" stroke-width="2.6"/>
+    <path d="${pad}" fill="none" stroke="#B7667A" stroke-width="2"/>
     <g text-anchor="middle" fill="#47203E" font-weight="800">
       <text x="50" y="67" font-family="var(--font-mono)" font-size="${Math.min(20,88/label.length)}">${label}</text>
       <text x="50" y="82" font-size="10">${multi ? "多期" : "剩余"}</text>
@@ -232,51 +237,108 @@ export function renderSplitCitrusSVG(shares, colors) {
   `;
 }
 
-function yarnBall() {
-  return `<g class="yarn-spin">
-    <circle r="23" fill="#FF8894" stroke="#783D40" stroke-width="3"/>
-    <path d="M-20 10Q-2 5 9 -20 M-15 16Q6 8 15 -16 M-20 -9Q-9 -6 -5 1 M-14 -16L1 -6 M0 20L19 1 M10 18L20 9" fill="none" stroke="#FFD6C7" stroke-width="3" stroke-linecap="round"/>
-  </g>`;
-}
-
-function sparkle(x, y, delay) {
-  return `<g transform="translate(${x} ${y})"><path class="es-twinkle" style="animation-delay:${delay}s" fill="#FFBB46" d="M0 -13Q2 -2 12 0Q2 2 0 13Q-2 2 -12 0Q-2 -2 0 -13"/></g>`;
-}
-
 export function renderEmptySceneSVG() {
-  return `<svg class="mochi-scene" viewBox="0 0 280 126" width="260" height="118" aria-hidden="true" style="display:block;max-width:100%;margin:0 auto 10px">
-    <ellipse cx="140" cy="110" rx="86" ry="7" fill="var(--border)" opacity=".6"/>
-    ${sparkle(64,46,0)}${sparkle(202,31,-1)}
-    ${kitten("empty-kitten", "translate(133 64) scale(.67)", "#FFBE77", "wink")}
-    <g transform="translate(186 94) scale(.76)">${yarnBall()}</g>
+  return `<svg class="station-welcome" viewBox="0 0 400 180" aria-hidden="true">
+    <defs>
+      <linearGradient id="welcome-sky" x2="0" y2="1">
+        <stop stop-color="#292553"/><stop offset=".62" stop-color="#7767BB"/><stop offset="1" stop-color="#FFBAA9"/>
+      </linearGradient>
+    </defs>
+    <style>${stationMotion}</style>
+    <rect width="400" height="180" fill="url(#welcome-sky)"/>
+    ${starField(400,135)}${crescent(310,44,.78)}${fallingStar(176,8)}
+    <g class="star-drift" fill="#F7CEF1" opacity=".48">
+      <path d="M-20 123Q7 91 40 104Q65 67 95 105Q130 91 153 123Z"/>
+      <path d="M250 145Q262 101 305 116Q321 83 353 99Q400 60 446 98V166Z"/>
+    </g>
+    <path d="M0 128Q38 100 79 137Q108 126 145 146H264Q287 115 320 134Q347 100 400 115V180H0" fill="#E9DAFF"/>
+    <g transform="translate(194 91) scale(.91)">${stationCat()}</g>
+    <path fill="var(--card)" d="M0 135Q27 120 67 143Q95 124 120 154Q147 145 164 168Q196 158 219 169Q250 147 280 156Q305 124 342 145Q372 114 400 128V180H0Z"/>
   </svg>`;
 }
 
+// Repeat one skyline and one rail period so every layer loops without a seam.
+function skylineLayer() {
+  const towers = [39,54,23,46,74,58,32,45,21,66,33,57,38,51,75,27,64,43,35];
+  return towers.map((h,i) => {
+    const lights = Array.from({length:Math.floor(h/11)}, (_,j) =>
+      `<path d="M${j%2 ? 5 : 10} ${7+j*10}h4m4 0h4" stroke="${(i+j)%3 ? "#B5A4E1" : "#FFD595"}" stroke-width="3"/>`).join("");
+    return `<g transform="translate(${i*30} ${165-h})">
+      <rect width="31" height="${h}" fill="${i%2 ? "#51457C" : "#433B72"}"/>
+      ${i%4 === 1 ? '<path d="M6 0v-8h8v8m5 0v-17" fill="#433B72" stroke="#433B72" stroke-width="3"/>' : ""}
+      ${lights}</g>`;
+  }).join("");
+}
+
+function trainWheels(x, y, radius) {
+  return `<g transform="translate(${x} ${y})"><g class="rail-wheel">
+    <circle r="${radius}" fill="#774663" stroke="#271E46" stroke-width="4"/>
+    <path d="M-${radius-2} 0H${radius-2}M0 -${radius-2}V${radius-2}" stroke="#F2B679" stroke-width="3"/>
+    <circle r="4" fill="#FFF2CD"/>
+  </g></g>`;
+}
+
 export function renderHandoverSVG() {
-  const paw = `<g class="bat-paw" stroke="#593328" stroke-width="3" stroke-linecap="round">
-    <ellipse cx="69" cy="48" rx="21" ry="15" fill="#FFF2DF"/>
-    <path d="M81 44l7 -1 M82 51h6" fill="none" stroke-width="2"/>
+  const skyline = skylineLayer();
+  const carriage = (x, fur) => `<g transform="translate(${x} 0)">
+    <g class="rail-bob">
+      <g transform="translate(49 101) scale(.54)">${stationCat(fur,false)}</g>
+      <rect x="3" y="115" width="93" height="36" rx="8" fill="#B5A6FF"/>
+      <rect x="0" y="112" width="99" height="9" rx="4" fill="#F5E1FF"/>
+      <path d="M8 140H90" stroke="#7163AD" stroke-width="5"/>
+      <ellipse cx="30" cy="114" rx="9" ry="6" fill="${fur}"/><ellipse cx="67" cy="114" rx="9" ry="6" fill="${fur}"/>
+      <path d="M50 143C24 129 44 120 50 131C58 120 74 129 50 143" fill="#FF838D" stroke-width="2"/>
+    </g>
+    ${trainWheels(22,152,11)}${trainWheels(78,152,11)}
   </g>`;
-  return `<svg class="mochi-scene" viewBox="0 0 720 164" aria-hidden="true">
-    <ellipse cx="360" cy="139" rx="308" ry="11" fill="#EF9563" opacity=".14"/>
-    <path d="M215 133 C266 147 304 123 287 111 S248 147 359 136 S440 109 428 116 S447 144 504 132" fill="none" stroke="#FF8894" stroke-width="3" stroke-linecap="round"/>
-    ${sparkle(43,78,0)}${sparkle(242,42,-1)}${sparkle(485,60,-.4)}${sparkle(670,88,-1.7)}
-    <g class="play-heart"><path d="M360 46C323 21 351 7 360 22C369 7 397 21 360 46" fill="#FF8291"/></g>
-    ${[false,true].map(right => `<g class="${right ? "playmate" : "player"}">
-      <g class="play-cat">${right
-        ? kitten("right-kitten", "translate(573 80) scale(-.84 .84)", "#FFF0D6", "happy", paw)
-        : kitten("left-kitten", "translate(147 80) scale(.84)", "#FFBB72", "open", paw)}</g>
-      <g transform="translate(${right ? 492 : 228} 110)">
-        <path class="paw-impact" d="M-9-17l-5-11M4-19l3-14M-7 16l-7 9M6 17l5 8" stroke="#FFB440" stroke-linecap="round" stroke-width="4"/>
+  return `<svg viewBox="0 0 1140 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <clipPath id="rail-cab"><rect x="600" y="0" width="100" height="109"/></clipPath>
+      <linearGradient id="rail-sky" x2="0" y2="1">
+        <stop stop-color="#211F4E"/><stop offset=".5" stop-color="#7862B2"/>
+        <stop offset=".8" stop-color="#FFAC9B"/>
+      </linearGradient>
+      <linearGradient id="rail-beam"><stop stop-color="#FFE997" stop-opacity=".85"/><stop offset="1" stop-color="#FFE997" stop-opacity="0"/></linearGradient>
+      <pattern id="rail-ties" width="42" height="21" patternUnits="userSpaceOnUse"><path d="M8 0L0 21H13L21 0Z" fill="#564471"/></pattern>
+    </defs>
+    <style>${stationMotion}</style>
+    <rect width="1140" height="204" fill="url(#rail-sky)"/>
+    ${starField(1140,100)}${crescent(743,43,.86)}${fallingStar(572,2)}${fallingStar(1010,18)}
+    <g class="rail-hills" fill="#9475BC">
+      ${[0,570,1140].map(x=>`<path transform="translate(${x} 0)" d="M0 94Q54 129 142 84T304 95T453 81Q504 58 570 94V168H0Z"/>`).join("")}
+    </g>
+    <g class="rail-city">${skyline}<g transform="translate(570)">${skyline}</g><g transform="translate(1140)">${skyline}</g></g>
+    <g class="rail-poles" stroke="#312854" stroke-width="5">
+      ${[0,380,760,1140].map(x=>`<g transform="translate(${x} 0)"><path d="M0 165V50M-16 67H16M-12 57H12"/><path d="M0 57Q190 121 380 57M0 67Q190 112 380 67" stroke-width="1.5" fill="none"/></g>`).join("")}
+    </g>
+    <rect y="165" width="1140" height="40" fill="#241E44"/>
+    <path d="M0 165H1140" stroke="#FFC481" stroke-width="4"/>
+    <rect class="rail-ties" y="169" width="1182" height="13" fill="url(#rail-ties)"/>
+    <g stroke="#31203E" stroke-width="3" stroke-linejoin="round">
+      <path d="M423 144H702" stroke-width="8"/>
+      ${carriage(389,"#FFBC7C")}${carriage(494,"#E1D2FF")}
+      <g class="rail-bob">
+        <g clip-path="url(#rail-cab)"><g transform="translate(647 85) scale(.76)">${stationCat()}</g></g>
+        <rect x="603" y="109" width="88" height="42" rx="8" fill="#F67182"/>
+        <rect x="600" y="105" width="94" height="10" rx="4" fill="#FFCE80"/>
+        <ellipse cx="625" cy="106" rx="10" ry="6" fill="#FFF5DB"/><ellipse cx="669" cy="106" rx="10" ry="6" fill="#FFF5DB"/>
+        <path d="M711 119L707 91H729L725 119" fill="#68497B"/>
+        <rect x="702" y="86" width="32" height="10" rx="4" fill="#FFCB75"/>
+        <rect x="681" y="111" width="71" height="38" rx="14" fill="#F9878C"/>
+        <path d="M700 113V146M729 113V146" stroke="#FFD590" stroke-width="6"/>
+        <path d="M601 148H754L766 159H732" fill="#FFB462"/>
+        <path d="M752 124L871 90V159L752 136Z" stroke="none" fill="url(#rail-beam)"/>
+        <ellipse cx="752" cy="130" rx="7" ry="10" fill="#FFF7C6"/>
+        <path d="M643 118l4 6 8 1-6 6 2 7-8-4-7 4 1-7-6-6 8-1Z" fill="#FFF09E" stroke-width="2"/>
       </g>
-      <g transform="translate(${right ? 653 : 67} 53)">
-        <path class="play-note" fill="#FA81A3" d="M0 10C-28-9-5-17 0-6C5-17 28-9 0 10"/>
-      </g>
-    </g>`).join("")}
-    <g transform="translate(252 114)"><g class="yarn-roll">
-      <ellipse class="yarn-shadow" cy="25" rx="24" ry="4" fill="#854158" opacity=".25"/>
-      <g class="yarn-hop">${yarnBall()}</g>
-    </g></g>
+      ${trainWheels(618,149,14)}${trainWheels(674,149,14)}${trainWheels(718,152,11)}
+    </g>
+    <g transform="translate(718 83)">
+      ${[0,1,2,3].map(i=>`<path class="rail-steam" style="animation-delay:-${i*.6}s" fill="${i%2?"#FFDBE6":"#FFF5E7"}" d="M0 8C-21-5-7-14 0-5C7-14 21-5 0 8"/>`).join("")}
+    </g>
+    <g class="rail-burst" transform="translate(563 56)" opacity="0">
+      ${Array.from({length:10},(_,i)=>`<g transform="rotate(${i*36})"><path d="M0 21V36" stroke="#FFE79D" stroke-width="4" stroke-linecap="round"/></g>`).join("")}
+    </g>
   </svg>`;
 }
 

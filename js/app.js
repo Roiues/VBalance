@@ -815,6 +815,7 @@ function updateReceipt() {
 
   // Empty State Receipt
   if (calc.empty) {
+    if ($("#fillDemoBtn", card)) return;
     state.wasEmpty = true;
     state.lastVerdict = null;
     heroRoller = null;
@@ -824,39 +825,20 @@ function updateReceipt() {
         <span class="status-tag mid">等待输入</span>
       </div>
       ${renderEmptySceneSVG()}
-      <div class="empty-paper">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <div style="display:flex;flex-direction:column;gap:8px;width:62%;">
-            <div class="skel-line" style="height:18px;width:85%;"></div>
-            <div class="skel-line" style="width:60%;"></div>
-          </div>
-          <div class="ep-stamp-mini" style="width:46px;height:46px;border:2px solid var(--stamp-red);border-radius:50%;display:grid;place-items:center;color:var(--stamp-red);font-family:var(--font-stamp);font-size:13px;font-weight:700;">待盖章</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <div class="skel-line" style="width:100%;height:7px;"></div>
-          <div style="display:flex;gap:10px;">
-            <div class="skel-line" style="flex:1;height:12px;"></div>
-            <div class="skel-line" style="flex:1;height:12px;"></div>
-          </div>
-        </div>
+      <div class="station-prompt">
+        <strong>这台 VPS 还值多少？</strong>
+        <p>输入购买价格和到期时间，即可查看剩余价值。</p>
       </div>
       <div style="margin-top:16px;">${renderTipBox(TIPS_EMPTY)}</div>
       <div class="action-row">
         <button class="btn-primary" id="fillDemoBtn">
-          <span class="wand-icon">🐾</span>
+          <span class="wand-icon" aria-hidden="true">✦</span>
           <span>填入示例看看</span>
         </button>
         <button class="btn-ghost" id="resetBtn">重置</button>
       </div>
     `;
     bindReceiptActions(card, calc);
-    $("#citrusGaugeWrap", card)?.addEventListener("click", (ev) => {
-      const g = ev.currentTarget;
-      g.classList.remove("is-squeezed");
-      void g.offsetWidth;
-      g.classList.add("is-squeezed");
-      spawnJuiceBurst(ev.clientX, ev.clientY, 10);
-    });
     return;
   }
 
@@ -869,8 +851,6 @@ function updateReceipt() {
 
   const tierLabel = calc.isMultiCycle ? `跨 ${calc.avgRatio.toFixed(1)} 周期` : (calc.tier === "high" ? "剩余充足" : calc.tier === "mid" ? "剩余适中" : "即将到期");
   const tierColor = calc.tier === "high" ? "var(--tier-high)" : calc.tier === "mid" ? "var(--tier-mid)" : "var(--tier-low)";
-  const circum = 2 * Math.PI * 32;
-  const dashOffset = circum * (1 - Math.max(0, Math.min(1, calc.avgRatio)));
   const meta = CURRENCIES[state.targetCurrency] || CURRENCIES.CNY;
   const parts = splitMoneyParts(calc.totalRemainingTarget, meta.decimals);
   const verdictChanged = calc.verdict !== state.lastVerdict;
@@ -921,7 +901,7 @@ function updateReceipt() {
 
       <div class="action-row">
         <button class="btn-primary" id="openCardBtn">
-          <span>🐾</span>
+          <span aria-hidden="true">✦</span>
           <span id="openCardLabel">生成交易卡片</span>
         </button>
         <button class="btn-ghost" id="resetBtn">重置</button>
@@ -940,7 +920,8 @@ function updateReceipt() {
       g.classList.remove("is-squeezed");
       void g.offsetWidth;
       g.classList.add("is-squeezed");
-      spawnJuiceBurst(ev.clientX, ev.clientY, 10);
+      const rect = g.getBoundingClientRect();
+      spawnJuiceBurst(rect.left + rect.width/2, rect.top + rect.height/2, 10);
     });
   } else {
     // Subtle pulse feedback on value edits
@@ -950,6 +931,7 @@ function updateReceipt() {
   }
 
   // Update live rolling numbers & visuals smoothly
+  heroRoller.el.style.setProperty("--amount-size", `${145 / (parts.text.length + meta.symbol.length + 0.6)}cqi`);
   heroRoller.set(parts.text, { prefix: `${parts.sign}${meta.symbol}`, animate: true });
   const first = calc.validItems[0];
   const origHint =
@@ -1205,32 +1187,49 @@ function renderCardSwatches() {
   });
 }
 
-// --- Playful kittens ---
 function initShowcaseBanner() {
   const art = $("#handoverArt");
-  if (art) art.innerHTML = renderHandoverSVG();
-  const banner = $("#storyBanner");
-  if (!banner || !art) return;
-  banner.addEventListener("click", (e) => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = art.getBoundingClientRect();
-    spawnJuiceBurst(e.detail ? e.clientX : rect.left + rect.width / 2,
-      e.detail ? e.clientY : rect.top + rect.height / 2, 16);
-    for (const [i, cat] of $$(".play-cat", art).entries()) {
-      cat.animate([
-        { transform: "translateY(0)" },
-        { transform: `translateY(-15px) rotate(${i ? 7 : -7}deg)`, offset: .4 },
-        { transform: "scale(1.08,.88)", offset: .8 },
-        { transform: "none" },
-      ], { duration: 540, delay: i * 95, easing: "ease-out" });
+  if (!art) return;
+  art.innerHTML = renderHandoverSVG();
+  const pause = $("#railPause");
+  const boost = $("#railBoost");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let paused = false;
+  let timer;
+  function setSpeed(rate) {
+    for (const animation of art.getAnimations?.({ subtree: true }) || []) {
+      if (animation.animationName?.startsWith("rail-")) animation.updatePlaybackRate?.(rate);
     }
+  }
+  function updateControls() {
+    clearTimeout(timer);
+    setSpeed(1);
+    art.classList.toggle("is-paused", paused || reduced.matches);
+    pause.hidden = boost.hidden = reduced.matches;
+    pause.setAttribute("aria-label", paused ? "继续列车动画" : "暂停列车动画");
+    pause.classList.toggle("paused", paused);
+    boost.disabled = paused;
+    boost.textContent = "列车加速";
+  }
+  pause.addEventListener("click", () => {
+    paused = !paused;
+    updateControls();
   });
-  banner.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      if (!e.repeat) banner.click();
-    }
-  });
+  reduced.addEventListener("change", updateControls);
+  function accelerate() {
+    if (paused || reduced.matches) return;
+    clearTimeout(timer);
+    setSpeed(2.6);
+    boost.textContent = "加速中…";
+    $(".rail-burst", art).animate([
+      { opacity:1, transform:"translate(563px,56px) scale(.3)" },
+      { opacity:0, transform:"translate(563px,56px) scale(1.7)" },
+    ], { duration:650, easing:"ease-out" });
+    timer = setTimeout(updateControls, 3200);
+  }
+  boost.addEventListener("click", accelerate);
+  art.addEventListener("click", accelerate);
+  updateControls();
 }
 
 // --- Bootstrap & Global Event Wiring ---
