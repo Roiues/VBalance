@@ -843,7 +843,7 @@ function updateReceipt() {
       <div style="margin-top:16px;">${renderTipBox(TIPS_EMPTY)}</div>
       <div class="action-row">
         <button class="btn-primary" id="fillDemoBtn">
-          <span class="wand-icon">🍊</span>
+          <span class="wand-icon">🐾</span>
           <span>填入示例看看</span>
         </button>
         <button class="btn-ghost" id="resetBtn">重置</button>
@@ -890,7 +890,7 @@ function updateReceipt() {
           <div class="hero-amount mono" id="heroRollerEl"></div>
           <div class="hero-sub" id="heroSubEl"></div>
         </div>
-        <div class="citrus-gauge-wrap" id="citrusGaugeWrap" title="点一下捏一捏橘瓣">
+        <div class="citrus-gauge-wrap" id="citrusGaugeWrap" title="点一下摸摸猫耳朵">
           ${renderCitrusGaugeSVG(calc.avgRatio, calc.tier)}
         </div>
       </div>
@@ -921,7 +921,7 @@ function updateReceipt() {
 
       <div class="action-row">
         <button class="btn-primary" id="openCardBtn">
-          <span>🍊</span>
+          <span>🐾</span>
           <span id="openCardLabel">生成交易卡片</span>
         </button>
         <button class="btn-ghost" id="resetBtn">重置</button>

@@ -2303,6 +2303,7 @@ select.cselect-native {
   .field-row-2 { grid-template-columns: 1fr; }
   .specs-grid { grid-template-columns: repeat(2, 1fr); }
   .story-banner { flex-direction: column; text-align: center; }
+  .story-art-slot { width: 100%; flex: none; }
   .story-side-right { text-align: center; }
   .ticket-divider { margin: 16px -16px; }
 }

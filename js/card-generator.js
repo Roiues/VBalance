@@ -6,7 +6,7 @@ const FONT_SANS = "'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto S
 const FONT_MONO = "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Noto Sans CJK SC', monospace";
 
 const TICKET_PATH = "M 26,0 L 694,0 Q 720,0 720,26 L 720,271 A 11,11 0 0,0 720,293 L 720,394 Q 720,420 694,420 L 26,420 Q 0,420 0,394 L 0,293 A 11,11 0 0,0 0,271 L 0,26 Q 0,0 26,0 Z";
-const CAT_SILHOUETTE = "M -64,68 C -76,40 -74,-10 -56,-34 C -60,-62 -52,-76 -38,-72 C -28,-69 -20,-58 -14,-54 C -5,-56 5,-56 14,-54 C 20,-58 28,-69 38,-72 C 52,-76 60,-62 56,-34 C 74,-10 76,40 64,68 Z";
+import { CAT_SILHOUETTE, renderMochiCat, kitten } from "./mochi.js";
 const SCALLOPED_STAMP_PATH = "M 675.00,344.00 Q 675.00,344.00 672.50,347.45 Q 670.01,350.90 671.43,354.92 Q 672.85,358.93 669.49,361.54 Q 666.12,364.15 666.35,368.40 Q 666.59,372.65 662.62,374.21 Q 658.65,375.76 657.68,379.91 Q 656.71,384.05 652.46,384.43 Q 648.22,384.80 646.12,388.51 Q 644.02,392.21 639.84,391.37 Q 635.66,390.54 632.60,393.50 Q 629.54,396.46 625.77,394.48 Q 622.00,392.50 618.23,394.48 Q 614.46,396.46 611.40,393.50 Q 608.34,390.54 604.16,391.37 Q 599.98,392.21 597.88,388.51 Q 595.78,384.80 591.54,384.43 Q 587.29,384.05 586.32,379.91 Q 585.35,375.76 581.38,374.21 Q 577.41,372.65 577.65,368.40 Q 577.88,364.15 574.51,361.54 Q 571.15,358.93 572.57,354.92 Q 573.99,350.90 571.50,347.45 Q 569.00,344.00 571.50,340.55 Q 573.99,337.10 572.57,333.08 Q 571.15,329.07 574.51,326.46 Q 577.88,323.85 577.65,319.60 Q 577.41,315.35 581.38,313.79 Q 585.35,312.24 586.32,308.09 Q 587.29,303.95 591.54,303.57 Q 595.78,303.20 597.88,299.49 Q 599.98,295.79 604.16,296.63 Q 608.34,297.46 611.40,294.50 Q 614.46,291.54 618.23,293.52 Q 622.00,295.50 625.77,293.52 Q 629.54,291.54 632.60,294.50 Q 635.66,297.46 639.84,296.63 Q 644.02,295.79 646.12,299.49 Q 648.22,303.20 652.46,303.57 Q 656.71,303.95 657.68,308.09 Q 658.65,312.24 662.62,313.79 Q 666.59,315.35 666.35,319.60 Q 666.12,323.85 669.49,326.46 Q 672.85,329.07 671.43,333.08 Q 670.01,337.10 672.50,340.55 Z";
 const BRAND_LOGO_DATA_URI = "data:image/png;base64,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";
 
@@ -18,8 +18,8 @@ function renderBrandIcon(staticExport = false) {
 }
 
 export const CARD_THEMES = [
-  { id: "squad", name: "橘子小队", dot: "#FF9626", bgPreview: "#FFF9EE", dark: false },
-  { id: "tangerine", name: "橘光", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
+  { id: "squad", name: "团子猫小队", dot: "#FF9626", bgPreview: "#FFF9EE", dark: false },
+  { id: "tangerine", name: "暖阳猫", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
   { id: "obsidian", name: "墨夜", dot: "#F2994A", bgPreview: "#181C2B", dark: true },
   { id: "sunset", name: "落日", dot: "#EE5B66", bgPreview: "#FFEFE9", dark: false },
   { id: "aurora", name: "极光", dot: "#3CE5D3", bgPreview: "#0D1E36", dark: true },
@@ -108,88 +108,11 @@ export function buildCardEmbeds(url, liveMode = true) {
   };
 }
 
-// Helper to render the seamless Mochi Cat mascot shared across themes 2..9
-function renderMochiCat({
-  clipId,
-  tailFill,
-  bodyFill,
-  innerEarFill,
-  inkStroke,
-  eyeStyle = "open", // "open" | "happy" | "wink"
-  eyeColor,
-  blushFill = "#FF9EB5",
-  mouthStroke,
-  furMarkings = "",
-  props = "",
-}) {
-  const eyeFill = eyeColor || inkStroke;
-  const mouthCol = mouthStroke || inkStroke;
-  let eyesSVG = "";
-  if (eyeStyle === "happy") {
-    eyesSVG = `
-      <g transform="translate(0, -4)">
-        <g class="vb-happy-eye">
-          <path d="M -36,2 Q -28,-8 -20,2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
-          <path d="M 20,2 Q 28,-8 36,2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
-        </g>
-      </g>`;
-  } else if (eyeStyle === "wink") {
-    eyesSVG = `
-      <g transform="translate(0, -4)">
-        <g class="vb-blink">
-          <ellipse cx="-28" cy="0" rx="5.8" ry="7" fill="${eyeFill}"/>
-          <circle cx="-30" cy="-2.5" r="2.2" fill="#FFFFFF"/>
-        </g>
-        <g class="vb-happy-eye">
-          <path d="M 20,2 Q 28,-7 36,2" fill="none" stroke="${eyeFill}" stroke-width="3.2" stroke-linecap="round"/>
-        </g>
-      </g>`;
-  } else {
-    eyesSVG = `
-      <g transform="translate(0, -4)">
-        <g class="vb-blink">
-          <ellipse cx="-28" cy="0" rx="5.8" ry="7" fill="${eyeFill}"/>
-          <circle cx="-30" cy="-2.5" r="2.2" fill="#FFFFFF"/>
-          <ellipse cx="28" cy="0" rx="5.8" ry="7" fill="${eyeFill}"/>
-          <circle cx="26" cy="-2.5" r="2.2" fill="#FFFFFF"/>
-        </g>
-      </g>`;
-  }
-
-  return `
-    <g transform="translate(562, 148)">
-      <g class="vb-cat-breathe">
-        <g transform="translate(56, 45)">
-          <g class="vb-tail-wag">
-            <path d="M 0,7 C 36,3 48,-29 34,-49 C 26,-59 14,-53 18,-41 C 22,-29 18,-11 0,-7 Z" fill="${tailFill}" stroke="${inkStroke}" stroke-width="2.8" stroke-linejoin="round"/>
-          </g>
-        </g>
-        <g clip-path="url(#${clipId})">
-          <path d="${CAT_SILHOUETTE}" fill="${bodyFill}"/>
-          <path d="M -48,-40 C -50,-56 -44,-63 -36,-60 C -30,-58 -24,-50 -22,-46 Z" fill="${innerEarFill}"/>
-          <path d="M 48,-40 C 50,-56 44,-63 36,-60 C 30,-58 24,-50 22,-46 Z" fill="${innerEarFill}"/>
-          <ellipse cx="0" cy="48" rx="40" ry="26" fill="#FFFFFF" fill-opacity="0.35"/>
-          ${furMarkings}
-        </g>
-        <path d="${CAT_SILHOUETTE}" fill="none" stroke="${inkStroke}" stroke-width="3" stroke-linejoin="round"/>
-        ${eyesSVG}
-        <ellipse cx="-43" cy="6" rx="9" ry="4.8" fill="${blushFill}" fill-opacity="0.52"/>
-        <ellipse cx="43" cy="6" rx="9" ry="4.8" fill="${blushFill}" fill-opacity="0.52"/>
-        <path d="M -9,4 Q -4.5,11 0,5.5 Q 4.5,11 9,4" fill="none" stroke="${mouthCol}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-        <g stroke="${inkStroke}" stroke-width="1.8" stroke-linecap="round" opacity="0.6">
-          <g transform="translate(-58, 2)"><g class="vb-whisker-l"><line x1="0" y1="-4" x2="-11" y2="-6"/><line x1="-1" y1="4" x2="-12" y2="5"/></g></g>
-          <g transform="translate(58, 2)"><g class="vb-whisker-r"><line x1="0" y1="-4" x2="11" y2="-6"/><line x1="1" y1="4" x2="12" y2="5"/></g></g>
-        </g>
-        ${props}
-      </g>
-    </g>`;
-}
-
 // Full visual specs for all 9 Mochi Cat themes (1:1 faithful to the 720x420 artwork)
 const THEME_SPECS = {
   squad: {
     prefix: "m1",
-    label: "橘子小队",
+    label: "团子猫小队",
     font: FONT_SANS,
     baseFill: "#FFF9EE",
     overlayFill: "",
@@ -203,9 +126,7 @@ const THEME_SPECS = {
         <rect width="12" height="24" fill="#FFE680" fill-opacity="0.55"/>
         <rect width="24" height="12" fill="#FFE680" fill-opacity="0.55"/>
       </pattern>
-      <radialGradient id="m1_orange_body" cx="38%" cy="32%" r="65%">
-        <stop offset="0%" stop-color="#FFB84D"/><stop offset="60%" stop-color="#FF8A1F"/><stop offset="100%" stop-color="#E66210"/>
-      </radialGradient>`,
+`,
     backdrop: `
       <g>
         <path d="M 426,0 L 720,0 L 720,282 L 426,282 Q 402,260 422,235 Q 396,210 416,184 Q 394,158 416,132 Q 396,106 418,80 Q 400,54 424,28 Q 408,10 426,0 Z" fill="url(#m1_gingham)"/>
@@ -218,38 +139,8 @@ const THEME_SPECS = {
       </g>`,
     mascot: `
       <g>
-        <g transform="translate(550,144)"><g class="vb-hug">
-          <g transform="translate(0,-58)"><g class="vb-leaf-sway">
-            <path d="M -2,-2 C -12,-30 -40,-30 -44,-12 C -30,0 -14,2 -2,-2 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M 2,-2 C 16,-32 44,-28 48,-10 C 32,2 16,2 2,-2 Z" fill="#7AD15B" stroke="#5A2D0C" stroke-width="2.5" stroke-linejoin="round"/>
-            <line x1="0" y1="4" x2="0" y2="-10" stroke="#5A2D0C" stroke-width="3" stroke-linecap="round"/>
-          </g></g>
-          <ellipse cx="0" cy="6" rx="70" ry="64" fill="url(#m1_orange_body)" stroke="#5A2D0C" stroke-width="3.2"/>
-          <ellipse cx="-30" cy="-24" rx="14" ry="8" fill="#FFD78A" fill-opacity="0.65" transform="rotate(-28 -30 -24)"/>
-          <g transform="translate(0,4)"><g class="vb-blink">
-            <ellipse cx="-24" cy="0" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="-26" cy="-2.5" r="2" fill="#FFFFFF"/>
-            <ellipse cx="24" cy="0" rx="5.5" ry="7.5" fill="#5A2D0C"/><circle cx="22" cy="-2.5" r="2" fill="#FFFFFF"/>
-          </g></g>
-          <ellipse cx="-40" cy="16" rx="9" ry="5" fill="#FF6B6B" fill-opacity="0.6"/>
-          <ellipse cx="40" cy="16" rx="9" ry="5" fill="#FF6B6B" fill-opacity="0.6"/>
-          <path d="M -11,14 Q 0,34 11,14 Z" fill="#8C2626" stroke="#5A2D0C" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M -6,21 Q 0,27 6,21 Z" fill="#FF7B7B"/>
-        </g></g>
-        <g transform="translate(460,176)"><g class="vb-hop">
-          <path d="M -4,-32 C -8,-46 6,-48 8,-34 Z" fill="#63B848" stroke="#5A2D0C" stroke-width="2.2"/>
-          <circle cx="0" cy="0" r="32" fill="#FFA833" stroke="#5A2D0C" stroke-width="2.8"/>
-          <circle cx="-10" cy="-2" r="3.4" fill="#5A2D0C"/>
-          <path d="M 6,-4 Q 11,-9 16,-4" fill="none" stroke="#5A2D0C" stroke-width="2.4" stroke-linecap="round"/>
-          <path d="M -4,7 Q 2,13 8,7" fill="none" stroke="#5A2D0C" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="-19" cy="6" rx="5" ry="3" fill="#FF7066" fill-opacity="0.55"/>
-        </g></g>
-        <g transform="translate(656,112) rotate(-20)"><g class="vb-fly">
-          <path d="M -34,0 A 34,34 0 0,0 34,0 Z" fill="#FF8C24" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M -27,0 A 27,27 0 0,0 27,0 Z" fill="#FFD369"/>
-          <path d="M -11,10 Q -7,6 -3,10" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
-          <path d="M 3,10 Q 7,6 11,10" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
-          <path d="M -3,16 Q 0,19 3,16" fill="none" stroke="#5A2D0C" stroke-width="2" stroke-linecap="round"/>
-        </g></g>
+        ${kitten("squad-main", "translate(550 144)")}
+        <g transform="translate(462 178)"><g class="vb-hop">${kitten("squad-mini", "scale(-.46 .46)", "#FFDBAE", "wink")}</g></g>
         <g transform="translate(646, 184)"><g class="vb-peek">
           <path d="M -28,32 C -34,14 -32,-8 -22,-18 C -24,-32 -19,-38 -12,-35 C -8,-33 -4,-28 0,-28 C 4,-28 8,-33 12,-35 C 19,-38 24,-32 22,-18 C 32,-8 34,14 28,32 Z" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
           <g transform="translate(0,-2)"><g class="vb-blink-2"><circle cx="-10" cy="0" r="3" fill="#5A2D0C"/><circle cx="10" cy="0" r="3" fill="#5A2D0C"/></g></g>
@@ -283,7 +174,7 @@ const THEME_SPECS = {
 
   tangerine: {
     prefix: "m2",
-    label: "橘光",
+    label: "暖阳猫",
     font: FONT_SANS,
     baseFill: "url(#m2_card_bg)",
     overlayFill: "",
@@ -316,11 +207,6 @@ const THEME_SPECS = {
         <rect x="-14" y="-58" width="5" height="17" rx="2.5" fill="#E67A22"/>
         <rect x="-2.5" y="-58" width="5" height="20" rx="2.5" fill="#E67A22"/>
         <rect x="9" y="-58" width="5" height="17" rx="2.5" fill="#E67A22"/>`,
-      props: `
-        <g transform="translate(0, -68)"><g class="vb-prop-wobble">
-          <ellipse cx="0" cy="0" rx="16" ry="13.5" fill="#FF8C24" stroke="#662C0D" stroke-width="2.4"/>
-          <path d="M 0,-13 C 4,-22 14,-20 12,-12 Z" fill="#63B848" stroke="#662C0D" stroke-width="1.8"/>
-        </g></g>`,
     }),
     paws: `
       <g>

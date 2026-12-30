@@ -29,11 +29,11 @@ function bundle(files, outRel) {
 }
 
 bundle(
-  ["js/rates.js", "js/calc.js", "js/roller.js", "js/svg-art.js", "js/card-generator.js", "js/glass-overlays.js", "js/app.js"],
+  ["js/rates.js", "js/calc.js", "js/roller.js", "js/mochi.js", "js/svg-art.js", "js/card-generator.js", "js/glass-overlays.js", "js/app.js"],
   "js/app.bundle.js"
 );
 
 bundle(
-  ["js/svg-art.js", "js/admin.js"],
+  ["js/mochi.js", "js/svg-art.js", "js/admin.js"],
   "js/admin.bundle.js"
 );
