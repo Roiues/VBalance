@@ -337,7 +337,7 @@ test("all 9 themes include rich CSS @keyframes in live mode, have no transform a
       assert.match(liveSvg, /窗边小憩/);
       assert.doesNotMatch(liveSvg, /ticket_clip|vb-stamp-slam/);
     }
-    const windowFrames = ["breathe", "tail", "ear", "cloud"].map(part => "@keyframes sill-" + part);
+    const windowFrames = ["breathe", "tail", "ear", "cloud", "night", "moon", "meteor", "wake", "dream", "glint"].map(part => "@keyframes sill-" + part);
     for (const kf of windowCard ? windowFrames : requiredKeyframes) {
       assert.ok(liveSvg.includes(kf), `${theme.id} live SVG missing ${kf}`);
     }

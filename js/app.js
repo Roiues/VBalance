@@ -14,7 +14,7 @@ import {
 } from "./calc.js";
 import { RollingNumber, splitMoneyParts } from "./roller.js";
 import {
-  renderCitrusGaugeSVG,
+  renderPawGaugeSVG,
   spawnJuiceBurst,
   renderEmptySceneSVG,
   renderHandoverSVG,
@@ -890,9 +890,9 @@ function updateReceipt() {
           <div class="hero-amount mono" id="heroRollerEl"></div>
           <div class="hero-sub" id="heroSubEl"></div>
         </div>
-        <div class="citrus-gauge-wrap" id="citrusGaugeWrap" title="点一下摸摸猫耳朵">
-          ${renderCitrusGaugeSVG(calc.avgRatio, calc.tier)}
-        </div>
+        <button type="button" class="citrus-gauge-wrap" id="citrusGaugeWrap" title="点一下捏捏小猫爪">
+          ${renderPawGaugeSVG(calc.avgRatio, calc.tier)}
+        </button>
       </div>
 
       <div class="usage-bar-track">
@@ -964,7 +964,7 @@ function updateReceipt() {
   requestAnimationFrame(() => {
     const gaugeWrap = $("#citrusGaugeWrap", card);
     if (gaugeWrap) {
-      gaugeWrap.innerHTML = renderCitrusGaugeSVG(calc.avgRatio, calc.tier);
+      gaugeWrap.innerHTML = renderPawGaugeSVG(calc.avgRatio, calc.tier);
     }
     const bar = $("#usageBarEl", card);
     if (bar) {
@@ -1205,11 +1205,32 @@ function renderCardSwatches() {
   });
 }
 
-// --- Orchard Showcase Banner ---
+// --- Playful kittens ---
 function initShowcaseBanner() {
   const art = $("#handoverArt");
   if (art) art.innerHTML = renderHandoverSVG();
-  $("#storyBanner")?.addEventListener("click", (e) => spawnJuiceBurst(e.clientX, e.clientY, 12));
+  const banner = $("#storyBanner");
+  if (!banner || !art) return;
+  banner.addEventListener("click", (e) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = art.getBoundingClientRect();
+    spawnJuiceBurst(e.detail ? e.clientX : rect.left + rect.width / 2,
+      e.detail ? e.clientY : rect.top + rect.height / 2, 16);
+    for (const [i, cat] of $$(".play-cat", art).entries()) {
+      cat.animate([
+        { transform: "translateY(0)" },
+        { transform: `translateY(-15px) rotate(${i ? 7 : -7}deg)`, offset: .4 },
+        { transform: "scale(1.08,.88)", offset: .8 },
+        { transform: "none" },
+      ], { duration: 540, delay: i * 95, easing: "ease-out" });
+    }
+  });
+  banner.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!e.repeat) banner.click();
+    }
+  });
 }
 
 // --- Bootstrap & Global Event Wiring ---

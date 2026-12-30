@@ -724,6 +724,34 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
   ];
   const motion = staticExport ? "" : `<style>
     @media (prefers-reduced-motion: no-preference) {
+      @keyframes sill-night { 0%,14%,100% { opacity:0 } 42%,76% { opacity:1 } }
+      @keyframes sill-set { 0%,14%,100% { transform:none } 42%,76% { transform:translateY(132px) } }
+      @keyframes sill-moon { 0%,22%,97%,100% { transform:translateY(106px) } 48%,73% { transform:none } }
+      @keyframes sill-twinkle { 50% { opacity:.28; transform:scale(.6) } }
+      @keyframes sill-meteor {
+        0%,51%,60%,100% { opacity:0 }
+        51% { transform:translate(0,0) }
+        53%,57% { opacity:1 }
+        60%,100% { transform:translate(-170px,76px) }
+      }
+      @keyframes sill-dream {
+        0%,100% { opacity:0 }
+        22%,60% { opacity:1 }
+        from { transform:translate(472px,156px) scale(.5) }
+        to { transform:translate(443px,87px) scale(1.3) rotate(-12deg) }
+      }
+      @keyframes sill-sleep { 0%,76%,98%,100% { opacity:1 } 80%,94% { opacity:0 } }
+      @keyframes sill-wake { 0%,80%,83%,90%,93%,100% { opacity:0 } 81%,82%,84%,89%,91%,92% { opacity:1 } }
+      @keyframes sill-glint { 0% { transform:translateX(-84px) } 60%,100% { transform:translateX(560px) } }
+      .sill-night { animation:sill-night 14s ease-in-out infinite }
+      .sill-sun { animation:sill-set 14s ease-in-out infinite }
+      .sill-moon { animation:sill-moon 14s ease-in-out infinite }
+      .sill-star { animation:sill-twinkle 2s ease-in-out infinite }
+      .sill-meteor { animation:sill-meteor 14s linear infinite }
+      .sill-dream { animation:sill-dream 3.6s linear infinite }
+      .sill-sleep { animation:sill-sleep 14s linear infinite }
+      .sill-wake { animation:sill-wake 14s linear infinite }
+      .sill-glint { animation:sill-glint 4s ease-in-out infinite }
       @keyframes sill-breathe { 50% { transform:scaleY(1.055) } }
       @keyframes sill-ear { 42%,51% { transform:rotate(0) } 46% { transform:rotate(-12deg) } }
       @keyframes sill-cloud { to { transform:translateX(22px) } }
@@ -734,6 +762,20 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
       .sill-tail { transform-origin:651px 218px; animation:sill-tail 4.2s ease-in-out infinite }
     }
   </style>`;
+  const stars = [[454,48,4],[525,85,3],[564,43,5],[493,64,3],[676,49,4],[647,97,5],[478,106,4],[535,34,2],[591,89,3]];
+  const night = staticExport ? "" : `<g class="sill-night" opacity="0">
+    <rect x="423" y="24" width="271" height="210" fill="url(#sill-nightfall)"/>
+    ${stars.map(([x,y,r], i) => `<g transform="translate(${x} ${y}) scale(${r/5})">
+      <path class="sill-star" style="animation-delay:-${i*.3}s" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7" fill="#FFF6C5"/>
+    </g>`).join("")}
+    <g class="sill-moon">
+      <circle cx="613" cy="68" r="32" fill="#FFF4CC" opacity=".13"/>
+      <path d="M618 46A23 23 0 1 0 635 75A20 20 0 0 1 618 46" fill="#FFF4CC"/>
+    </g>
+    <g class="sill-meteor" opacity="0" fill="#FFFBE5">
+      <path d="M639 37l59-24-56 28Z"/><circle cx="641" cy="39" r="3"/>
+    </g>
+  </g>`;
   const skyline = [62,39,48,30,44,67,54,34,59,42,72,48].map((h,i) =>
     `<path d="M${414+i*25} 212v-${h}h26v${h}" fill="#9B89B8"/>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="420" viewBox="0 0 720 420" role="img">
@@ -743,14 +785,21 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
       <linearGradient id="sill-sky" x2="0" y2="1">
         <stop stop-color="#9389D7"/><stop offset=".54" stop-color="#FFC2AD"/><stop offset="1" stop-color="#FFF1C9"/>
       </linearGradient>
+      <linearGradient id="sill-nightfall" x2="0" y2="1">
+        <stop stop-color="#272451"/><stop offset="1" stop-color="#B18BCE"/>
+      </linearGradient>
+      <clipPath id="sill-meter"><rect x="34" y="283" width="${556*clampedRatio}" height="8" rx="4"/></clipPath>
       <clipPath id="sill-frame"><rect x="423" y="24" width="271" height="207" rx="22"/></clipPath>
     </defs>
     ${motion}
     <rect x="1" y="1" width="718" height="418" rx="26" fill="#FFFCF8" stroke="#E5DFEB" stroke-width="2"/>
     <g clip-path="url(#sill-frame)">
       <rect x="423" y="24" width="271" height="210" fill="url(#sill-sky)"/>
+      <g class="sill-sun">
       <circle cx="613" cy="94" r="44" fill="#FFF6C5" opacity=".23"/>
       <circle cx="613" cy="94" r="32" fill="#FFF3C7"/>
+      </g>
+      ${night}
       <g class="sill-cloud" fill="#FFF9F1" opacity=".66">
         <path d="M408 93Q424 74 447 80C455 51 501 48 513 79Q535 74 550 93Z"/>
         <path d="M592 122Q607 109 627 113Q650 76 683 108Q700 101 722 122Z"/>
@@ -758,6 +807,10 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
       <path d="M410 157Q468 109 528 145T715 117V224H410Z" fill="#C68EA3" opacity=".48"/>
       ${skyline}
       <path d="M443 162h9m65-5h7m101 6h8m42-10h8m-8 9h8" stroke="#FFE4A9" stroke-width="4"/>
+      ${staticExport ? "" : `<g class="sill-night" opacity="0">
+        <path d="M423 123H695V227H423Z" fill="#282049" opacity=".35"/>
+        <path d="M430 157h7m5 0h7m37 15h6m35 8h6m127-20h7m8 0h7m-22 8h7m-7 8h7m8-8h7" stroke="#FFDB84" stroke-width="4"/>
+      </g>`}
       <path d="M509 24V226M423 123H695" stroke="#FFF6ED" stroke-width="7"/>
       <path d="M542 71q7-3 11 4q3-8 11-7m0-14q5-1 8 4q1-5 7-5" fill="none" stroke="#61557B" stroke-width="2" stroke-linecap="round"/>
     </g>
@@ -772,18 +825,31 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
         <path d="M598 149Q591 189 655 202Q649 162 598 149" fill="#62546A" stroke="none"/>
       </g>
       <path class="sill-tail" d="M644 207Q673 204 673 230C673 259 650 267 628 261C615 258 618 242 630 243Q654 247 650 230" fill="#EFA469"/>
-      <path class="sill-ear" d="M444 191Q437 142 450 147L481 167" fill="#EFA469"/>
+      <g class="sill-ear">
+      <path d="M444 191Q437 142 450 147L481 167" fill="#EFA469"/>
       <path d="M449 184L447 156L468 171" fill="#FFB1AC" stroke="none"/>
+      </g>
       <path d="M444 182C463 162 490 157 509 167L531 148Q542 143 538 183C558 217 529 235 488 235C438 235 423 207 444 182Z" fill="#FFF6E6"/>
       <path d="M444 183Q457 168 479 167Q478 188 461 192L437 198Q437 191 444 183" fill="#EFA469" stroke="none"/>
       <path d="M509 169L532 150Q540 150 536 185Q513 196 509 169" fill="#62546A" stroke="none"/>
       <path d="M519 171L532 158L531 176Z" fill="#FFBAB3" stroke="none"/>
       <path d="M459 201q7 8 15 0m27 0q8 8 15 0M482 212q3 5 7 0q4 5 7 0" fill="none"/>
+      ${staticExport ? "" : `<g class="sill-wake" opacity="0" stroke="none">
+        ${[467,509].map(x => `<ellipse cx="${x}" cy="202" rx="10" ry="6" fill="#FFF6E6"/>
+          <ellipse cx="${x}" cy="201" rx="5" ry="7" fill="#493644"/>
+          <circle cx="${x-1.5}" cy="198" r="1.8" fill="white"/>`).join("")}
+      </g>`}
       <path d="M486 209h6l-3 3Z" fill="#493644"/>
       <path d="M450 207l-22-3m23 10-20 4m93-12 21-4m-21 11 20 3" stroke-width="1.7"/>
       <path d="M459 211h6m45 0h6" stroke="#F6AEA5" stroke-width="5"/>
       <path d="M453 234C449 218 480 217 481 234Q468 240 453 234ZM504 234C501 217 531 217 533 233Q523 240 504 234Z" fill="#FFF6E6"/>
     </g>
+    ${staticExport ? "" : `<g class="sill-sleep" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      ${[0,1.2,2.4].map(delay => `<g class="sill-dream" opacity="0" style="animation-delay:-${delay}s">
+        <path stroke="#FFFCF8" stroke-width="5" d="M-5-5H5L-5 5H5"/>
+        <path stroke="#664681" stroke-width="2.5" d="M-5-5H5L-5 5H5"/>
+      </g>`).join("")}
+    </g>`}
     <g font-family="${FONT_SANS}">
       ${renderBrandIcon(true)}
       ${caption(69,46,"Vbalance",21,130,800)}
@@ -796,6 +862,9 @@ function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName
       ${caption(34,258,quoted ? `原价 ${origVal}    ·    日均 ${dailyVal}` : "按剩余天数折算",14,360,500,muted)}
       <rect x="34" y="283" width="556" height="8" rx="4" fill="#EBE5F3"/>
       <rect x="34" y="283" width="${556*clampedRatio}" height="8" rx="4" fill="#8969C4"/>
+      ${staticExport ? "" : `<g clip-path="url(#sill-meter)">
+        <path class="sill-glint" d="M36 291l6-8h16l-6 8Zm22 0 6-8h5l-6 8Z" fill="white" opacity=".42"/>
+      </g>`}
       <text x="686" y="293" text-anchor="end" fill="#68469D" font-size="17" font-weight="750">${meterText}</text>
       ${metrics.map(([label,value],i)=> caption(34+i*167,325,label,13,150,500,muted) +
         caption(34+i*167,354,value,21,152,750,i===3 && quoted ? (calc.verdict==="discount" ? "#15745A" : "#AD4060") : ink)).join("")}

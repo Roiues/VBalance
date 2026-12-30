@@ -106,8 +106,8 @@ const FAQ_ITEMS = [
   },
   {
     no: "No.03",
-    q: "猫耳进度环和估值章怎么玩？",
-    a: "猫耳环的 8 格会随剩余比例点亮。点一下猫耳环或估值章，就能看到弹跳动画！",
+    q: "猫爪进度条和估值章怎么玩？",
+    a: "猫爪肉垫里的颜色表示剩余比例。点一下猫爪或估值章，就能看到弹跳动画！",
   },
   {
     no: "No.04",
@@ -266,38 +266,32 @@ function wedgePath(cx, cy, rInner, rOuter, startDeg, endDeg) {
   return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${x3.toFixed(2)} ${y3.toFixed(2)} A ${rInner} ${rInner} 0 ${large} 0 ${x4.toFixed(2)} ${y4.toFixed(2)} Z`;
 }
 
-// Signature 8-Segment Tangerine Cross-Section Gauge (replaces generic ring)
-function renderCitrusGaugeSVG(ratio = 0.58, tier = "high") {
-  const segCount = 8;
-  const clamped = Math.max(0, Math.min(1, ratio));
-  const litExact = clamped * segCount;
-  const litColor = tier === "low" ? "#ff5c38" : tier === "mid" ? "var(--primary-pulp)" : "var(--primary)";
-  const rindColor = tier === "low" ? "var(--tier-low)" : "var(--primary)";
-
-  let segments = "";
-  for (let i = 0; i < segCount; i++) {
-    const start = i * (360 / segCount) + 4.5;
-    const end = (i + 1) * (360 / segCount) - 4.5;
-    const fillAmount = Math.max(0, Math.min(1, litExact - i));
-    const isLit = fillAmount > 0.05;
-    const op = isLit ? (0.45 + 0.55 * fillAmount).toFixed(2) : "0.14";
-    segments += `<path d="${wedgePath(48, 50, 21, 34, start, end)}" fill="${isLit ? litColor : "var(--border)"}" opacity="${op}" class="citrus-seg ${isLit ? "is-lit" : ""}" style="--seg-i:${i};" stroke="${isLit ? "#fff4e0" : "none"}" stroke-width="${isLit ? "0.6" : "0"}"/>`;
-  }
-
-  return `
-    <svg viewBox="0 -4 96 104" width="94" height="94" aria-label="猫耳剩余进度环">
-      <path d="M12 32Q8 -7 18 2L38 15M58 15L78 2Q88 -7 84 32" fill="#FFB8AF" stroke="${rindColor}" stroke-width="4" stroke-linejoin="round"/>
-      <circle cx="48" cy="52" r="40" fill="none" stroke="${rindColor}" stroke-width="5" opacity="0.95"/>
-      <!-- Pith Soft Ring -->
-      <circle cx="48" cy="52" r="36.2" fill="var(--card)" opacity="0.96"/>
-      <!-- 8 Plump Citrus Segments -->
-      <g transform="translate(0,2)">${segments}</g>
-      <!-- Center Pith Core -->
-      <circle cx="48" cy="52" r="16.8" fill="var(--card)"/>
-      <text x="48" y="52.5" text-anchor="middle" font-family="var(--font-mono)" font-size="${ratio > 1.005 ? "9.8" : "11"}" font-weight="800" fill="var(--foreground)">${ratio > 1.005 ? `${ratio.toFixed(1)}×` : `${Math.round(clamped * 100)}%`}</text>
-      <text x="48" y="62.5" text-anchor="middle" font-size="7.2" font-weight="600" fill="var(--muted-foreground)">${ratio > 1.005 ? "多期" : "剩余"}</text>
-    </svg>
-  `;
+// Four toes and a central pad filled to the remaining fraction.
+function renderPawGaugeSVG(ratio = 0.58, tier = "high") {
+  const fraction = Math.max(0, Math.min(1, ratio));
+  const multi = ratio > 1.005;
+  const label = multi ? `${ratio.toFixed(1)}×` : `${Math.round(fraction * 100)}%`;
+  const tint = { low: "#FF9888", mid: "#FFC279", high: "#F89BBE" }[tier] || "#F89BBE";
+  const pad = "M18 62C25 55 27 38 50 38S75 55 82 62C100 84 80 99 61 92Q50 88 39 92C20 99 0 84 18 62Z";
+  const toes = [[13,39,-24],[36,19,-10],[64,19,10],[87,39,24]];
+  return `<svg viewBox="0 0 100 100" width="92" height="92" role="img" aria-label="剩余价值 ${label}">
+    <defs><clipPath id="paw-pad"><path d="${pad}"/></clipPath></defs>
+    <g fill="${tint}" stroke="#8D4B70" stroke-width="2.2">
+      ${toes.map(([x,y,a],i) => `<g transform="translate(${x} ${y}) rotate(${a})">
+        <g class="paw-toe" style="--toe:${i}">
+          <ellipse rx="10" ry="14"/><ellipse cx="-3" cy="-6" rx="3" ry="4" fill="white" opacity=".62" stroke="none"/>
+        </g></g>`).join("")}
+    </g>
+    <path d="${pad}" fill="#FFE9F1"/>
+    <g clip-path="url(#paw-pad)">
+      <rect class="paw-level" x="8" y="${94 - fraction * 56}" width="84" height="${fraction * 56}" fill="${tint}"/>
+    </g>
+    <path d="${pad}" fill="none" stroke="#8D4B70" stroke-width="2.6"/>
+    <g text-anchor="middle" fill="#47203E" font-weight="800">
+      <text x="50" y="67" font-family="var(--font-mono)" font-size="${Math.min(20,88/label.length)}">${label}</text>
+      <text x="50" y="82" font-size="10">${multi ? "多期" : "剩余"}</text>
+    </g>
+  </svg>`;
 }
 
 // Live Tangerine Wedge Pie for Split Bill Calculator ("分摊")
@@ -356,10 +350,22 @@ function renderHandoverSVG() {
     <ellipse cx="360" cy="139" rx="308" ry="11" fill="#EF9563" opacity=".14"/>
     <path d="M215 133 C266 147 304 123 287 111 S248 147 359 136 S440 109 428 116 S447 144 504 132" fill="none" stroke="#FF8894" stroke-width="3" stroke-linecap="round"/>
     ${sparkle(43,78,0)}${sparkle(242,42,-1)}${sparkle(485,60,-.4)}${sparkle(670,88,-1.7)}
-    <g class="es-twinkle"><path d="M360 65C304 30 349 14 360 35C371 14 416 30 360 65" fill="#FF8291"/></g>
-    ${kitten("left-kitten", "translate(147 80) scale(.84)", "#FFBB72", "open", paw)}
-    <g class="playmate">${kitten("right-kitten", "translate(573 80) scale(-.84 .84)", "#FFF0D6", "happy", paw)}</g>
-    <g transform="translate(252 114)"><g class="yarn-roll">${yarnBall()}</g></g>
+    <g class="play-heart"><path d="M360 46C323 21 351 7 360 22C369 7 397 21 360 46" fill="#FF8291"/></g>
+    ${[false,true].map(right => `<g class="${right ? "playmate" : "player"}">
+      <g class="play-cat">${right
+        ? kitten("right-kitten", "translate(573 80) scale(-.84 .84)", "#FFF0D6", "happy", paw)
+        : kitten("left-kitten", "translate(147 80) scale(.84)", "#FFBB72", "open", paw)}</g>
+      <g transform="translate(${right ? 492 : 228} 110)">
+        <path class="paw-impact" d="M-9-17l-5-11M4-19l3-14M-7 16l-7 9M6 17l5 8" stroke="#FFB440" stroke-linecap="round" stroke-width="4"/>
+      </g>
+      <g transform="translate(${right ? 653 : 67} 53)">
+        <path class="play-note" fill="#FA81A3" d="M0 10C-28-9-5-17 0-6C5-17 28-9 0 10"/>
+      </g>
+    </g>`).join("")}
+    <g transform="translate(252 114)"><g class="yarn-roll">
+      <ellipse class="yarn-shadow" cy="25" rx="24" ry="4" fill="#854158" opacity=".25"/>
+      <g class="yarn-hop">${yarnBall()}</g>
+    </g></g>
   </svg>`;
 }
 

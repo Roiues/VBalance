@@ -182,7 +182,7 @@ html[data-intro] [data-enter] {
   animation: input-shake 0.42s var(--ease-out), citrus-flash 0.95s var(--ease-out);
 }
 
-/* 4. Signature Tangerine Segment Slice Gauge */
+/* Paw gauge */
 .citrus-gauge-wrap {
   position: relative;
   width: 92px;
@@ -212,16 +212,10 @@ html[data-intro] [data-enter] {
   100% { opacity: 1; transform: scale(1); }
 }
 
-.citrus-leaf-sway {
-  transform-box: fill-box;
-  transform-origin: left bottom;
-  animation: leaf-sway 3.6s ease-in-out infinite;
-}
-
-@keyframes leaf-sway {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(9deg); }
-}
+.paw-toe { animation: toe-wave 3.2s ease-in-out infinite; animation-delay: calc(var(--toe) * .11s); }
+.paw-level { transform-origin: 50px 94px; animation: pad-fill .48s ease-out; }
+@keyframes pad-fill { from { transform: scaleY(0); } }
+@keyframes toe-wave { 8% { transform: translateY(-3px) scale(1.05); } 16%,100% { transform: none; } }
 
 /* 5. Glass Juice-Level Progress Bar with Bubbles */
 .juice-bar-fill {
@@ -466,8 +460,8 @@ html[data-intro] [data-enter] {
 .bat-paw { animation: kitten-bat 4s ease-in-out infinite; }
 .mochi-scene .playmate .bat-paw { animation-delay: -2s; }
 .mochi-scene .playmate .vb-cat-breathe { animation-delay: -1s; }
-.yarn-roll { animation: yarn-roll 2s cubic-bezier(.22,.55,.72,1) infinite alternate; }
-.yarn-spin { animation: yarn-spin 2s cubic-bezier(.22,.55,.72,1) infinite alternate; }
+.yarn-roll { animation: yarn-roll 2s linear infinite alternate; }
+.yarn-spin { animation: yarn-spin 2s linear infinite alternate; }
 @keyframes kitten-breathe {
   50% { transform: scale(1.015,.96); }
 }
@@ -489,6 +483,48 @@ html[data-intro] [data-enter] {
 }
 @keyframes yarn-spin {
   to { transform: rotate(538deg); }
+}
+
+/* Each pass lasts two seconds. The receiving kitten reacts half a cycle later. */
+.yarn-hop { animation: yarn-hop 2s infinite; }
+.yarn-shadow { animation: yarn-shadow 2s infinite; transform-origin: 0 25px; }
+.play-cat { animation: play-pounce 4s infinite; transform-origin: 147px 137px; }
+.playmate .play-cat { transform-origin: 573px 137px; animation-delay: -2s; }
+.paw-impact { animation: paw-impact 4s ease-out infinite; }
+.playmate .paw-impact { animation-delay: -2s; }
+.play-heart { animation: play-heart 2s ease-in-out infinite; transform-origin: 360px 30px; }
+.play-note { opacity: 0; animation: play-note 4s ease-out infinite; }
+.playmate .play-note { animation-delay: -2s; }
+@keyframes yarn-hop {
+  0%, 74%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
+  37% { transform: translateY(-50px); animation-timing-function: ease-in; }
+  87% { transform: translateY(-10px); animation-timing-function: ease-in; }
+}
+@keyframes yarn-shadow {
+  37% { transform: scale(.54); opacity: .35; }
+  74% { transform: scale(1.1); }
+}
+@keyframes play-pounce {
+  0%, 100% { transform: scale(1.05,.93); }
+  7% { transform: translateY(-11px) scale(.96,1.04); }
+  14%, 86% { transform: none; }
+  94% { transform: scale(1.04,.93); }
+}
+@keyframes paw-impact {
+  0% { opacity: 1; transform: scale(.35); }
+  12%,100% { opacity: 0; transform: scale(1.35); }
+}
+@keyframes play-heart {
+  0%, 75%, 100% { transform: scale(.83); }
+  36% { transform: translateY(-6px) scale(1.18); }
+  47% { transform: scale(.95); }
+  55% { transform: scale(1.06); }
+}
+@keyframes play-note {
+  0%, 42%, 100% { opacity: 0; }
+  6% { opacity: 1; }
+  0% { transform: translateY(12px) scale(.6); }
+  42%, 100% { transform: translateY(-26px) scale(1.25) rotate(15deg); }
 }
 
 /* Orchard Balance Scale */
