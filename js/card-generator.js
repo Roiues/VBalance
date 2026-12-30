@@ -18,7 +18,7 @@ function renderBrandIcon(staticExport = false) {
 }
 
 export const CARD_THEMES = [
-  { id: "squad", name: "团子猫小队", dot: "#FF9626", bgPreview: "#FFF9EE", dark: false },
+  { id: "squad", name: "月夜猫舍", dot: "#9560D8", bgPreview: "#EEE5FF", dark: false },
   { id: "tangerine", name: "暖阳猫", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
   { id: "obsidian", name: "墨夜", dot: "#F2994A", bgPreview: "#181C2B", dark: true },
   { id: "sunset", name: "落日", dot: "#EE5B66", bgPreview: "#FFEFE9", dark: false },
@@ -112,60 +112,56 @@ export function buildCardEmbeds(url, liveMode = true) {
 const THEME_SPECS = {
   squad: {
     prefix: "m1",
-    label: "团子猫小队",
+    label: "月夜猫舍",
     font: FONT_SANS,
-    baseFill: "#FFF9EE",
+    baseFill: "#FAF7FF",
     overlayFill: "",
-    outerBorder: "#E9D6B5",
+    outerBorder: "#C9B9EA",
     defs: `
-      <linearGradient id="m1_price_grad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#FFA933"/><stop offset="100%" stop-color="#F26B1D"/>
+      <linearGradient id="m1_price_grad" x2="0" y2="1">
+        <stop stop-color="#A97AEF"/><stop offset="1" stop-color="#7142B1"/>
       </linearGradient>
-      <pattern id="m1_gingham" width="24" height="24" patternUnits="userSpaceOnUse">
-        <rect width="24" height="24" fill="#FFF4B8"/>
-        <rect width="12" height="24" fill="#FFE680" fill-opacity="0.55"/>
-        <rect width="24" height="12" fill="#FFE680" fill-opacity="0.55"/>
-      </pattern>
-`,
+      <linearGradient id="m1_sky" x1=".2" y1="0" x2=".6" y2="1">
+        <stop stop-color="#352859"/><stop offset=".48" stop-color="#7961B6"/>
+        <stop offset="1" stop-color="#FFC7DF"/>
+      </linearGradient>`,
     backdrop: `
-      <g>
-        <path d="M 426,0 L 720,0 L 720,282 L 426,282 Q 402,260 422,235 Q 396,210 416,184 Q 394,158 416,132 Q 396,106 418,80 Q 400,54 424,28 Q 408,10 426,0 Z" fill="url(#m1_gingham)"/>
-        <g transform="translate(468, 42) rotate(-12)"><g class="vb-heart"><path d="M -14,-4 C -14,-12 -4,-14 0,-7 C 4,-14 14,-12 14,-4 C 14,5 0,13 0,13 C 0,13 -14,5 -14,-4 Z" fill="#F26B5B" stroke="#5A2D0C" stroke-width="2"/></g></g>
-        <g transform="translate(446, 94)"><g class="vb-spark"><path d="M -4,-4 L 0,-16 L 4,-4 L 16,0 L 4,4 L 0,16 L -4,4 L -16,0 Z" fill="#FFD452" stroke="#5A2D0C" stroke-width="1.5"/></g></g>
-        <g transform="translate(674, 48) rotate(16)"><g class="vb-wiggle" fill="#FF9E5E" opacity="0.82">
-          <ellipse cx="0" cy="4" rx="6.5" ry="5"/>
-          <circle cx="-6.5" cy="-3" r="2.4"/><circle cx="-2" cy="-5.8" r="2.4"/><circle cx="2.8" cy="-5.5" r="2.4"/><circle cx="7" cy="-2" r="2.3"/>
-        </g></g>
-      </g>`,
+      <path d="M398 281V147Q398 28 516 0H720V281Z" fill="url(#m1_sky)"/>
+      <g fill="#FFF2CC">
+        ${[[430,108,5],[482,65,10],[534,26,4],[579,72,6],[670,99,10],[694,38,5],[413,151,3],[507,95,3],[639,124,3],[573,40,3]].map(([x,y,r]) =>
+          `<g transform="translate(${x} ${y}) scale(${r / 10})"><g class="vb-spark"><path d="M0-13Q2-2 10 0Q2 2 0 13Q-2 2-10 0Q-2-2 0-13"/></g></g>`).join("")}
+      </g>
+      <g transform="translate(632 52)"><g class="vb-float-slow">
+        <circle r="38" fill="#FFF2BD" opacity=".1"/>
+        <path d="M6-27A28 28 0 1 0 27 9A24 24 0 0 1 6-27" fill="#FFE9A7"/>
+      </g></g>
+      <path d="M398 192Q409 161 441 180Q470 154 502 189H618Q643 157 670 174Q689 134 720 152V282H398Z" fill="#DAC9FF" opacity=".72"/>
+      <path d="M376 282V232Q382 203 411 214Q417 185 452 195H662Q684 168 702 200Q712 195 720 197V282Z" fill="#FAF7FF"/>`,
     mascot: `
-      <g>
-        ${kitten("squad-main", "translate(550 144)")}
-        <g transform="translate(462 178)"><g class="vb-hop">${kitten("squad-mini", "scale(-.46 .46)", "#FFDBAE", "wink")}</g></g>
-        <g transform="translate(646, 184)"><g class="vb-peek">
-          <path d="M -28,32 C -34,14 -32,-8 -22,-18 C -24,-32 -19,-38 -12,-35 C -8,-33 -4,-28 0,-28 C 4,-28 8,-33 12,-35 C 19,-38 24,-32 22,-18 C 32,-8 34,14 28,32 Z" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.6" stroke-linejoin="round"/>
-          <g transform="translate(0,-2)"><g class="vb-blink-2"><circle cx="-10" cy="0" r="3" fill="#5A2D0C"/><circle cx="10" cy="0" r="3" fill="#5A2D0C"/></g></g>
-          <ellipse cx="-17" cy="4" rx="4.5" ry="2.5" fill="#FF9EB5" fill-opacity="0.6"/>
-          <ellipse cx="17" cy="4" rx="4.5" ry="2.5" fill="#FF9EB5" fill-opacity="0.6"/>
-          <path d="M -5,2 Q -2.5,6 0,3 Q 2.5,6 5,2" fill="none" stroke="#5A2D0C" stroke-width="1.9" stroke-linecap="round"/>
-        </g></g>
-      </g>`,
-    paws: `
-      <g>
-        <g transform="translate(496,212)"><g class="vb-paw-l"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/></g></g>
-        <g transform="translate(604,212)"><g class="vb-paw-r"><ellipse cx="0" cy="0" rx="13" ry="8.5" fill="#FF9429" stroke="#5A2D0C" stroke-width="2.6"/></g></g>
-        <g transform="translate(646,212)"><g class="vb-paw-m"><ellipse cx="0" cy="0" rx="9.5" ry="6.5" fill="#FFFDF8" stroke="#5A2D0C" stroke-width="2.2"/></g></g>
-      </g>`,
-    meterBg: "#FFFFFF", meterStroke: "#5A2D0C", meterStrokeW: "3",
-    segFill: "#FF841F", segEmpty: "#F4E4CE", meterText: "#4A2711",
-    brandFill: "#5A2D0C",
-    badgeBg: "#E9F5D8", badgeStroke: "#84B859", badgeDot: "#52A832", badgeText: "#3C6E25",
-    snapBg: "#FFF0C2", snapStroke: "#E8B95B", snapDot: "#FF9626", snapText: "#7A4815",
-    titleFill: "#4A2711", mutedFill: "#8C6D53", strongFill: "#5A2D0C",
-    priceFill: "url(#m1_price_grad)", priceStroke: "#5A2D0C", priceStrokeW: "3.5",
-    pillBg: "#FFF0C2", pillStroke: "#E8B95B", pillText: "#7A4815",
-    traitBg: "#E9F5D8", traitStroke: "#84B859", traitText: "#3C6E25",
-    perfStroke: "#C4A882", dividerStroke: "#EADBC4",
-    iconStroke: "#B36A3E", tagStroke: "#D97724", resaleFill: "#E5533C", footerFill: "#9B7E64",
+      ${kitten("squad-main", "translate(548 146) scale(.99)", "#FFF0DC", "open", `
+        <g transform="translate(0 33)"><g class="vb-heart">
+          <path d="M0 13C-36-8-10-21 0-9C10-21 36-8 0 13" fill="#F788AA" stroke="#884260" stroke-width="2.5"/>
+        </g></g>`)}
+      <g transform="translate(463 178)"><g class="vb-hop">${kitten("squad-mini", "scale(-.54 .54)", "#FFC493", "wink")}</g></g>
+      <g transform="translate(637 173)"><g class="vb-peek">${kitten("squad-peek", "scale(.59)", "#D4C1FF", "happy")}</g></g>`,
+    paws: [
+      [465, "#FFC493", "m"], [506, "#FFF0DC", "l"], [590, "#FFF0DC", "r"], [636, "#D4C1FF", "m"],
+    ].map(([x, fill, side]) =>
+      `<g transform="translate(${x} 211)"><g class="vb-paw-${side}">
+        <ellipse rx="11" ry="7.5" fill="${fill}" stroke="#593328" stroke-width="2.4"/>
+        <path d="M-3 3v4M3 3v4" stroke="#593328" stroke-width="1.5" stroke-linecap="round"/>
+      </g></g>`).join(""),
+    meterBg: "#FFFFFF", meterStroke: "#554174", meterStrokeW: "2.5",
+    segFill: "#9560D8", segEmpty: "#EBE3F8", meterText: "#452D6A",
+    brandFill: "#402954",
+    badgeBg: "#DCF7EC", badgeStroke: "#8FCDBD", badgeDot: "#188460", badgeText: "#17614E",
+    snapBg: "#EEE4FF", snapStroke: "#CBB0F2", snapDot: "#8145C6", snapText: "#583487",
+    titleFill: "#32234C", mutedFill: "#706084", strongFill: "#422961",
+    priceFill: "url(#m1_price_grad)", priceStroke: "#482667", priceStrokeW: "2",
+    pillBg: "#EEE5FF", pillStroke: "#D1BDEC", pillText: "#563384",
+    traitBg: "#FFE5F0", traitStroke: "#F1BCD1", traitText: "#883860",
+    perfStroke: "#BDAAD8", dividerStroke: "#DED1F0",
+    iconStroke: "#8252B7", tagStroke: "#A04777", resaleFill: "#A83468", footerFill: "#746187",
     stampStyle: "scalloped",
     stampProfit: { fill: "#E8564A", stroke: "#C93E33", dash: "#FFE3DE", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#D94436" },
     stampDiscount: { fill: "#3EA35C", stroke: "#2D7D45", dash: "#DCFCE7", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#23733B" },
