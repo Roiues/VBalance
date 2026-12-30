@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="288" viewBox="0 0 360 288">
+  <defs>
+    <g id="paw" fill="#cc80ad">
+      <path d="M-12 6Q0-13 12 6C20 22 5 15 0 15S-20 22-12 6"/>
+      <ellipse cx="-15" cy="-4" rx="4" ry="5" transform="rotate(-26 -15 -4)"/>
+      <ellipse cx="15" cy="-4" rx="4" ry="5" transform="rotate(26 15 -4)"/>
+      <ellipse cx="-6" cy="-12" rx="4" ry="6"/><ellipse cx="6" cy="-12" rx="4" ry="6"/>
+    </g>
+    <path id="star" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10" fill="#a28ae0"/>
+  </defs>
+  <g opacity=".18">
+    <use href="#paw" transform="translate(52 52) rotate(-23) scale(.8)"/>
+    <use href="#paw" transform="translate(263 177) rotate(24) scale(.65)"/>
+    <use href="#star" x="155" y="106"/><use href="#star" x="324" y="74"/>
+    <use href="#star" x="35" y="218"/><use href="#star" x="202" y="251"/>
+    <g transform="translate(104 192) rotate(-12)" stroke="#9571cb" stroke-width="2.6" stroke-linecap="round" fill="none">
+      <path d="M-21-3L-20-19Q-20-23-15-20L-6-13Q0-15 6-13L15-20Q20-23 20-19L21-3C31 23-31 23-21-3Z"/>
+      <path d="M-13 1q4 5 8 0M5 1q4 5 8 0M-3 6q2 3 3 0q1 3 3 0M-17 6l-12-2m12 6-10 3M17 6l12-2m-12 6 10 3"/>
+    </g>
+    <g transform="translate(223 53) rotate(18)" stroke="#ca789f" stroke-width="2.6" fill="none">
+      <circle r="15"/><path d="M-14 3Q0 0 4-14M-11 10Q3 6 11-10M-12-9L-4-1M1 15L15 0M10 11C30 26 24-7 41 4"/>
+    </g>
+  </g>
+</svg>

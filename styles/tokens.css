@@ -1,4 +1,4 @@
-/* Vbalance — Tangerine Citrus Design Tokens (Original Theme) */
+/* Vbalance — Mochi Cat */
 :root {
   --font-sans: "Inter", system-ui, -apple-system, "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -12,37 +12,38 @@
   --dur-base: 0.22s;
   --dur-slow: 0.42s;
 
-  /* Light Theme — Sunlit Orchard Cream */
-  --background: #fff9f1;
-  --bg-aura-1: rgba(255, 138, 24, 0.11);
-  --bg-aura-2: rgba(34, 197, 94, 0.065);
-  --dot-color: rgba(196, 102, 18, 0.095);
-  --card: #ffffff;
-  --popover: #fffdf9;
-  --secondary: #fff1e0;
-  --muted: #fef3e4;
-  --accent: #ffe8cc;
-  --accent-foreground: #b84400;
-  --foreground: #23180f;
-  --card-foreground: #23180f;
-  --muted-foreground: #786452;
-  --money-dec: rgba(35, 24, 15, 0.56);
+  /* Light Theme — Lilac Milk */
+  --cat-pattern: url("../assets/mochi-pattern.svg");
+  --background: #f8f5ff;
+  --bg-aura-1: #ffcce26b;
+  --bg-aura-2: #c7c1ff85;
 
-  /* Tangerine Signature Colors */
-  --primary: #ff6e00;
-  --primary-pulp: #ff9800;
-  --primary-hover: #ea6100;
+  --card: #ffffff;
+  --popover: #fffbff;
+  --secondary: #f2ecfc;
+  --muted: #f6f2fb;
+  --accent: #eae0fd;
+  --accent-foreground: #653a96;
+  --foreground: #30243f;
+  --card-foreground: #30243f;
+  --muted-foreground: #70647f;
+  --money-dec: #30243fa8;
+
+  /* Mochi Colors */
+  --primary: #7743b6;
+  --primary-pulp: #98409c;
+  --primary-hover: #60329b;
   --primary-foreground: #ffffff;
-  --primary-soft: rgba(255, 110, 0, 0.12);
-  --primary-glow: rgba(255, 118, 12, 0.36);
-  --citrus-rind: #ff6e00;
-  --citrus-pulp: #ffa214;
-  --citrus-zest: #ffd166;
+  --primary-soft: #9353d01c;
+  --primary-glow: #9256d541;
+  --citrus-rind: #7743b6;
+  --citrus-pulp: #98409c;
+  --citrus-zest: #f39bbb;
   --citrus-leaf: #16a34a;
 
-  --border: #f0dfd0;
-  --input: #e5cdb6;
-  --input-bg: #fffaf3;
+  --border: #e8def4;
+  --input: #d4c4e7;
+  --input-bg: #fbf9ff;
 
   /* Semantic Status */
   --tier-high: #16a34a;
@@ -58,12 +59,12 @@
   --stamp-green: #16a34a;
   --stamp-amber: #d97706;
 
-  /* Tactile Orchard Elevation */
-  --shadow-surface: 0 0 0 1px rgba(210, 122, 34, 0.08), 0 2px 4px rgba(130, 68, 12, 0.04), 0 10px 28px -12px rgba(180, 88, 10, 0.13);
-  --shadow-float: 0 0 0 1px rgba(210, 122, 34, 0.12), 0 4px 10px -2px rgba(130, 68, 12, 0.08), 0 18px 40px -10px rgba(160, 76, 10, 0.22);
-  --shadow-header: 0 1px 0 rgba(255, 138, 24, 0.14), 0 8px 24px -14px rgba(180, 88, 10, 0.18);
-  --header-bg: rgba(255, 250, 243, 0.86);
-  --notch-bg: #fff9f1;
+  /* Panel Elevation */
+  --shadow-surface: 0 0 0 1px rgba(155, 110, 211, 0.08), 0 2px 4px rgba(155, 110, 211, 0.04), 0 10px 28px -12px rgba(155, 110, 211, 0.13);
+  --shadow-float: 0 0 0 1px rgba(155, 110, 211, 0.12), 0 4px 10px -2px rgba(155, 110, 211, 0.08), 0 18px 40px -10px rgba(155, 110, 211, 0.22);
+  --shadow-header: 0 1px 0 rgba(155, 110, 211, 0.14), 0 8px 24px -14px rgba(155, 110, 211, 0.18);
+  --header-bg: #fffaffeb;
+  --notch-bg: #f8f5ff;
   --sheen-color: rgba(255, 255, 255, 0.65);
 
   --radius-sm: 10px;
@@ -74,36 +75,36 @@
 }
 
 :root.dark {
-  /* Dark Theme — Midnight Citrus Bar */
-  --background: #14100d;
-  --bg-aura-1: rgba(255, 118, 12, 0.12);
-  --bg-aura-2: rgba(52, 211, 153, 0.055);
-  --dot-color: rgba(255, 178, 92, 0.075);
-  --card: #1e1813;
-  --popover: #261e17;
-  --secondary: #2a211a;
-  --muted: #2a211a;
-  --accent: #3a2615;
-  --accent-foreground: #ffc380;
-  --foreground: #f7efe5;
-  --card-foreground: #f7efe5;
-  --muted-foreground: #b8a695;
-  --money-dec: rgba(247, 239, 229, 0.62);
+  /* Dark Theme — Moonlight */
+  --background: #191629;
+  --bg-aura-1: #74356655;
+  --bg-aura-2: #4e469761;
 
-  --primary: #ff7a14;
-  --primary-pulp: #ffaa2b;
-  --primary-hover: #ff8e36;
-  --primary-foreground: #1c1004;
-  --primary-soft: rgba(255, 122, 20, 0.16);
-  --primary-glow: rgba(255, 132, 28, 0.44);
-  --citrus-rind: #ff7a14;
-  --citrus-pulp: #ffae2b;
-  --citrus-zest: #ffd875;
+  --card: #252139;
+  --popover: #302a45;
+  --secondary: #332d49;
+  --muted: #302a43;
+  --accent: #45375f;
+  --accent-foreground: #e7caff;
+  --foreground: #f9f3ff;
+  --card-foreground: #f9f3ff;
+  --muted-foreground: #c2b6d6;
+  --money-dec: #f2e7ffc2;
+
+  --primary: #cca7ff;
+  --primary-pulp: #f0a3ce;
+  --primary-hover: #ddc5ff;
+  --primary-foreground: #251335;
+  --primary-soft: #c19aff26;
+  --primary-glow: #bd89ff4d;
+  --citrus-rind: #cca7ff;
+  --citrus-pulp: #f0a3ce;
+  --citrus-zest: #f9a9d2;
   --citrus-leaf: #34d399;
 
-  --border: #3d3127;
-  --input: #504033;
-  --input-bg: #18130f;
+  --border: #423957;
+  --input: #5b5073;
+  --input-bg: #1e1a30;
 
   --tier-high: #34d399;
   --tier-mid: #fbbf24;
@@ -118,12 +119,12 @@
   --stamp-green: #34d399;
   --stamp-amber: #fbbf24;
 
-  --shadow-surface: 0 0 0 1px rgba(255, 185, 120, 0.08), 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.68);
-  --shadow-float: 0 0 0 1px rgba(255, 185, 120, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.5), 0 20px 44px -10px rgba(0, 0, 0, 0.78);
-  --shadow-header: 0 1px 0 rgba(255, 148, 56, 0.14), 0 8px 26px -12px rgba(0, 0, 0, 0.65);
-  --header-bg: rgba(20, 16, 13, 0.84);
-  --notch-bg: #14100d;
-  --sheen-color: rgba(255, 224, 178, 0.18);
+  --shadow-surface: 0 0 0 1px rgba(155, 110, 211, 0.08), 0 2px 4px rgba(0, 0, 0, 0.35), 0 12px 32px -12px rgba(0, 0, 0, 0.68);
+  --shadow-float: 0 0 0 1px rgba(155, 110, 211, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.5), 0 20px 44px -10px rgba(0, 0, 0, 0.78);
+  --shadow-header: 0 1px 0 rgba(155, 110, 211, 0.14), 0 8px 26px -12px rgba(0, 0, 0, 0.65);
+  --header-bg: #191629eb;
+  --notch-bg: #191629;
+  --sheen-color: rgba(235, 208, 255, 0.18);
   color-scheme: dark;
 }
 
@@ -148,8 +149,8 @@ body {
   background-image:
     radial-gradient(ellipse 680px 420px at 8% -4%, var(--bg-aura-1), transparent 68%),
     radial-gradient(ellipse 580px 380px at 94% 6%, var(--bg-aura-2), transparent 66%),
-    radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
+    var(--cat-pattern);
+  background-size: 100% 100%, 100% 100%, 320px 256px;
   background-attachment: fixed;
   color: var(--foreground);
   line-height: 1.5;

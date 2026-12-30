@@ -327,7 +327,7 @@
 .resale-section.is-morphing {
   z-index: 6;
   overflow: hidden;
-  box-shadow: var(--shadow-float), 0 0 0 1.5px rgba(255, 122, 20, 0.38);
+  box-shadow: var(--shadow-float), 0 0 0 1.5px rgba(155, 110, 211, 0.38);
 }
 
 .panel-card {
@@ -417,7 +417,7 @@
 }
 
 .vps-item:focus-within {
-  box-shadow: 0 0 0 1px rgba(240, 146, 58, 0.45);
+  box-shadow: 0 0 0 1px rgba(155, 110, 211, 0.45);
 }
 
 .vps-item-head {
@@ -632,7 +632,7 @@
 .chip.is-active {
   background: var(--accent);
   color: var(--accent-foreground);
-  border-color: rgba(240, 146, 58, 0.45);
+  border-color: rgba(155, 110, 211, 0.45);
   font-weight: 600;
 }
 
@@ -665,7 +665,7 @@
   background: var(--card);
   color: var(--primary);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(240, 146, 58, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(155, 110, 211, 0.25);
 }
 
 /* Toggle Switch */
@@ -777,23 +777,23 @@
 
 /* Frosted Glass Surface (玻璃感 · 圆滑感 · 动态感) */
 .glass-surface {
-  background: rgba(255, 251, 245, 0.78);
+  background: rgba(252, 249, 255, 0.78);
   backdrop-filter: blur(28px) saturate(175%);
   -webkit-backdrop-filter: blur(28px) saturate(175%);
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 20px 52px -16px rgba(130, 58, 8, 0.24),
-    0 0 0 1px rgba(210, 122, 34, 0.14);
+    0 20px 52px -16px rgba(155, 110, 211, 0.24),
+    0 0 0 1px rgba(155, 110, 211, 0.14);
 }
 
 :root.dark .glass-surface {
-  background: rgba(34, 26, 20, 0.74);
-  border: 1px solid rgba(255, 212, 168, 0.14);
+  background: rgba(41, 34, 62, 0.74);
+  border: 1px solid rgba(155, 110, 211, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 232, 206, 0.14),
+    inset 0 1px 0 rgba(155, 110, 211, 0.14),
     0 24px 56px -14px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 148, 56, 0.1);
+    0 0 0 1px rgba(155, 110, 211, 0.1);
 }
 
 /* Custom Frosted Glass Select Trigger & Portal */
@@ -827,7 +827,7 @@
 }
 
 .gselect-btn:hover {
-  border-color: rgba(255, 122, 20, 0.55);
+  border-color: rgba(155, 110, 211, 0.55);
   background: var(--card);
 }
 .gselect-btn:active { transform: scale(0.985); }
@@ -910,8 +910,8 @@
   padding: 0 10px;
   height: 34px;
   border-radius: 11px;
-  background: rgba(128, 100, 72, 0.08);
-  border: 1px solid rgba(255, 140, 40, 0.14);
+  background: rgba(155, 110, 211, 0.08);
+  border: 1px solid rgba(155, 110, 211, 0.14);
   margin-bottom: 6px;
   color: var(--muted-foreground);
   transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
@@ -961,18 +961,18 @@
   to { opacity: 1; transform: translateY(0); }
 }
 .gselect-opt:hover {
-  background: rgba(255, 122, 20, 0.14);
+  background: rgba(155, 110, 211, 0.14);
   transform: translateX(3px);
 }
 .gselect-opt:active { transform: scale(0.97); }
 .gselect-opt.is-selected {
-  background: linear-gradient(90deg, rgba(255, 118, 12, 0.22), rgba(255, 152, 0, 0.1));
+  background: linear-gradient(90deg, rgba(155, 110, 211, 0.22), rgba(155, 110, 211, 0.1));
   color: var(--primary);
   font-weight: 600;
 }
 .gselect-opt.is-selected .gselect-badge {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-foreground);
 }
 .gselect-check {
   font-size: 13px;
@@ -1041,7 +1041,7 @@
   display: grid;
   place-items: center;
   font-size: 18px;
-  background: rgba(128, 100, 72, 0.1);
+  background: rgba(155, 110, 211, 0.1);
   color: var(--foreground);
   transition: background var(--dur-fast), transform var(--dur-fast), color var(--dur-fast);
 }
@@ -1087,7 +1087,7 @@
   transition: background 0.14s ease, transform 0.18s var(--ease-spring), color 0.14s ease, box-shadow 0.18s ease;
 }
 .gcal-day:hover {
-  background: rgba(255, 122, 20, 0.16);
+  background: rgba(155, 110, 211, 0.16);
   color: var(--primary);
   transform: scale(1.08);
 }
@@ -1100,7 +1100,7 @@
 }
 .gcal-day.is-sel {
   background: linear-gradient(135deg, var(--citrus-rind) 0%, var(--citrus-pulp) 100%);
-  color: #ffffff;
+  color: var(--primary-foreground);
   font-weight: 800;
   box-shadow: 0 5px 14px -4px var(--primary-glow);
 }
@@ -1124,7 +1124,7 @@
   border-radius: 10px;
   font-size: 11.5px;
   font-weight: 600;
-  background: rgba(128, 100, 72, 0.09);
+  background: rgba(155, 110, 211, 0.09);
   color: var(--muted-foreground);
   transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
 }
@@ -1544,6 +1544,7 @@
 
 /* Narrative Conveyor Banner */
 .story-banner {
+  background-image: linear-gradient(110deg, var(--bg-aura-1), transparent 45%, var(--bg-aura-2));
   margin-top: 22px;
   padding: 18px 28px;
   display: flex;
@@ -1749,7 +1750,7 @@
 }
 .cselect-opt.is-selected .cselect-badge {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--primary-foreground);
 }
 .cselect-opt.is-selected .cselect-name { color: var(--accent-foreground); }
 
@@ -1817,7 +1818,7 @@ select.cselect-native {
 
 .guide-tile:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-float), 0 0 0 1px rgba(240, 146, 58, 0.3);
+  box-shadow: var(--shadow-float), 0 0 0 1px rgba(155, 110, 211, 0.3);
 }
 
 .guide-tile h3 { font-size: 14.5px; font-weight: 700; }
@@ -1943,7 +1944,7 @@ select.cselect-native {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgba(10, 9, 8, 0.65);
+  background: rgba(15, 11, 28, 0.65);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: none;
@@ -2001,11 +2002,11 @@ select.cselect-native {
   position: relative;
   border-radius: 18px;
   background:
-    radial-gradient(circle at 22% 18%, rgba(255, 138, 24, 0.14), transparent 55%),
-    radial-gradient(circle at 82% 84%, rgba(56, 189, 248, 0.1), transparent 52%),
-    radial-gradient(var(--dot-color) 1.1px, transparent 1.1px),
+    radial-gradient(circle at 22% 18%, var(--bg-aura-1), transparent 55%),
+    radial-gradient(circle at 82% 84%, var(--bg-aura-2), transparent 52%),
+    var(--cat-pattern),
     var(--secondary);
-  background-size: 100% 100%, 100% 100%, 18px 18px, 100% 100%;
+  background-size: 100% 100%, 100% 100%, 225px 180px, 100% 100%;
   box-shadow: inset 0 0 0 1px var(--border);
   padding: 26px 24px 16px;
   display: flex;
@@ -2100,7 +2101,7 @@ select.cselect-native {
 
 .theme-swatch:hover {
   transform: translateY(-1.5px);
-  border-color: rgba(255, 122, 20, 0.45);
+  border-color: rgba(155, 110, 211, 0.45);
 }
 
 .theme-swatch.is-active {
@@ -2160,7 +2161,7 @@ select.cselect-native {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(10, 9, 8, 0.52);
+  background: rgba(15, 11, 28, 0.52);
   backdrop-filter: blur(4px);
   display: none;
   justify-content: flex-end;

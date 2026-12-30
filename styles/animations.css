@@ -131,7 +131,7 @@ html[data-intro] [data-enter] {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(320px circle at var(--mx, 80%) var(--my, 12%), rgba(255, 138, 24, 0.11), transparent 60%);
+  background: radial-gradient(320px circle at var(--mx, 80%) var(--my, 12%), rgba(155, 110, 211, 0.11), transparent 60%);
   opacity: 0;
   transition: opacity 0.32s ease;
   pointer-events: none;

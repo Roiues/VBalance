@@ -138,7 +138,7 @@ export const GUIDES = [
 // Global tactile citrus mist droplet particle burst
 export function spawnJuiceBurst(originX, originY, count = 10) {
   if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["#ff6e00", "#ff9800", "#ffc83d", "#22c55e", "#ff5630"];
+  const colors = ["#bb91ff", "#ff94b9", "#ffc76b", "#78d6c6", "#9aa5ff"];
   for (let i = 0; i < count; i++) {
     const el = document.createElement("span");
     el.className = "juice-drop-particle";
@@ -180,8 +180,8 @@ export function renderCitrusGaugeSVG(ratio = 0.58, tier = "high") {
   const segCount = 8;
   const clamped = Math.max(0, Math.min(1, ratio));
   const litExact = clamped * segCount;
-  const litColor = tier === "low" ? "#ff5c38" : tier === "mid" ? "#ff9900" : "#ff8600";
-  const rindColor = tier === "low" ? "#e03c1d" : "#ff6a00";
+  const litColor = tier === "low" ? "#ff5c38" : tier === "mid" ? "var(--primary-pulp)" : "var(--primary)";
+  const rindColor = tier === "low" ? "var(--tier-low)" : "var(--primary)";
 
   let segments = "";
   for (let i = 0; i < segCount; i++) {
