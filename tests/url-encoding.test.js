@@ -332,7 +332,13 @@ test("all 9 themes include rich CSS @keyframes in live mode, have no transform a
       `${theme.id} live SVG missing embedded logo image`
     );
     assert.ok(liveSvg.includes("<style>"), `${theme.id} live SVG must contain <style>`);
-    for (const kf of requiredKeyframes) {
+    const windowCard = theme.id === "squad";
+    if (windowCard) {
+      assert.match(liveSvg, /窗边小憩/);
+      assert.doesNotMatch(liveSvg, /ticket_clip|vb-stamp-slam/);
+    }
+    const windowFrames = ["breathe", "tail", "ear", "cloud"].map(part => "@keyframes sill-" + part);
+    for (const kf of windowCard ? windowFrames : requiredKeyframes) {
       assert.ok(liveSvg.includes(kf), `${theme.id} live SVG missing ${kf}`);
     }
     // No element with a vb-* animation class may also carry an SVG transform="..." attribute

@@ -1101,7 +1101,7 @@ function renderBrandIcon(staticExport = false) {
     : `<g transform="translate(48,39)"><g class="vb-wiggle">${img}</g></g>`;
 }
 const CARD_THEMES = [
-  { id: "squad", name: "月夜猫舍", dot: "#9560D8", bgPreview: "#EEE5FF", dark: false },
+  { id: "squad", name: "窗边小憩", dot: "#8969C4", bgPreview: "#EEE5FF", dark: false },
   { id: "tangerine", name: "暖阳猫", dot: "#FF6B1A", bgPreview: "#FFF4E6", dark: false },
   { id: "obsidian", name: "墨夜", dot: "#F2994A", bgPreview: "#181C2B", dark: true },
   { id: "sunset", name: "落日", dot: "#EE5B66", bgPreview: "#FFEFE9", dark: false },
@@ -1193,64 +1193,6 @@ function buildCardEmbeds(url, liveMode = true) {
 
 // Full visual specs for all 9 Mochi Cat themes (1:1 faithful to the 720x420 artwork)
 const THEME_SPECS = {
-  squad: {
-    prefix: "m1",
-    label: "月夜猫舍",
-    font: FONT_SANS,
-    baseFill: "#FAF7FF",
-    overlayFill: "",
-    outerBorder: "#C9B9EA",
-    defs: `
-      <linearGradient id="m1_price_grad" x2="0" y2="1">
-        <stop stop-color="#A97AEF"/><stop offset="1" stop-color="#7142B1"/>
-      </linearGradient>
-      <linearGradient id="m1_sky" x1=".2" y1="0" x2=".6" y2="1">
-        <stop stop-color="#352859"/><stop offset=".48" stop-color="#7961B6"/>
-        <stop offset="1" stop-color="#FFC7DF"/>
-      </linearGradient>`,
-    backdrop: `
-      <path d="M398 281V147Q398 28 516 0H720V281Z" fill="url(#m1_sky)"/>
-      <g fill="#FFF2CC">
-        ${[[430,108,5],[482,65,10],[534,26,4],[579,72,6],[670,99,10],[694,38,5],[413,151,3],[507,95,3],[639,124,3],[573,40,3]].map(([x,y,r]) =>
-          `<g transform="translate(${x} ${y}) scale(${r / 10})"><g class="vb-spark"><path d="M0-13Q2-2 10 0Q2 2 0 13Q-2 2-10 0Q-2-2 0-13"/></g></g>`).join("")}
-      </g>
-      <g transform="translate(632 52)"><g class="vb-float-slow">
-        <circle r="38" fill="#FFF2BD" opacity=".1"/>
-        <path d="M6-27A28 28 0 1 0 27 9A24 24 0 0 1 6-27" fill="#FFE9A7"/>
-      </g></g>
-      <path d="M398 192Q409 161 441 180Q470 154 502 189H618Q643 157 670 174Q689 134 720 152V282H398Z" fill="#DAC9FF" opacity=".72"/>
-      <path d="M376 282V232Q382 203 411 214Q417 185 452 195H662Q684 168 702 200Q712 195 720 197V282Z" fill="#FAF7FF"/>`,
-    mascot: `
-      ${kitten("squad-main", "translate(548 146) scale(.99)", "#FFF0DC", "open", `
-        <g transform="translate(0 33)"><g class="vb-heart">
-          <path d="M0 13C-36-8-10-21 0-9C10-21 36-8 0 13" fill="#F788AA" stroke="#884260" stroke-width="2.5"/>
-        </g></g>`)}
-      <g transform="translate(463 178)"><g class="vb-hop">${kitten("squad-mini", "scale(-.54 .54)", "#FFC493", "wink")}</g></g>
-      <g transform="translate(637 173)"><g class="vb-peek">${kitten("squad-peek", "scale(.59)", "#D4C1FF", "happy")}</g></g>`,
-    paws: [
-      [465, "#FFC493", "m"], [506, "#FFF0DC", "l"], [590, "#FFF0DC", "r"], [636, "#D4C1FF", "m"],
-    ].map(([x, fill, side]) =>
-      `<g transform="translate(${x} 211)"><g class="vb-paw-${side}">
-        <ellipse rx="11" ry="7.5" fill="${fill}" stroke="#593328" stroke-width="2.4"/>
-        <path d="M-3 3v4M3 3v4" stroke="#593328" stroke-width="1.5" stroke-linecap="round"/>
-      </g></g>`).join(""),
-    meterBg: "#FFFFFF", meterStroke: "#554174", meterStrokeW: "2.5",
-    segFill: "#9560D8", segEmpty: "#EBE3F8", meterText: "#452D6A",
-    brandFill: "#402954",
-    badgeBg: "#DCF7EC", badgeStroke: "#8FCDBD", badgeDot: "#188460", badgeText: "#17614E",
-    snapBg: "#EEE4FF", snapStroke: "#CBB0F2", snapDot: "#8145C6", snapText: "#583487",
-    titleFill: "#32234C", mutedFill: "#706084", strongFill: "#422961",
-    priceFill: "url(#m1_price_grad)", priceStroke: "#482667", priceStrokeW: "2",
-    pillBg: "#EEE5FF", pillStroke: "#D1BDEC", pillText: "#563384",
-    traitBg: "#FFE5F0", traitStroke: "#F1BCD1", traitText: "#883860",
-    perfStroke: "#BDAAD8", dividerStroke: "#DED1F0",
-    iconStroke: "#8252B7", tagStroke: "#A04777", resaleFill: "#A83468", footerFill: "#746187",
-    stampStyle: "scalloped",
-    stampProfit: { fill: "#E8564A", stroke: "#C93E33", dash: "#FFE3DE", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#D94436" },
-    stampDiscount: { fill: "#3EA35C", stroke: "#2D7D45", dash: "#DCFCE7", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#23733B" },
-    stampFlat: { fill: "#E08E26", stroke: "#B86E14", dash: "#FEF3C7", text: "#FFFFFF", pillBg: "#FFFFFF", pillText: "#A6600C" },
-  },
-
   tangerine: {
     prefix: "m2",
     label: "暖阳猫",
@@ -1833,9 +1775,122 @@ function renderStamp(spec, verdict, deltaStr, staticExport = false) {
     <text x="622" y="370.5" text-anchor="middle" font-family="${spec.font}" font-size="${deltaSize}" font-weight="800" fill="${palette.pillText}">${esc(deltaStr)}</text>`
   );
 }
+
+// The window card has its own canvas, illustration and motion, independent of the ticket skins.
+function renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName, expStr, todayDot,
+  meterText, clampedRatio, pillItems, note, liveMode, staticExport, currency }) {
+  const ink = "#29263F", muted = "#69647C";
+  function caption(x, y, value, size, width, weight = 500, color = ink) {
+    const chars = Array.from(value);
+    const fit = Math.max(12, Math.min(size, width / (approxWidth(value, 1) * 1.06)));
+    const limit = Math.floor(width / fit / .6);
+    let shown = chars.slice(0, limit).join("");
+    while (approxWidth(shown, fit) > width) shown = Array.from(shown).slice(0, -1).join("");
+    if (shown !== value) shown = Array.from(shown).slice(0, -2).join("") + "…";
+    return `<text x="${x}" y="${y}" font-size="${fit}" font-weight="${weight}" fill="${color}">${esc(shown)}</text>`;
+  }
+  const specs = [];
+  let specWidth = 0;
+  for (const { t } of pillItems) {
+    const width = approxWidth(t, 14) + (specs.length ? 18 : 0);
+    if (specWidth + width > 350) continue;
+    specs.push(`<tspan>${esc(t)}</tspan>`);
+    specWidth += width;
+  }
+  const quoted = calc.resalePrice !== null;
+  const verdict = { profit: "溢价", discount: "折价", flat: "平价" }[calc.verdict];
+  const metrics = [
+    ["到期日期", expStr],
+    ["剩余 / 总天数", `${Math.round(calc.remainingDaysSum)} / ${calc.totalDaysSum}`],
+    [quoted ? "转让报价" : "购买原价", quoted ? formatMoney(calc.resalePrice, currency) : origVal],
+    [quoted ? verdict : "日均成本", quoted ? formatMoney(calc.premium, currency, true) : dailyVal],
+  ];
+  const motion = staticExport ? "" : `<style>
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes sill-breathe { 50% { transform:scaleY(1.055) } }
+      @keyframes sill-ear { 42%,51% { transform:rotate(0) } 46% { transform:rotate(-12deg) } }
+      @keyframes sill-cloud { to { transform:translateX(22px) } }
+      @keyframes sill-tail { 50% { transform:rotate(9deg) } }
+      .sill-back { transform-origin:560px 233px; animation:sill-breathe 3.8s ease-in-out infinite }
+      .sill-ear { transform-origin:456px 185px; animation:sill-ear 5s infinite }
+      .sill-cloud { animation:sill-cloud 12s ease-in-out infinite alternate }
+      .sill-tail { transform-origin:651px 218px; animation:sill-tail 4.2s ease-in-out infinite }
+    }
+  </style>`;
+  const skyline = [62,39,48,30,44,67,54,34,59,42,72,48].map((h,i) =>
+    `<path d="M${414+i*25} 212v-${h}h26v${h}" fill="#9B89B8"/>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="720" height="420" viewBox="0 0 720 420" role="img">
+    <title>Vbalance · ${esc(rawTitle)} · ${esc(mainVal)}</title>
+    <desc>窗边小憩 · 剩余价值占原价 ${meterText}，到期日期 ${esc(expStr)}</desc>
+    <defs>
+      <linearGradient id="sill-sky" x2="0" y2="1">
+        <stop stop-color="#9389D7"/><stop offset=".54" stop-color="#FFC2AD"/><stop offset="1" stop-color="#FFF1C9"/>
+      </linearGradient>
+      <clipPath id="sill-frame"><rect x="423" y="24" width="271" height="207" rx="22"/></clipPath>
+    </defs>
+    ${motion}
+    <rect x="1" y="1" width="718" height="418" rx="26" fill="#FFFCF8" stroke="#E5DFEB" stroke-width="2"/>
+    <g clip-path="url(#sill-frame)">
+      <rect x="423" y="24" width="271" height="210" fill="url(#sill-sky)"/>
+      <circle cx="613" cy="94" r="44" fill="#FFF6C5" opacity=".23"/>
+      <circle cx="613" cy="94" r="32" fill="#FFF3C7"/>
+      <g class="sill-cloud" fill="#FFF9F1" opacity=".66">
+        <path d="M408 93Q424 74 447 80C455 51 501 48 513 79Q535 74 550 93Z"/>
+        <path d="M592 122Q607 109 627 113Q650 76 683 108Q700 101 722 122Z"/>
+      </g>
+      <path d="M410 157Q468 109 528 145T715 117V224H410Z" fill="#C68EA3" opacity=".48"/>
+      ${skyline}
+      <path d="M443 162h9m65-5h7m101 6h8m42-10h8m-8 9h8" stroke="#FFE4A9" stroke-width="4"/>
+      <path d="M509 24V226M423 123H695" stroke="#FFF6ED" stroke-width="7"/>
+      <path d="M542 71q7-3 11 4q3-8 11-7m0-14q5-1 8 4q1-5 7-5" fill="none" stroke="#61557B" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <rect x="407" y="227" width="295" height="13" rx="6.5" fill="#D6B7A8"/>
+    <rect x="407" y="225" width="295" height="9" rx="4.5" fill="#F4D6BF"/>
+    <ellipse cx="550" cy="231" rx="110" ry="6" fill="#916456" opacity=".21"/>
+    <!-- Sleeping calico -->
+    <g stroke="#493644" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <g class="sill-back">
+        <path d="M495 222C500 135 622 119 654 190Q672 232 633 232H494Z" fill="#FFF6E6"/>
+        <path d="M540 159Q553 201 592 182L612 151Q577 142 540 159" fill="#EFA469" stroke="none"/>
+        <path d="M598 149Q591 189 655 202Q649 162 598 149" fill="#62546A" stroke="none"/>
+      </g>
+      <path class="sill-tail" d="M644 207Q673 204 673 230C673 259 650 267 628 261C615 258 618 242 630 243Q654 247 650 230" fill="#EFA469"/>
+      <path class="sill-ear" d="M444 191Q437 142 450 147L481 167" fill="#EFA469"/>
+      <path d="M449 184L447 156L468 171" fill="#FFB1AC" stroke="none"/>
+      <path d="M444 182C463 162 490 157 509 167L531 148Q542 143 538 183C558 217 529 235 488 235C438 235 423 207 444 182Z" fill="#FFF6E6"/>
+      <path d="M444 183Q457 168 479 167Q478 188 461 192L437 198Q437 191 444 183" fill="#EFA469" stroke="none"/>
+      <path d="M509 169L532 150Q540 150 536 185Q513 196 509 169" fill="#62546A" stroke="none"/>
+      <path d="M519 171L532 158L531 176Z" fill="#FFBAB3" stroke="none"/>
+      <path d="M459 201q7 8 15 0m27 0q8 8 15 0M482 212q3 5 7 0q4 5 7 0" fill="none"/>
+      <path d="M486 209h6l-3 3Z" fill="#493644"/>
+      <path d="M450 207l-22-3m23 10-20 4m93-12 21-4m-21 11 20 3" stroke-width="1.7"/>
+      <path d="M459 211h6m45 0h6" stroke="#F6AEA5" stroke-width="5"/>
+      <path d="M453 234C449 218 480 217 481 234Q468 240 453 234ZM504 234C501 217 531 217 533 233Q523 240 504 234Z" fill="#FFF6E6"/>
+    </g>
+    <g font-family="${FONT_SANS}">
+      ${renderBrandIcon(true)}
+      ${caption(69,46,"Vbalance",21,130,800)}
+      <circle cx="207" cy="39" r="4" fill="${liveMode ? "#238867" : "#8774B2"}"/>
+      ${caption(218,44,liveMode ? "动态估值" : "锁定快照",13,100,600,muted)}
+      ${caption(34,93,rawTitle,24,355,750)}
+      <text x="34" y="119" font-size="14" fill="${muted}">${specs.join(" · ")}</text>
+      ${caption(34,164,`剩余价值（${currName}）`,15,350,600,muted)}
+      ${caption(30,226,mainVal,68,362,800)}
+      ${caption(34,258,quoted ? `原价 ${origVal}    ·    日均 ${dailyVal}` : "按剩余天数折算",14,360,500,muted)}
+      <rect x="34" y="283" width="556" height="8" rx="4" fill="#EBE5F3"/>
+      <rect x="34" y="283" width="${556*clampedRatio}" height="8" rx="4" fill="#8969C4"/>
+      <text x="686" y="293" text-anchor="end" fill="#68469D" font-size="17" font-weight="750">${meterText}</text>
+      ${metrics.map(([label,value],i)=> caption(34+i*167,325,label,13,150,500,muted) +
+        caption(34+i*167,354,value,21,152,750,i===3 && quoted ? (calc.verdict==="discount" ? "#15745A" : "#AD4060") : ink)).join("")}
+      <path d="M34 375H686" stroke="#E7E1EC"/>
+      ${caption(34,401,note || "VPS 剩余价值计算器",13,508,500,muted)}
+      <text x="686" y="401" text-anchor="end" fill="${muted}" font-size="13">${esc(todayDot)}</text>
+    </g>
+  </svg>`;
+}
 function generateCardSVG(calc, state, options = {}) {
   const themeId = Object.hasOwn(THEME_SPECS, options.themeId) ? options.themeId : "squad";
-  const spec = THEME_SPECS[themeId];
+
   const note = (options.note || "").trim();
   const showSpecs = options.showSpecs !== false;
   const liveMode = options.liveMode !== false;
@@ -1884,6 +1939,11 @@ function generateCardSVG(calc, state, options = {}) {
     if (first.item.specs?.bw) pillItems.push({ t: first.item.specs.bw, isTrait: false });
     (first.item.traits || []).slice(0, 4).forEach((t) => pillItems.push({ t, isTrait: true }));
   }
+  if (themeId === "squad") {
+    return renderWindowCard({ calc, rawTitle, mainVal, origVal, dailyVal, currName, expStr, todayDot,
+      meterText, clampedRatio, pillItems, note, liveMode, staticExport, currency: state.targetCurrency });
+  }
+  const spec = THEME_SPECS[themeId];
   let pillX = 34;
   const pillSVGs = [];
   pillItems.forEach((item, idx) => {
